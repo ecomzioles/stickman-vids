@@ -1,14 +1,32 @@
 {
   "repo": "ecomzioles/stickman-vids",
   "branch": "claude/friendly-franklin-x3rojl",
-  "dashboardUrl": "https://claude.ai/artifact/AhT6ajceaJALzxt8ApiR38",
+  "dashboardUrl": "https://hushfloor-ledger.vercel.app",
   "timezone": "Europe/London",
-  "postTimesLocal": ["13:15", "21:15"],
-  "runStartsMinutesBefore": 17,
+  "postTimesLocal": [
+    "13:15",
+    "21:15"
+  ],
+  "runStartsMinutesBefore": 62,
   "accounts": {
-    "youtube": { "composioAccount": "youtube_heder-fray", "channelId": "UC88L96f8BJKZm8wHMi6x_LQ", "categoryId": "24" },
-    "instagram": { "composioAccount": "instagram_cam-yis", "igUserId": "28576290242063132" },
-    "tiktok": { "composioToolkit": "tiktok", "enabled": "when a Composio tiktok connection is ACTIVE" }
+    "youtube": {
+      "composioAccount": "youtube_heder-fray",
+      "channelId": "UC88L96f8BJKZm8wHMi6x_LQ",
+      "categoryId": "24"
+    },
+    "instagram": {
+      "composioAccount": "instagram_cam-yis",
+      "igUserId": "28576290242063132"
+    },
+    "tiktok": {
+      "composioToolkit": "tiktok",
+      "enabled": "when a Composio tiktok connection is ACTIVE"
+    }
   },
-  "voice": { "tool": "ELEVENLABS_TEXT_TO_SPEECH", "voiceId": "nPczCjzI2devNBz1zQrb", "approxCostUsdPerEpisode": 0.1 }
+  "voice": {
+    "tool": "ELEVENLABS_TEXT_TO_SPEECH",
+    "voiceId": "nPczCjzI2devNBz1zQrb",
+    "approxCostUsdPerEpisode": 0.1
+  },
+  "supabaseProject": "jlsiabmtwkjehvitfzjt"
 }

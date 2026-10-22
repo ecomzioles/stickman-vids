@@ -71,13 +71,34 @@ cli(async (a) => {
   const arcBase = { tag: ep.series.tag, premise: series.premise, style: series.style, unit: ep.series.unit, status: ep.series.arc ?? 'complete', lastPoll: series.lastPoll, updatedAt: now } as Record<string, unknown>;
   for (const k of Object.keys(arcBase)) if (arcBase[k] === '' || arcBase[k] == null) delete arcBase[k];
   const logLine = `${status === 'failed' ? 'FAILED' : 'Posted'} ${ep.series.tag} Night ${ep.series.night}${ep.series.part && ep.series.part > 1 ? ` part ${ep.series.part}` : ''}: ${Object.entries(results).map(([k, r]) => `${k} ${r.id ? 'ok' : r.deferred ? 'queued' : 'failed'}`).join(', ')}`;
-  const sql = [
+  const sql: string[] = [
     `select night.put('posts', ${lit(id)}, ${jsonb(post)}, false);`,
     `select night.put('series', 'current', ${jsonb(series)}, false);`,
     // arcs keep every part: append this one to whatever is stored (no read needed)
     `select night.put('arcs', ${lit(slug)}, ${jsonb(arcBase)} || jsonb_build_object('startedAt', coalesce((select data->'startedAt' from night.docs where collection = 'arcs' and id = ${lit(slug)}), to_jsonb(${now}::bigint)), 'parts', (select coalesce(jsonb_agg(p) filter (where p->>'episodeId' <> ${lit(id)}), '[]'::jsonb) from jsonb_array_elements(coalesce((select data->'parts' from night.docs where collection = 'arcs' and id = ${lit(slug)}), '[]'::jsonb)) p) || jsonb_build_array(${jsonb(part)})), true);`,
     `select night.log(${lit(status === 'failed' ? 'error' : ok < Object.keys(results).length ? 'warn' : 'info')}, ${lit(logLine)});`,
-  ].join('\n');
-  await writeAtomic(path.join(out, 'db.sql'), sql + '\n');
+  ];
+  // V2: story bible, originality ledger entry and the Story Vault record (when the story engine wrote this episode)
+  const { ROOT } = await import('../src/core/config.ts');
+  const story = readJson(path.join(ROOT, 'out', id, 'story', 'report.json'), null);
+  const bibleDoc = readJson(path.join(ROOT, 'series', 'bible.json'), null);
+  const ledgerDoc = readJson(path.join(ROOT, 'series', 'originality.json'), { entries: [] });
+  if (bibleDoc) sql.push(`select night.put('bible', 'current', ${jsonb(bibleDoc)}, false);`);
+  const le = ledgerDoc.entries.find((e: any) => e.episodeId === id);
+  if (le) sql.push(`select night.put('ledger', ${lit(id)}, ${jsonb({ ...le, narration: undefined, narrationChars: le.narration?.length ?? 0 })}, false);`);
+  if (story) {
+    const draft = readJson(path.join(ROOT, 'out', id, 'story', 'draft.json'), {});
+    sql.push(`select night.put('vault', ${lit(id)}, ${jsonb({
+      storyId: id, episodeId: id, status: ok ? 'published' : 'failed', slotAt: now, title: story.title, hook: story.hook?.used,
+      hookAlternatives: story.hook?.alternatives ?? [], synopsis: story.synopsis, runtimeSec: post.durationSec, words: story.words,
+      scores: story.critic && { hook: story.critic.hookScore, clarity: story.critic.clarityScore, payoff: story.critic.payoffScore, pacing: story.critic.pacingScore },
+      critic: story.critic, readerTest: story.reader && { pass: true, answers: story.reader }, kit: story.kit, arcTag: ep.series.tag, part: ep.series.part ?? 1,
+      script: ep.scenes.map(x => ({ sceneId: x.id, text: x.vo })), rules: ep.scenes.filter(x => x.ruleChip).map(x => ({ n: x.ruleChip!.n, text: x.ruleChip!.text, payoffScene: ep.scenes.find(y => (y.payoff ?? []).includes(x.ruleChip!.n))?.id ?? null })),
+      knocks: ep.scenes.filter(x => x.knock?.length).map(x => ({ sceneId: x.id, cause: x.knock!.map(k => (typeof k === 'string' ? '' : k.cause ?? '')).find(Boolean) ?? '' })),
+      canonUsed: draft.canonUsed ?? [], canonAdded: draft.canonAdded ?? [], commentSeeds: story.commentSeeds ?? [], createdAt: now,
+    })}, false);`);
+  }
+  const sqlText = sql.join('\n');
+  await writeAtomic(path.join(out, 'db.sql'), sqlText + '\n');
   process.stdout.write(`db.sql ready (${status}, ${(sql.length / 1024).toFixed(1)} KB): run it with the Supabase execute_sql tool on project jlsiabmtwkjehvitfzjt\n`);
 });

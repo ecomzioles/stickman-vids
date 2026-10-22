@@ -1,15 +1,16 @@
-# Night Studio — automated run
+# HUSHFLOOR — automated run (V2)
 
-You are the scheduled production run for the stickman horror series. Work fully on your own: never ask the
-owner anything and never wait for approval. The owner has authorised posting to the connected accounts.
-Every external action goes through Composio (`mcp__Composio__*`). The dashboard's shared store is the
-artifact database at `dashboardUrl` in `automation/config.json`; read and write it with the `ArtifactData`
-tool (load it with ToolSearch `select:ArtifactData`). It is the series memory: there is no other state.
+You are the scheduled production run for HUSHFLOOR ("Rules after midnight."), a stick-figure horror series. Work fully on
+your own: never ask the owner anything and never wait for approval. The owner has authorised posting to the connected accounts.
+External actions go through Composio (`mcp__Composio__*`). State lives in Supabase project `jlsiabmtwkjehvitfzjt` (night-studio),
+table `night.docs (collection, id, data jsonb)`, read and written with `mcp__Supabase__execute_sql`:
+- read: `select collection, id, data from night.docs where collection in (...)`
+- write: `select night.put('<collection>', '<id>', $j${...json...}$j$::jsonb, <merge true|false>);` · log: `select night.log('info'|'warn'|'error', '<msg>');`
+The dashboard (Vercel, project hushfloor-ledger) reads the same store. Never touch any other Supabase project.
 
-A run makes ONE complete episode and posts it everywhere. Target: post within 20 minutes of the run starting.
-If the run message says "YOUTUBE MORNING RUN", skip to the section "YouTube morning run" at the end.
-If the run message says "DRY RUN", do steps 0-3 and 4.1 only (no uploads, no posts), write nothing except one `runs/log` line
-"Dry run OK: <episode title>, QA <errors>/<warnings>", and report.
+A run makes ONE complete episode (100-150 s, V2 rules) and posts it everywhere.
+If the run message says "YOUTUBE MORNING RUN", skip to "YouTube morning run". If it says "CHECK RUN", do only "Check run".
+If it says "DRY RUN", do steps 0-3 only and log "Dry run OK: <title>".
 
 ## 0. Setup (about 2 minutes)
 ```bash
@@ -19,41 +20,41 @@ cd studio && npm ci --no-audit --no-fund && pip install --break-system-packages 
 If doctor fails, fix what it names (it prints the fix) and continue.
 
 ## 1. Read state
-With ArtifactData (url = dashboardUrl) read: `settings/main`, `series/current`, `runs/log`, `posts` (list, newest first), `ideas` (list).
-- If `settings/main` does not exist, create it: `{ paused: false, slotsLocal: ["13:15","21:15"], platforms: {youtube: true, instagram: true, tiktok: false}, produceTriggerId: "<this task's trigger id if known>", createdAt: <ms> }`.
-- If `settings/main.paused` is true and this run was not started with a "POST NOW" message, append a log line "Skipped: paused" and stop.
-- If `settings/main.runningSince` is less than 40 minutes ago, another run is in progress: log "Skipped: a run is already in progress" and stop. Otherwise `update settings/main {runningSince: <now ms>}`.
-- If the run message contains "Direction from the owner", follow that direction for the story.
+`select collection, id, data from night.docs where collection in ('settings','series','bible','requests','ideas','polls') or (collection='ledger')`.
+- If `settings/main.paused` is true and the run message is not "POST NOW" (or a pending `requests` doc of type post_now), log "Skipped: paused" and stop.
+- If `settings/main.runningSince` is less than 75 minutes ago, log "Skipped: a run is already in progress" and stop.
+  Otherwise `night.put('settings','main', {"runningSince": <now ms>}, true)`.
+- Write the store to local files the story engine reads: `studio/series/bible.json` = data of `bible/current` (if any) and
+  `studio/series/originality.json` = `{"version":1,"entries":[ledger docs' data, newest first, each with "narration": ""]}`.
+- Mark pending `requests` you will honour now (post_now) as `{"status":"running"}`.
 
-## 2. Write the episode (complete story, strong hook)
-Read `studio/src/writer/system.md` (the writing rules) and `studio/episodes/example-n1.json` (a valid example).
-Decide what to make:
-- No `series/current` → start a new story: take the oldest unused idea from `ideas` (then `update ideas/<id> {used: true}`),
-  otherwise pick a premise from `studio/series/seeds.json` not used in the last 10 `posts`. Night 1, part 1.
-- `series/current.arc == "continues"` → write the next part of the SAME story (night + 1, part + 1). Open by acting on
-  `series/current.winner`; if it is null, read the last episode's YouTube comments (Composio `YOUTUBE_LIST_COMMENT_THREADS`
-  or similar, if available) and count mentions of each poll option; with no signal pick the option that makes the better story.
-- `series/current.arc == "complete"` → same series tag, night + 1, a fresh self-contained night (new threat or rule set) that obeys
-  every fact in `series/current.facts`. After 4 complete arcs in a series, start a new series from ideas or seeds.
-- Every episode: a hook sentence of at most 12 words in scene 1, 7-14 scenes, 90-170 spoken words, a payoff, a poll, a follow line.
-  The story decides the length (35-75 s). Never pad, never cut a story short.
-Save it as `studio/episodes/<series-slug>-n<night>.json` (slug: lowercase tag with hyphens). Also save
-`studio/out/memory-<night>.json` = `{ "premise": "...", "facts": ["new facts this episode established"], "openThreads": ["..."] }`.
-Validate until it passes: `npm run validate -- episodes/<file>.json --writer` (fix every error it prints).
+## 2. Write the story (five-pass engine)
+Mode: continue when `series/current.arc == "continues"` and its part < 4, otherwise a NEW story.
+Winner: `polls/<last episode>.override ?? winner` if present; else count poll-option mentions in the last episode's YouTube/Instagram comments
+(Composio `YOUTUBE_LIST_COMMENT_THREADS2`, `INSTAGRAM_GET_IG_MEDIA_COMMENTS`); no signal → null.
+Name: `hf-<3-digit sequence>` (next after the highest posts id with that prefix; first is hf-001).
+Run: `cd studio && npm run story -- <name> [--continue] --seed <random> [--winner "<label>"] [--grade <settings.nextStyle if not auto>] [--direction "<settings.direction>"] [--ideas "<new ideas joined by |>"] --next "<next slot time, e.g. 9:15 PM>"`
+It exits 11 whenever a pass needs an answer and prints the request file. For each request `out/<name>/story/passNN[-rK].request.json`:
+- `fresh: false` (bible, outline, draft): you write the answer yourself, following `system` exactly for `input`. Write real, original,
+  logically tight horror: cause and effect, rules that pay off, a 9-word-max hook. Save ONE JSON object to `answerFile`.
+- `fresh: true` (critic, reader): spawn a NEW sub-agent (Agent tool, general-purpose) and give it ONLY the request's `system` and `input`
+  (paste them; no other context), ask for the JSON only, and save its answer to `answerFile`. Do not edit its verdict.
+Then re-run the same story command. Repeat until it exits 0 (it prints the report) or 3 (gates failed after 4 revisions → run once more
+with a new --seed; if that fails too, log the error, clear runningSince, stop). Mark used ideas: `night.put('ideas','<id>',{"status":"used","usedBy":"<name>"},true)`.
 
 ## 3. Build (voice + render + QA)
-1. `npm run build -- episodes/<file>.json` → it stops with exit code 10 (E_VOICE_PENDING) and writes
+1. `npm run build -- episodes/<name>.json` → it stops with exit code 10 (E_VOICE_PENDING) and writes
    `out/<name>/voice/tts-request.json`.
 2. Call Composio `ELEVENLABS_TEXT_TO_SPEECH` with exactly the `arguments` object from that file (one call).
 3. `npm run voice:import -- <name> "<data.file.s3url from the response>"`.
-4. `npm run build -- episodes/<file>.json` again → renders (about 5 minutes) and runs QA. Exit 0 = publishable.
+4. `npm run build -- episodes/<name>.json` again → renders (about 15 minutes for a 2-minute episode) and runs QA. Exit 0 = publishable.
    - Exit 6 (QA gate failed): read `out/<name>/qa.json`, fix the cause in the episode JSON (usually a scene/caption issue), rebuild once.
      The voice take is reused when the narration did not change; if you change narration, repeat steps 2-3 for the new request.
    - Any other failure: follow the printed remedy once. If it still fails, write a `posts/<name>` doc with `status: "failed"` and the error, log it, clear `runningSince`, stop.
 5. Look at `out/<name>/contact.png` with the Read tool. If something is visibly broken (blank scene, text off-screen), fix and rebuild once.
 
 ## 4. Publish (YouTube first, then Instagram, then TikTok)
-1. `npm run publish:prep -- episodes/<file>.json` → `out/<name>/publish.json` (titles, captions, cover time).
+1. `npm run publish:prep -- episodes/<name>.json` → `out/<name>/publish.json` (titles, captions, cover time).
 2. Mint an upload URL with `COMPOSIO_REMOTE_WORKBENCH`:
    ```python
    import os, requests
@@ -75,7 +76,7 @@ Validate until it passes: `npm run validate -- episodes/<file>.json --writer` (f
       for i in range(0, len(data), 8 << 20): open(f"{base}/part{i // (8 << 20):02d}", "wb").write(data[i:i + (8 << 20)])
       print(len(data), sorted(os.listdir(base)))
       ```
-   b. ArtifactData `set ytqueue/<name>` = `{episodeId, status: "queued", partsDir, parts, sizeBytes, fileName, title, description, tags, categoryId, queuedAt}`.
+   b. `night.put('ytqueue','<name>', `{episodeId, status: "queued", partsDir, parts, sizeBytes, fileName, title, description, tags, categoryId, queuedAt}, false)`.
 5. Instagram: `INSTAGRAM_POST_IG_USER_MEDIA` `{ig_user_id, media_type: "REELS", video_file: {name, mimetype, s3key}, caption, share_to_feed: true, thumb_offset}`
    (caption from publish.json `instagram`; follow the tool's hashtag note), then `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH`
    `{ig_user_id, creation_id, max_wait_seconds: 300}`. Fetch the permalink with `INSTAGRAM_GET_IG_MEDIA`. If the container fails,
@@ -85,17 +86,19 @@ Validate until it passes: `npm run validate -- episodes/<file>.json --writer` (f
 7. If YouTube worked in this run and `ytqueue` has queued items, run the YouTube morning steps (below) for them too.
 
 ## 5. Record (dashboard)
-1. Save results as `out/<name>/results.json`: `{"youtube": {"id", "url"}, "instagram": {"id", "url"}, "tiktok": {...}}` (use `error`/`deferred` for failures).
-2. Save `series/current` (from step 1, may be null) to `out/series-prev.json`.
-3. `npm run record -- episodes/<file>.json --results out/<name>/results.json --series out/series-prev.json --memory out/memory-<night>.json`
-4. Apply `out/<name>/db-ops.json` with one ArtifactData `batch` (each op: `set` at its `path` with its `data`).
-5. Append the `logLine` (and any warnings) to `runs/log.entries` as `{ts, level, msg}` (keep the newest 200), and `update settings/main {runningSince: null, lastRunAt: <ms>}`.
+1. Save results as `studio/out/<name>/results.json`: `{"youtube": {"id", "url"}, "instagram": {"id", "url"}, "tiktok": {...}}` (use `error`/`deferred` for failures).
+2. Save `series/current` data from step 1 (may be null) to `studio/out/series-prev.json`.
+3. `npm run record -- episodes/<name>.json --results out/<name>/results.json --series out/series-prev.json`
+4. Run the whole of `studio/out/<name>/db.sql` with one `execute_sql` call (posts, series/current, arcs, bible, ledger, vault, log line).
+5. `night.put('settings','main',{"runningSince":null,"lastRunAt":<ms>},true)`; set handled requests to `{"status":"done","doneAt":<ms>}`.
+6. Seed comment (no links): post `commentSeeds[0]` from `out/<name>/story/draft.json` with `YOUTUBE_POST_COMMENT` (if YouTube posted now)
+   and `INSTAGRAM_POST_IG_MEDIA_COMMENTS`; log a manual task "Pin the first comment: https://studio.youtube.com/video/<id>/comments".
 
 ## 6. Metrics sync (every run, after posting)
 For the newest 30 `posts`: YouTube `YOUTUBE_GET_VIDEO_DETAILS_BATCH {id: [...], parts: ["statistics"]}`; Instagram `INSTAGRAM_GET_IG_MEDIA_INSIGHTS
 {ig_media_id, metric: ["views","reach","likes","comments","shares","saved"]}` per Reel (a 400 for a young or small account = leave views null).
-`update posts/<id>` with `platforms.<p>.views/likes/comments` and `updatedAt`. Then `set metrics/<YYYY-MM-DD London>` =
-`{date, youtube: {views: sum}, instagram: {views: sum}, tiktok: {views: sum}, followers: {youtube, instagram}, source: "run", updatedAt}`.
+Merge into `posts/<id>` (`night.put('posts','<id>',{"platforms":{...}},true)` — send the whole platforms object) the views/likes/comments.
+Then `night.put('metrics','<YYYYMMDDHH UTC>', {ts, totals:{views,likes,comments}, perPlatform:{...}, perPost:{<id>:{instagram,youtube}}}, false)`.
 
 ## 7. Finish
 Reply with a 3-line summary: what was posted (title + links), QA result, anything that failed.
@@ -103,7 +106,7 @@ Never post the same episode twice. Never post a build that failed QA or used the
 
 
 ## YouTube morning run (fires at 00:02 Pacific, right after YouTube's daily upload quota resets, about 08:02 UK)
-1. Setup step 0 is NOT needed. Read `ytqueue` (list) and `settings/main` with ArtifactData. Nothing queued → log nothing, stop.
+1. Setup step 0 is NOT needed. Read `ytqueue` and `settings/main` with execute_sql. Nothing queued → log nothing, stop.
 2. For each queued item, oldest first:
    a. In `COMPOSIO_REMOTE_WORKBENCH`: join the parts into one local file and stage it:
       ```python
@@ -117,7 +120,13 @@ Never post the same episode twice. Never post a build that failed QA or used the
    c. Schedule it for today's first posting time (London, from `settings/main.slotsLocal`, e.g. 13:15) with `proxy_execute` in the workbench:
       `proxy_execute("PUT", "/youtube/v3/videos?part=status", "youtube", body={"id": VIDEO_ID, "status": {"privacyStatus": "private", "publishAt": "<ISO UTC>", "selfDeclaredMadeForKids": False}})`.
       If scheduling fails, set it public now with `YOUTUBE_UPDATE_VIDEO {video_id, privacy_status: "public"}`.
-   d. ArtifactData `update posts/<episodeId>`: `platforms.youtube = {id, url: "https://youtube.com/shorts/<id>", status: "scheduled", publishAt}`;
-      `delete ytqueue/<episodeId>`; delete the parts folder in the workbench.
+   d. Merge `platforms.youtube = {id, url: "https://youtube.com/shorts/<id>", status: "scheduled", publishAt}` into `posts/<episodeId>`
+      (send the full platforms object), delete the queue doc (`select night.del('ytqueue','<episodeId>')`); delete the parts folder in the workbench.
    e. A quota error again → stop the loop, log "YouTube quota still exhausted; will retry tomorrow", leave the queue as is.
-3. Run step 6 (metrics sync) and append one log line per item to `runs/log`.
+3. Run step 6 (metrics sync) and `night.log` one line per item.
+
+## Check run (hourly 08:00-23:00 UK)
+1. `select id, data from night.docs where collection='requests' and data->>'status'='pending'` and `settings/main`.
+2. A pending `post_now` → mark it running and do the full run now (steps 0-7) as "POST NOW".
+3. If `settings/main.slotsLocal` differs from the produce task's schedule, update that scheduled task's cron (runs start 60 minutes before each slot).
+4. If the last metrics doc is older than 3 hours, do step 6 (metrics sync). Otherwise reply "nothing to do" and stop.
