@@ -1,6 +1,6 @@
 // npm run record -- <episode> --results results.json [--series series.json] [--memory memory.json]
-// Turns publish results into the dashboard documents (posts/<id>, series/current, runs/log entry, metrics snapshot)
-// and writes them as ArtifactData batch ops to out/<ep>/db-ops.json. Pure file in, file out: never calls the network.
+// Turns publish results into the dashboard documents (posts/<id>, series/current, arcs/<slug>, a log line) and writes
+// them as one SQL script, out/<ep>/db.sql, for the Supabase connector (execute_sql). Pure file in, file out.
 import path from 'node:path';
 import { readFileSync, existsSync } from 'node:fs';
 import { cli } from '../src/cli.ts';
@@ -9,6 +9,14 @@ import { writeAtomic } from '../src/core/run.ts';
 import { loadConfig } from '../src/core/config.ts';
 import { loadEpisode } from '../src/schema/semantic.ts';
 import { outDirFor, epName } from '../src/pipeline/build.ts';
+import { run } from '../src/core/run.ts';
+import { ffmpeg } from '../src/core/bins.ts';
+import { lookOf } from '../src/design/looks.ts';
+
+/** Dollar-quoted JSONB literal (the tag never appears inside JSON we produce). */
+export const jsonb = (o: unknown) => { const t = JSON.stringify(o); if (t.includes('$j$')) throw new Error('unexpected $j$ in data'); return `$j$${t}$j$::jsonb`; };
+export const lit = (v: string) => `'${v.replace(/'/g, "''")}'`;
+export const slugOf = (tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'story';
 
 type PlatRes = { id?: string; url?: string; status?: string; error?: string; deferred?: boolean };
 const readJson = (f: string | undefined, d: any) => (f && existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : d);
@@ -29,13 +37,22 @@ cli(async (a) => {
   const ok = Object.values(results).filter(r => r.id).length, tried = Object.values(results).filter(r => !r.deferred).length;
   const status = ok === 0 ? 'failed' : ok < tried ? 'partial' : 'published';
   const now = Date.now();
+  // a small thumbnail keeps each dashboard row light (~6 KB)
+  let thumb: string | null = null;
+  const big = path.join(out, 'thumb.jpg'), small = path.join(out, 'db', 'thumb-small.jpg');
+  if (existsSync(big)) {
+    const { mkdirSync } = await import('node:fs'); mkdirSync(path.dirname(small), { recursive: true });
+    await run(ffmpeg(), ['-v', 'error', '-y', '-i', big, '-vf', 'scale=180:-2', '-q:v', '7', small], { stage: 'publish' });
+    thumb = `data:image/jpeg;base64,${readFileSync(small).toString('base64')}`;
+  }
   const post = {
     episodeId: id, seriesTag: ep.series.tag, night: ep.series.night, part: ep.series.part ?? 1, arc: ep.series.arc ?? 'complete',
     title: pub.youtube.title.replace(/ #shorts$/, ''), hook: pub.hook, poll: pub.poll, durationSec: Math.round(pub.durationSec * 10) / 10,
-    thumb: `data:image/jpeg;base64,${pub.thumbJpegBase64}`, status, platforms: plats, createdAt: now, publishedAt: ok ? now : null,
+    thumb, status, platforms: plats, createdAt: now, publishedAt: ok ? now : null,
     qa: pub.qa, voice: { f0: pub.voice?.f0?.f0Median ?? null, provider: pub.voice?.provider ?? null }, loudness: pub.loudness?.i ?? null,
     error: status === 'failed' ? Object.values(results).map(r => r.error).filter(Boolean).join('; ').slice(0, 300) : null,
-    episode: ep,
+    style: lookOf(ep.series.style).name, rules: ep.scenes.filter(x => x.ruleChip).map(x => x.ruleChip!.text), scenes: ep.scenes.length,
+    pollOptions: { a: ep.poll.a.label, b: ep.poll.b.label },
   };
   const hist = [...(prevSeries?.history ?? []), { night: ep.series.night, part: ep.series.part ?? 1, title: post.title, episodeId: id, at: now }].slice(-60);
   const series = {
@@ -44,15 +61,23 @@ cli(async (a) => {
     facts: [...(prevSeries?.tag === ep.series.tag ? prevSeries?.facts ?? [] : []), ...(memory.facts ?? [])].slice(-30),
     openThreads: (memory.openThreads ?? prevSeries?.openThreads ?? []).slice(-10),
     lastPoll: { question: ep.poll.question, a: ep.poll.a.label, b: ep.poll.b.label }, winner: null, history: hist, updatedAt: now,
+    style: lookOf(ep.series.style).name,
   };
   const dbDir = path.join(out, 'db');
   await writeAtomic(path.join(dbDir, 'post.json'), JSON.stringify(post));
   await writeAtomic(path.join(dbDir, 'series.json'), JSON.stringify(series));
-  // ready-made ArtifactData batch entries (add if_version from your earlier read when the document already exists)
-  const writes = [
-    { op: 'set', collection: 'posts', doc_id: id, file_path: path.join(dbDir, 'post.json') },
-    { op: 'set', collection: 'series', doc_id: 'current', file_path: path.join(dbDir, 'series.json') },
-  ];
-  await writeAtomic(path.join(out, 'db-ops.json'), JSON.stringify({ writes, logLine: `${status === 'failed' ? 'FAILED' : 'Posted'} ${ep.series.tag} Night ${ep.series.night}${ep.series.part && ep.series.part > 1 ? ` part ${ep.series.part}` : ''}: ${Object.entries(results).map(([k, r]) => `${k} ${r.id ? 'ok' : r.deferred ? 'deferred' : 'failed'}`).join(', ')}` }, null, 2));
-  process.stdout.write(`db-ops.json ready (${status}): pass its "writes" to one ArtifactData batch, then append "logLine" to runs/log\n`);
+  const slug = slugOf(ep.series.tag);
+  const part = { part: ep.series.part ?? 1, episodeId: id, night: ep.series.night, at: now };
+  const arcBase = { tag: ep.series.tag, premise: series.premise, style: series.style, unit: ep.series.unit, status: ep.series.arc ?? 'complete', lastPoll: series.lastPoll, updatedAt: now } as Record<string, unknown>;
+  for (const k of Object.keys(arcBase)) if (arcBase[k] === '' || arcBase[k] == null) delete arcBase[k];
+  const logLine = `${status === 'failed' ? 'FAILED' : 'Posted'} ${ep.series.tag} Night ${ep.series.night}${ep.series.part && ep.series.part > 1 ? ` part ${ep.series.part}` : ''}: ${Object.entries(results).map(([k, r]) => `${k} ${r.id ? 'ok' : r.deferred ? 'queued' : 'failed'}`).join(', ')}`;
+  const sql = [
+    `select night.put('posts', ${lit(id)}, ${jsonb(post)}, false);`,
+    `select night.put('series', 'current', ${jsonb(series)}, false);`,
+    // arcs keep every part: append this one to whatever is stored (no read needed)
+    `select night.put('arcs', ${lit(slug)}, ${jsonb(arcBase)} || jsonb_build_object('startedAt', coalesce((select data->'startedAt' from night.docs where collection = 'arcs' and id = ${lit(slug)}), to_jsonb(${now}::bigint)), 'parts', (select coalesce(jsonb_agg(p) filter (where p->>'episodeId' <> ${lit(id)}), '[]'::jsonb) from jsonb_array_elements(coalesce((select data->'parts' from night.docs where collection = 'arcs' and id = ${lit(slug)}), '[]'::jsonb)) p) || jsonb_build_array(${jsonb(part)})), true);`,
+    `select night.log(${lit(status === 'failed' ? 'error' : ok < Object.keys(results).length ? 'warn' : 'info')}, ${lit(logLine)});`,
+  ].join('\n');
+  await writeAtomic(path.join(out, 'db.sql'), sql + '\n');
+  process.stdout.write(`db.sql ready (${status}, ${(sql.length / 1024).toFixed(1)} KB): run it with the Supabase execute_sql tool on project jlsiabmtwkjehvitfzjt\n`);
 });

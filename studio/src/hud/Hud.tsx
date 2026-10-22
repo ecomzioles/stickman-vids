@@ -1,6 +1,7 @@
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
 import { C, FONT, LAYOUT } from '../design/tokens.ts';
+import { lookOf } from '../design/looks.ts';
 import type { Timeline } from '../timing/timeline.ts';
 
 export const Hud: React.FC<{ tl: Timeline }> = ({ tl }) => {
@@ -21,14 +22,15 @@ export const Hud: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const scale = punch ? interpolate(pf, [0, 4, 10], [1, 1.25, 1], { extrapolateRight: 'clamp' }) : 1;
   const flash = punch && (punch.args as any).flash ? interpolate(pf, [0, 2, 8, 13], [0, 0.85, 0.85, 0], { extrapolateRight: 'clamp' }) : 0;
   const [h, m] = clock.split(':');
+  const red = lookOf(tl.series.style).hud;
   const dot = 0.55 + 0.45 * Math.abs(Math.sin(frame / 20));
   return (
     <div style={{ position: 'absolute', left: LAYOUT.hud.x, top: LAYOUT.hud.top, opacity, fontFamily: FONT.mono, color: C.white, textShadow: '0 2px 12px rgba(0,0,0,0.6)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontWeight: 600, fontSize: 26, letterSpacing: '0.14em', color: C.red }}>
-        <span style={{ width: 14, height: 14, borderRadius: 14, background: C.red, opacity: dot, boxShadow: `0 0 12px ${C.red}` }} />NIGHT {tl.series.night}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontWeight: 600, fontSize: 26, letterSpacing: '0.14em', color: red }}>
+        <span style={{ width: 14, height: 14, borderRadius: 14, background: red, opacity: dot, boxShadow: `0 0 12px ${red}` }} />NIGHT {tl.series.night}
       </div>
       <div style={{ position: 'relative', marginTop: 4, transform: `scale(${scale})`, transformOrigin: 'left center', display: 'inline-block' }}>
-        <div style={{ position: 'absolute', inset: '8px -14px 4px -14px', borderRadius: 8, background: C.red, opacity: flash }} />
+        <div style={{ position: 'absolute', inset: '8px -14px 4px -14px', borderRadius: 8, background: red, opacity: flash }} />
         <span style={{ position: 'relative', fontWeight: 600, fontSize: 100, letterSpacing: '0.02em', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{h}:{m}</span>
         <span style={{ position: 'relative', fontWeight: 600, fontSize: 26, marginLeft: 8 }}>AM</span>
       </div>

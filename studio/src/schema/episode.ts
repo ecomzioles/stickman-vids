@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { LOOK_NAMES } from '../design/looks.ts';
+import { KIT_POOLS } from '../design/kit.ts';
 import { SCENE_KINDS, POSES, POSE_ALIASES, FACES, ICONS, FX_NAMES, SFX_CUE_NAMES, CAM_NAMES } from './catalog.ts';
 
 const anchor = z.string().regex(/^(start|end|w\d{1,3}|t\d{1,2}(\.\d{1,3})?)$/, 'anchor must be start, end, w<k> or t<seconds>');
@@ -45,13 +47,19 @@ export const SceneSchema = z.object({
   chars: z.array(CharSchema).max(4).optional(),
   params: z.record(z.string(), z.unknown()).optional(),
   ruleChip: z.object({ n: z.number().int().min(1).max(20), text: txt(40), at: anchor.optional() }).strict().optional(),
-  knock: z.array(z.union([txt(12), z.object({ text: txt(12), at: anchor.optional() }).strict()])).min(1).max(4).optional(),
+  knock: z.array(z.union([txt(12), z.object({ text: txt(12), at: anchor.optional(), side: z.enum(['behind', 'close']).optional(), cause: z.string().max(140).optional() }).strict()])).min(1).max(4).optional(),
+  /** mid-roll re-hook: this scene restarts attention (new rule, sound cut, clock jump line) */
+  rehook: z.boolean().optional(),
+  /** acoustic space for SFX placement; defaults by scene kind */
+  room: z.enum(['small', 'hallway', 'stairwell', 'outdoors']).optional(),
+  /** why the clock jumped to this value (required by the writer when the clock moves more than 2 minutes) */
+  clockReason: z.string().max(140).optional(),
   lowerThird: txt(40).optional(),
   lowerThirdTone: z.enum(['blue', 'orange', 'white']).optional(),
   lowerThirdPos: z.enum(['left', 'center']).optional(),
   lowerThirdStyle: z.enum(['line', 'box']).optional(),
   fx: z.array(z.object({ name: z.enum(FX_NAMES), at: anchor.optional(), args: z.record(z.string(), z.unknown()).optional() }).strict()).max(6).optional(),
-  sfx: z.array(z.object({ cue: z.enum(SFX_CUE_NAMES), at: anchor.optional(), gainDb: z.number().min(-40).max(0).optional() }).strict()).max(8).optional(),
+  sfx: z.array(z.object({ cue: z.enum(SFX_CUE_NAMES), at: anchor.optional(), gainDb: z.number().min(-40).max(0).optional(), duckBefore: z.number().int().min(0).max(600).optional() }).strict()).max(8).optional(),
   phone: z.object({
     notification: z.object({ from: txt(28), text: txt(90) }).strict().optional(),
     contact: z.object({ name: txt(24), sub: z.string().max(24).optional() }).strict().optional(),
@@ -72,8 +80,16 @@ export const EpisodeSchema = z.object({
     part: z.number().int().min(1).max(4).optional(),
     arc: z.enum(['complete', 'continues']).optional(),
     title: z.string().trim().max(60).optional(),
+    style: z.enum(LOOK_NAMES).optional(),
+    kit: z.object({
+      grade: z.enum(LOOK_NAMES), captionAccent: z.enum(KIT_POOLS.captionAccent), captionEntrance: z.enum(KIT_POOLS.captionEntrance),
+      ruleCard: z.enum(KIT_POOLS.ruleCard), locationSet: z.enum(KIT_POOLS.locationSet), transitionPack: z.enum(KIT_POOLS.transitionPack),
+      character: z.enum(KIT_POOLS.character), bed: z.enum(KIT_POOLS.bed), sting: z.enum(KIT_POOLS.sting),
+    }).strict().optional(),
   }).strict(),
   scenes: z.array(SceneSchema).min(1).max(24),
+  /** on-screen hook line readable at frame 0 (same words as the first sentence, max 2 lines) */
+  hook: z.object({ screen: txt(60), pattern: z.enum(['constraint', 'wrongDetail', 'ruleFirst', 'countdown', 'inversion']).optional() }).strict().optional(),
   poll: z.object({ question: txt(28), vo: z.string().trim().min(1).max(200), a: PollOpt, b: PollOpt }).strict(),
   teaser: z.object({ vo: z.string().trim().max(120).optional() }).strict(),
 }).strict();

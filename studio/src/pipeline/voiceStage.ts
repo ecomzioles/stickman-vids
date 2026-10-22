@@ -106,7 +106,7 @@ export async function voiceStage(ctx: StageCtx, ep: EpisodeInput, o: { placehold
     } else synth = await providerFor(lock).synth(ttsText, lock, { outDir: ctx.outDir, hash });
     const rawFile = path.join(vdir, `raw.${synth.ext}`);
     if (!existsSync(rawFile) || lock.mode !== 'composio' || o.placeholder) await writeAtomic(rawFile, synth.audio);
-    // pace control: pitch-preserving time-stretch (the managed TTS account ignores the speed setting)
+    // natural 1x pace: master.tempo stays 1.0 (no time-stretch, which made the voice sound lowered and artificial)
     let srcFile = rawFile;
     const tempo = o.placeholder ? 1 : (lock.master.tempo ?? 1);
     if (Math.abs(tempo - 1) > 0.005) {
@@ -146,7 +146,7 @@ export async function voiceStage(ctx: StageCtx, ep: EpisodeInput, o: { placehold
     const stats = speechStats(words);
     const [wmin, wmax] = lock.targets.wpm;
     if (!o.placeholder) {
-      if (stats.wpm < 105 || stats.wpm > 185) fail('E_VOICE_PACE', 'voice', `The narration pace is ${stats.wpm.toFixed(0)} wpm (allowed 105-185)`, 'Adjust settings.speed in voice.lock.json (then re-pick to re-lock) or shorten/lengthen the script');
+      if (stats.wpm < 115 || stats.wpm > 215) fail('E_VOICE_PACE', 'voice', `The narration pace is ${stats.wpm.toFixed(0)} wpm (allowed 115-215)`, 'Re-run the voice step for a fresh take (--force voice); the narrator reads at natural 1x speed');
       if (stats.wpm < wmin || stats.wpm > wmax) ctx.log('voice', 'warn', `pace ${stats.wpm.toFixed(0)} wpm is outside the ${wmin}-${wmax} target`);
     }
     // ---- voice chain + pre-roll

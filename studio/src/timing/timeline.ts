@@ -24,10 +24,11 @@ export interface SceneInput {
   params?: Record<string, unknown>;
 }
 export interface EpisodeInput {
-  series: { tag: string; night: number; unit: string; nextTime: string };
+  series: { tag: string; night: number; unit: string; nextTime: string; part?: number; arc?: 'complete' | 'continues'; title?: string; style?: string; kit?: import('../design/kit.ts').StyleKit };
   scenes: SceneInput[];
   poll: { question: string; vo: string; a: { label: string; icon: string; color: string }; b: { label: string; icon: string; color: string } };
   teaser: { vo?: string };
+  hook?: { screen: string; pattern?: string };
 }
 export interface TimelineCfg {
   fps: number; sceneLeadSec: number; minSceneFrames: number; endHoldSec: number; tailFrames: number;
@@ -48,13 +49,16 @@ export interface Timeline {
   fps: number; width: number; height: number; totalFrames: number;
   scenes: TimelineScene[]; chunks: CaptionChunk[]; cues: Cue[]; sfx: SfxEvent[];
   poll: { from: number; dur: number; headlineFrame: number; pillAFrame: number; pillBFrame: number; spec: EpisodeInput['poll'] };
-  teaser: { from: number; dur: number; nextNight: number; nextTime: string; tag: string };
+  teaser: { from: number; dur: number; nextNight: number; nextTime: string; tag: string; complete: boolean };
   series: EpisodeInput['series'];
+  /** on-screen hook card shown from frame 0 */
+  hook: { screen: string; pattern?: string } | null;
   warnings: string[];
 }
 
 const ACCENT_DEFAULT = 'lime' as const;
-export const SHOT_BREATH_SEC = 0.3;
+/** No break tag between shots by default: many SSML breaks make the TTS voice wobble. Sentence ends give natural breaths. */
+export const SHOT_BREATH_SEC = 0;
 
 export function defaultHud(scene: string): boolean {
   if (scene === 'phone.photo') return true;
@@ -64,9 +68,9 @@ export function defaultHud(scene: string): boolean {
 /** Ordered narration blocks exactly as sent to the voice engine. */
 export function narrationBlocks(ep: EpisodeInput) {
   return [
-    // a short breath at every shot change keeps the narrator unhurried (~145 wpm); explicit pauseSec wins
+    // natural 1x read; an explicit pauseSec adds a deliberate dramatic beat
     ...ep.scenes.map(s => ({ id: s.id, parsed: parseVo(s.vo, { pauseSec: s.pauseSec ?? SHOT_BREATH_SEC }) })),
-    { id: '__poll', parsed: parseVo(ep.poll.vo, { pauseSec: 0.4 }) },
+    { id: '__poll', parsed: parseVo(ep.poll.vo) },
     { id: '__teaser', parsed: parseVo(ep.teaser.vo ?? '') },
   ];
 }
@@ -213,8 +217,9 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
   return {
     fps, width: size.width, height: size.height, totalFrames, scenes, chunks, cues, sfx,
     poll: { from: pollFrom, dur: teaserFrom - pollFrom, headlineFrame: pollFrom, pillAFrame: pollFrom + 9, pillBFrame: pollFrom + 15, spec: ep.poll },
-    teaser: { from: teaserFrom, dur: totalFrames - teaserFrom, nextNight: ep.series.night + 1, nextTime: ep.series.nextTime, tag: ep.series.tag },
+    teaser: { from: teaserFrom, dur: totalFrames - teaserFrom, nextNight: ep.series.night + 1, nextTime: ep.series.nextTime, tag: ep.series.tag, complete: ep.series.arc === 'complete' },
     series: ep.series,
+    hook: ep.hook ?? null,
     warnings,
   };
 }

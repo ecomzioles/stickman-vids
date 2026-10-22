@@ -5,9 +5,9 @@
   "voiceName": "Brian (deep, resonant American narrator)",
   "modelId": "eleven_multilingual_v2",
   "settings": {
-    "stability": 0.45,
+    "stability": 0.5,
     "similarity_boost": 0.8,
-    "style": 0.15,
+    "style": 0.1,
     "use_speaker_boost": true,
     "speed": 1
   },
@@ -17,7 +17,7 @@
   "master": {
     "preRollSec": 0.25,
     "denoise": false,
-    "tempo": 0.86
+    "tempo": 1.0
   },
   "targets": {
     "f0MedianHz": [
@@ -25,8 +25,8 @@
       130
     ],
     "wpm": [
-      125,
-      160
+      145,
+      195
     ]
   },
   "fingerprint": {

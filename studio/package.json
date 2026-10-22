@@ -16,6 +16,8 @@
     "qa": "tsx scripts/qa.ts",
     "studio": "remotion studio src/index.ts",
     "still": "tsx scripts/still.ts",
+    "looks": "tsx scripts/looksheet.ts",
+    "look:next": "tsx scripts/next-look.ts",
     "gallery": "tsx scripts/gallery.ts",
     "clean": "tsx scripts/clean.ts",
     "test": "vitest run",

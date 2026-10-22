@@ -3,7 +3,7 @@ import { W, H, OVER, C } from '../design/tokens.ts';
 import { hashNoise } from '../motion/motion.ts';
 import { Stickman, type Face } from '../rig/Stickman.tsx';
 import { poseByName, lerpPose, POSES } from '../rig/rig.ts';
-import { EASE } from '../motion/motion.ts';
+import { alive, moodFor, poseChangeT } from '../rig/life.ts';
 import type { SceneCtx } from './ctx.ts';
 import type { CharSpec } from '../timing/timeline.ts';
 
@@ -93,11 +93,17 @@ export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number;
         const placed = place?.(c, i);
         const anim = c.anim ?? (c.pose === 'walk' ? 'walk' : c.pose === 'run' ? 'run' : 'none');
         let pose = anim === 'walk' ? poseByName('walk', ctx.local + i * 4) : anim === 'run' ? poseByName('run', ctx.local + i * 2) : (POSES[c.pose] ?? POSES.stand);
+        let face = c.face;
         if (c.poseTo) {
           const at = ctx.anchor(c.poseAt, Math.round(ctx.dur * 0.5));
-          const t = EASE.inOutCubic(Math.max(0, Math.min(1, (ctx.local - at) / 12)));
-          pose = lerpPose(pose, POSES[c.poseTo] ?? POSES.stand, t);
+          const to = POSES[c.poseTo] ?? POSES.stand;
+          const heavy = Math.abs(to.rot - pose.rot) > 40 || Math.abs(to.y - pose.y) > 0.12;
+          pose = lerpPose(pose, to, poseChangeT(ctx.local, at, ctx.fps, heavy));
+          // someone who was asleep wakes up with the pose change
+          if (face === 'asleep' && ctx.local >= at) face = 'calm';
         }
+        const tense = !!(ctx.sc.spec.ruleChip || ctx.sc.spec.knock?.length);
+        pose = alive(pose, { frame: ctx.local, seed: i * 3 + (c.id.length % 5), mood: moodFor(face, tense), knocks: ctx.cueFrames('knock'), moving: anim !== 'none', fps: ctx.fps });
         const facing: 1 | -1 = c.facing === 'left' ? -1 : 1;
         const travel = anim === 'walk' || anim === 'run' ? facing * walkTravel * W * (anim === 'run' ? 1.8 : 1) * ctx.p : 0;
         const cx = (placed?.cx ?? (c.x ?? defaultX) * W) + travel;
@@ -106,10 +112,10 @@ export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number;
         return (
           <g key={c.id + i}>
             <ellipse cx={cx} cy={(placed ? placed.cy + 0.46 * size : floorY) + 4} rx={size * 0.2} ry={size * 0.03} fill="#000" opacity={placed ? 0 : 0.35} />
-            <Stickman pose={pose} size={placed?.size ?? size} cx={cx} cy={cy} facing={facing} face={(c.face ?? 'neutral') as Face}
+            <Stickman pose={pose} size={placed?.size ?? size} cx={cx} cy={cy} facing={facing} face={(face ?? 'neutral') as Face}
               tint={c.tint} prop={c.prop} color={c.tint === 'red' ? '#C9C2C2' : color} shade={shade}
               sweat={(ctx.local % 45) / 45} phoneGlow={c.prop === 'phone' ? 0.9 + 0.1 * Math.sin(ctx.local / 7) : 0}
-              blink={blinkPhase < 4 && c.face !== 'asleep' && c.face !== 'shock'} />
+              blink={blinkPhase < 4 && face !== 'asleep' && face !== 'shock'} />
           </g>
         );
       })}

@@ -8,8 +8,8 @@ export interface MixInput {
   fps: number; totalFrames: number; bedGain?: number; outWav: string;
 }
 
-export const VOICE_CHAIN = 'highpass=f=75,equalizer=f=140:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1.2:g=1.2,deesser=i=0.35:m=0.5:f=0.5,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=3,alimiter=limit=0.89';
-export const VOICE_CHAIN_NO_DEESSER = VOICE_CHAIN.replace('deesser=i=0.35:m=0.5:f=0.5,', '');
+export const VOICE_CHAIN = 'highpass=f=70,equalizer=f=3000:t=q:w=1.4:g=0.8,deesser=i=0.25:m=0.5:f=0.5,acompressor=threshold=-18dB:ratio=1.8:attack=12:release=160:makeup=1.5,alimiter=limit=0.9';
+export const VOICE_CHAIN_NO_DEESSER = VOICE_CHAIN.replace('deesser=i=0.25:m=0.5:f=0.5,', '');
 
 export function buildMixArgs(m: MixInput): string[] {
   const T = (m.totalFrames / m.fps).toFixed(3);

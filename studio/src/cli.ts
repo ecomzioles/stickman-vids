@@ -13,7 +13,7 @@ export function parseArgs(argv = process.argv.slice(2)): Args {
     if (t.startsWith('--')) {
       const [k, v] = t.slice(2).split('=');
       if (v !== undefined) a.flags[k] = v;
-      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['force', 'scene', 'at', 'winner', 'night', 'seed', 'choose', 'gender', 'mode', 'concurrency', 'file', 'frame', 'premise', 'tag', 'target', 'results', 'series', 'memory', 'url'].includes(k)) a.flags[k] = argv[++i];
+      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['force', 'scene', 'at', 'winner', 'night', 'seed', 'choose', 'gender', 'mode', 'concurrency', 'file', 'frame', 'premise', 'tag', 'target', 'results', 'series', 'memory', 'url', 'recent', 'prefer', 'scenes', 'looks', 'out'].includes(k)) a.flags[k] = argv[++i];
       else a.flags[k] = true;
     } else a._.push(t);
   }

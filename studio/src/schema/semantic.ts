@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { LOOK_NAMES } from '../design/looks.ts';
 import { EpisodeSchema, SceneSchema, CharSchema, type Episode } from './episode.ts';
 import { SCENE_PARAMS, POSE_ALIASES, type SceneKind } from './catalog.ts';
 import { friendlyZodError } from './friendly.ts';
@@ -62,7 +63,7 @@ export function validateEpisodeObject(raw: unknown, file = 'episode.json', o: Va
     if (s.scene === 'phone.lock' && !s.phone?.notification) errors.push(`${at(i, 'phone')}: a phone.lock scene needs phone.notification`);
     if (s.scene === 'phone.thread' && !s.phone?.thread?.length) errors.push(`${at(i, 'phone')}: a phone.thread scene needs at least one phone.thread bubble`);
     if (s.scene === 'phone.photo' && !(s.phone?.thread?.some(b => b.photo) || (s.params as any)?.photo)) errors.push(`${at(i, 'params')}: a phone.photo scene needs params.photo or a photo bubble`);
-    const estSceneSec = n / 2.3 + (s.pauseSec ?? 0);
+    const estSceneSec = n / 2.75 + (s.pauseSec ?? 0);
     if (s.knock && estSceneSec < 1.2) errors.push(`${at(i, 'knock')}: scene is too short for knocks (about ${estSceneSec.toFixed(1)} s)`);
     // anchors inside word count
     const anchors: string[] = [];
@@ -95,16 +96,17 @@ export function validateEpisodeObject(raw: unknown, file = 'episode.json', o: Va
   const total = words + pollWords + teaserWords;
   if (total < 70 || total > 320) errors.push(`${file}: ${total} spoken words in total; must be between 70 and 320`);
   else if (total < 110 || total > 240) warnings.push(`${file}: ${total} spoken words in total; the format works best between 110 and 240`);
-  const estSec = total / 2.3 + pauses;
+  const estSec = total / 2.75 + pauses;
   if (estSec < 25 || estSec > 120) errors.push(`${file}: estimated length ${estSec.toFixed(0)} s is outside 25-120 s`);
   else if (estSec < 40 || estSec > 95) warnings.push(`${file}: estimated length ${estSec.toFixed(0)} s is outside the 40-95 s target`);
   // transitions density
   let lastT = -999, tSec = 0;
-  ep.scenes.forEach((s, i) => { if (s.transition && s.transition !== 'cut') { if (tSec - lastT < 10) warnings.push(`${at(i, 'transition')}: more than one non-cut transition within 10 s`); lastT = tSec; } tSec += sceneWords[i] / 2.3 + (s.pauseSec ?? 0); });
+  ep.scenes.forEach((s, i) => { if (s.transition && s.transition !== 'cut') { if (tSec - lastT < 10) warnings.push(`${at(i, 'transition')}: more than one non-cut transition within 10 s`); lastT = tSec; } tSec += sceneWords[i] / 2.75 + (s.pauseSec ?? 0); });
   const lastClock = ep.scenes[ep.scenes.length - 1]?.clock;
   if (lastClock && timeMin(ep.series.nextTime) < clockMin(lastClock)) warnings.push(`${file} › series › nextTime: ${ep.series.nextTime} is earlier than the last clock ${lastClock}`);
   if (o.writerMode) {
-    if (!ep.scenes.some(s => s.knock?.length)) errors.push(`${file}: the beat sheet needs at least one KNOCK`);
+    const shock = ep.scenes.some(s => s.knock?.length || s.fx?.some(f => ['lightFlicker', 'blackout', 'glitch', 'flashRed', 'zoomPunch', 'shake'].includes(f.name)));
+    if (!shock) errors.push(`${file}: the beat sheet needs at least one shock beat (a KNOCK, or a lightFlicker / blackout / glitch / flashRed / zoomPunch / shake fx)`);
     if (rules.length < 2) errors.push(`${file}: the beat sheet needs at least two rule chips`);
     if (new Set(ep.scenes.map(s => s.clock)).size < 3) errors.push(`${file}: the beat sheet needs at least three clock values`);
     if (!/follow/i.test(ep.teaser.vo ?? '')) errors.push(`${file} › teaser › vo: the final line must be a call to follow`);
@@ -115,6 +117,8 @@ export function validateEpisodeObject(raw: unknown, file = 'episode.json', o: Va
     if (ep.scenes.length > 14 || ep.scenes.length < 6) errors.push(`${file} › scenes: use 6-14 scenes (has ${ep.scenes.length})`);
     if (total < 90 || total > 175) errors.push(`${file}: ${total} spoken words; the writer target is 90-170`);
     if (!ep.series.arc) errors.push(`${file} › series › arc: set "complete" or "continues"`);
+    if (!ep.series.style) errors.push(`${file} › series › style: set the look chosen for this story (${LOOK_NAMES.join(', ')})`);
+    if (ep.series.arc === 'complete' && /night (two|three|four|five|six|seven|eight|nine|ten|\d+)/i.test(ep.teaser.vo ?? '')) errors.push(`${file} › teaser › vo: the story is complete, so do not promise another night of it; invite them to follow for the next story`);
   }
   // banned terms anywhere
   const blob = JSON.stringify(ep).toLowerCase();
