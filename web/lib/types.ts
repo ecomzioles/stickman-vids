@@ -96,6 +96,9 @@ export interface PlatformPost {
 
 export interface Post {
   episodeId?: string;
+  /** 720p preview hosted in Supabase storage (the dashboard player) */
+  videoUrl?: string | null;
+  posterUrl?: string | null;
   title?: string;
   hook?: string;
   seriesTag?: string;

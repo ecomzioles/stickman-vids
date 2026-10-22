@@ -8,8 +8,21 @@ export interface MixInput {
   fps: number; totalFrames: number; bedGain?: number; outWav: string;
 }
 
-export const VOICE_CHAIN = 'highpass=f=70,equalizer=f=3000:t=q:w=1.4:g=0.8,deesser=i=0.25:m=0.5:f=0.5,acompressor=threshold=-18dB:ratio=1.8:attack=12:release=160:makeup=1.5,alimiter=limit=0.9';
+export const VOICE_CHAIN = 'highpass=f=70,lowshelf=f=140:g=1.5,deesser=i=0.25:m=0.5:f=0.5,acompressor=threshold=-18dB:ratio=2:attack=12:release=160:makeup=1.5,aecho=1:1:23|41:0.07|0.05,alimiter=limit=0.9';
 export const VOICE_CHAIN_NO_DEESSER = VOICE_CHAIN.replace('deesser=i=0.25:m=0.5:f=0.5,', '');
+
+/** V2 mix: voice + kit bed (ducked under the voice by sidechain, pre-shaped for duckBefore) + one rendered Foley stem. */
+export function buildStemMixArgs(m: { voiceWav: string; bedWav: string; stemWav: string; fps: number; totalFrames: number; bedGain: number; outWav: string }): string[] {
+  const T = (m.totalFrames / m.fps).toFixed(3);
+  const f = [
+    `[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${T},atrim=0:${T},asetpts=N/SR/TB,asplit=2[vo][vosc]`,
+    `[1:a]aresample=48000,atrim=0:${T},asetpts=N/SR/TB,aformat=channel_layouts=stereo,volume=${m.bedGain}[bed]`,
+    `[bed][vosc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=450:makeup=1[ducked]`,
+    `[2:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${T},atrim=0:${T}[fx]`,
+    `[vo][ducked][fx]amix=inputs=3:normalize=0:duration=first,atrim=0:${T},alimiter=limit=0.9[mix]`,
+  ];
+  return ['-v', 'error', '-y', '-i', m.voiceWav, '-i', m.bedWav, '-i', m.stemWav, '-filter_complex', f.join(';'), '-map', '[mix]', '-ar', '48000', m.outWav];
+}
 
 export function buildMixArgs(m: MixInput): string[] {
   const T = (m.totalFrames / m.fps).toFixed(3);

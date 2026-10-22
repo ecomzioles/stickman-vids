@@ -18,7 +18,7 @@ const ConfigSchema = z.object({
   targets: z.object({ lufs: z.number(), truePeakDb: z.number(), lufsTolerance: z.number(), wpmMin: z.number(), wpmMax: z.number() }).strict(),
   limits: z.object({ maxSceneSec: z.number(), minSceneFrames: z.number(), maxCaptionWords: z.number(), minCaptionFrames: z.number(), maxEpisodeSec: z.number(), minEpisodeSec: z.number() }).strict(),
   safeZones: z.object({ top: z.number(), bottom: z.number(), right: z.number(), left: z.number() }).strict(),
-  render: z.object({ crf: z.number(), pixelFormat: z.string(), x264Preset: z.string(), concurrency: z.union([z.literal('auto'), z.number().int().min(1)]) }).strict(),
+  render: z.object({ crf: z.number(), pixelFormat: z.string(), x264Preset: z.string(), concurrency: z.union([z.literal('auto'), z.number().int().min(1)]), scale: z.union([z.literal(1), z.literal(2)]).optional() }).strict(),
   qa: z.object({ freezeSeconds: z.number(), blackSeconds: z.number(), avDurationToleranceMs: z.number() }).strict(),
   audio: z.object({ bedGain: z.number().min(0.2).max(0.8) }).strict(),
   writer: z.object({ model: z.string() }).strict(),

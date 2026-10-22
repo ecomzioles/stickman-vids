@@ -13,7 +13,10 @@ import { FxLayer, shakeFramesFor, zoomPunchAt } from './fx/FxLayer.tsx';
 import { transitionAt, TRANSITION_FRAMES, hashStr } from './motion/motion.ts';
 import { Hud } from './hud/Hud.tsx';
 import { Captions } from './captions/Captions.tsx';
-import { RuleCards, KnockText, LowerThirds, PollCard, TeaserCard, PlaceholderBadge, DebugOverlay } from './ui/Overlays.tsx';
+import { RuleCards, KnockText, LowerThirds, PollCard, TeaserCard, PlaceholderBadge, DebugOverlay, HookCard, RehookFlash, Watermark } from './ui/Overlays.tsx';
+import { resolveStyle, mapTransition } from './ui/style.ts';
+import { rehookAt } from './ui/hook.ts';
+import { hashNoise } from './motion/motion.ts';
 
 export interface EpisodeProps { timeline: Timeline; debug?: boolean; placeholderVoice?: boolean; [k: string]: unknown }
 
@@ -37,7 +40,11 @@ const SceneLayer: React.FC<{ tl: Timeline; sc: TimelineScene; frame: number; bac
 
 export const Episode: React.FC<EpisodeProps> = ({ timeline: tl, debug, placeholderVoice }) => {
   const frame = useCurrentFrame();
-  const look = lookOf(tl.series.style);
+  const { look, kit } = resolveStyle(tl);
+  void lookOf;
+  // re-hook beat: the shot freezes for 4 frames (a 'sound cut'), then plays on
+  const rh = rehookAt(tl, frame);
+  const sceneFrame = rh && rh.d < 4 ? frame - rh.d : frame;
   const idx = tl.scenes.findIndex(s => frame >= s.from && frame < s.from + s.dur);
   const last = tl.scenes[tl.scenes.length - 1];
   let layers: React.ReactNode;
@@ -46,20 +53,22 @@ export const Episode: React.FC<EpisodeProps> = ({ timeline: tl, debug, placehold
     layers = <SceneLayer tl={tl} sc={last} frame={frame} backdrop look={look} />;
   } else {
     const sc = tl.scenes[idx];
-    const tr = sc.transition ?? 'cut';
-    const n = TRANSITION_FRAMES[tr];
+    const played = mapTransition(kit.transitionPack, sc.transition ?? 'cut');
+    const tr = played === 'glitch' ? 'whip' : played === 'breath' ? 'dip' : played;
+    const n = TRANSITION_FRAMES[tr] * (played === 'breath' ? 1.6 : 1);
     const into = frame - sc.from;
     if (idx > 0 && n > 0 && into < n) {
-      const t = transitionAt(tr, into);
+      const t = transitionAt(tr, played === 'breath' ? Math.round(into / 1.6) : into);
       const prev = tl.scenes[idx - 1];
       layers = (
         <>
           <AbsoluteFill style={{ opacity: t.outOpacity, transform: `translateX(${t.outX}px)` }}><SceneLayer tl={tl} sc={prev} frame={frame} look={look} /></AbsoluteFill>
           <AbsoluteFill style={{ opacity: t.inOpacity, transform: `translateX(${t.inX}px)` }}><SceneLayer tl={tl} sc={sc} frame={frame} look={look} /></AbsoluteFill>
           {t.dip > 0 && <AbsoluteFill style={{ background: '#05070F', opacity: t.dip }} />}
+          {played === 'glitch' && [0, 1, 2, 3].map(k => <div key={k} style={{ position: 'absolute', left: hashNoise(into * 5 + k) * 30, top: ((hashNoise(into * 3 + k * 7) + 1) / 2) * 1800, width: 1080, height: 40 + 60 * ((hashNoise(k + into) + 1) / 2), background: k % 2 ? 'rgba(255,60,80,0.22)' : 'rgba(60,220,255,0.22)' }} />)}
         </>
       );
-    } else layers = <SceneLayer tl={tl} sc={sc} frame={frame} look={look} />;
+    } else layers = <SceneLayer tl={tl} sc={sc} frame={sceneFrame} look={look} />;
   }
   return (
     <FontGate>
@@ -74,6 +83,9 @@ export const Episode: React.FC<EpisodeProps> = ({ timeline: tl, debug, placehold
         <TeaserCard tl={tl} />
         <Hud tl={tl} />
         <Captions tl={tl} />
+        <HookCard tl={tl} />
+        <RehookFlash tl={tl} />
+        <Watermark tl={tl} />
         {placeholderVoice && <PlaceholderBadge />}
         {debug && <DebugOverlay tl={tl} />}
       </AbsoluteFill>

@@ -7,7 +7,9 @@ import { alignWords } from '../../src/timing/align.ts';
 import { compileTimeline, narrationBlocks, type EpisodeInput } from '../../src/timing/timeline.ts';
 import { fakeSynth } from '../../src/voice/fake.ts';
 import { RECIPES, ensureSfx, type SfxCue } from '../../src/audio/sfx.ts';
-import { buildMixArgs, masterTwoPass, measureLoudness, muxArgs, VOICE_CHAIN } from '../../src/audio/mix.ts';
+import { renderStem, renderBed } from '../../src/audio/foley.ts';
+import { writeWav } from '../../src/audio/dsp.ts';
+import { buildMixArgs, buildStemMixArgs, masterTwoPass, measureLoudness, muxArgs, VOICE_CHAIN } from '../../src/audio/mix.ts';
 
 const probe = (f: string, entry: string) => execFileSync('ffprobe', ['-v', 'error', '-show_entries', entry, '-of', 'csv=p=0', f]).toString().trim();
 
@@ -37,11 +39,16 @@ test('end-to-end audio: fake narration -> voice chain -> SFX -> ducked mix -> tw
   const raw = join(dir, 'raw.wav'); writeFileSync(raw, fk.wav);
   const voice = join(dir, 'voice.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-ar', '48000', '-ac', '1', '-af', `${VOICE_CHAIN},adelay=${PRE * 1000}:all=1`, voice]);
-  const cues = [...new Set(tl.sfx.map(e => e.cue))] as SfxCue[];
-  const sfxFiles: Record<string, string> = {}; for (const c of [...cues, 'drone' as SfxCue]) sfxFiles[c] = ensureSfx(c, join(dir, 'sfx'));
+  const cues = [...new Set(tl.sfx.map(e => e.cue))];
   expect(cues.includes('knock') && cues.includes('thump') && cues.includes('notify')).toBe(true);
+  const { stem, rows } = renderStem(tl.sfx, tl.totalFrames / tl.fps, tl.fps, 7);
+  // two knocks in a row never share a variant
+  const kn = rows.filter(r => r.cue === 'knock'); for (let i = 1; i < kn.length; i++) expect(kn[i].variant).not.toBe(kn[i - 1].variant);
+  // every SFX onset is within one frame of its event
+  for (const r of rows) expect(Math.abs(r.onsetSec - r.frame / tl.fps)).toBeLessThanOrEqual(1 / tl.fps + 1e-3);
+  const stemWav = writeWav(join(dir, 'stem.wav'), stem), bedWav = writeWav(join(dir, 'bed.wav'), renderBed('hum', tl.totalFrames / tl.fps + 1));
   const mixRaw = join(dir, 'mix_raw.wav');
-  execFileSync('ffmpeg', buildMixArgs({ voiceWav: voice, droneWav: sfxFiles['drone'], sfxFiles, events: tl.sfx, fps: tl.fps, totalFrames: tl.totalFrames, outWav: mixRaw }), { stdio: 'pipe' });
+  execFileSync('ffmpeg', buildStemMixArgs({ voiceWav: voice, bedWav, stemWav, fps: tl.fps, totalFrames: tl.totalFrames, bedGain: 0.55, outWav: mixRaw }), { stdio: 'pipe' });
   const T = tl.totalFrames / tl.fps;
   expect(Math.abs(parseFloat(probe(mixRaw, 'format=duration')) - T)).toBeLessThan(0.05);
   const master = join(dir, 'master.wav');

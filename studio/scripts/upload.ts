@@ -8,7 +8,8 @@ import { ROOT } from '../src/core/config.ts';
 cli(async (a) => {
   const [ep, url] = a._;
   if (!ep || !url || !/^https:\/\//.test(url)) fail('E_USAGE', 'publish', 'Missing arguments', 'Usage: npm run upload -- <episode-name> "<upload_url from the Composio workbench presign>"');
-  const file = path.join(ROOT, 'out', ep.replace(/\.json$/, '').replace(/^.*\//, ''), 'final.mp4');
+  // --4k uploads final_4k.mp4 (YouTube); default final.mp4 (1080x1920: Instagram, TikTok, and YouTube when no 4K exists)
+  const file = path.join(ROOT, 'out', ep.replace(/\.json$/, '').replace(/^.*\//, ''), a.flags['4k'] ? 'final_4k.mp4' : 'final.mp4');
   if (!existsSync(file)) fail('E_ASSET_MISSING', 'publish', `${file} not found`, 'Build the episode first');
   let code = '';
   for (let i = 0; i < 3; i++) {

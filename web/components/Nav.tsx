@@ -17,6 +17,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: 'Studio',
     items: [
       { href: '/', label: 'Overview', icon: 'overview', key: 'o' },
+      { href: '/watch', label: 'Watch', icon: 'play', key: 'y' },
       { href: '/vault', label: 'Story Vault', icon: 'vault', key: 'v' },
       { href: '/schedule', label: 'Schedule', icon: 'schedule', key: 't' },
       { href: '/posts', label: 'Posts', icon: 'posts', key: 'p' },
@@ -53,7 +54,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 ];
 
 export const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
-const TABS = ['/', '/vault', '/schedule', '/comments'];
+const TABS = ['/', '/watch', '/vault', '/schedule'];
 
 function isActive(path: string, href: string) {
   return href === '/' ? path === '/' : path === href || path.startsWith(href + '/');

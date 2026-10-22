@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, renameSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, renameSync, statSync, readdirSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, CODE_VERSION, loadConfig } from '../core/config.ts';
 import { StudioError, fail } from '../core/errors.ts';
@@ -8,7 +8,8 @@ import { ffmpeg, ffprobe } from '../core/bins.ts';
 import { compileTimeline, DEFAULT_CFG, type EpisodeInput, type Timeline } from '../timing/timeline.ts';
 import { DEFAULT_CHUNK_OPTS } from '../timing/captions.ts';
 import type { TimedWord } from '../timing/align.ts';
-import { ensureSfx, type SfxCue } from '../audio/sfx.ts';
+import { buildStemMixArgs } from '../audio/mix.ts';
+const hashNum = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 import { buildMixArgs, masterTwoPass, measureLoudness, muxArgs } from '../audio/mix.ts';
 import { renderVideo, concurrencyFor, closeBrowser, type GlMode } from '../render/remotion.ts';
 
@@ -58,16 +59,24 @@ export async function audioStage(ctx: StageCtx, tl: Timeline, narrationWav: stri
   const mixRaw = path.join(ctx.outDir, 'mix_raw.wav'), master = path.join(ctx.outDir, 'master.wav'), rep = path.join(ctx.outDir, 'audio.report.json');
   const h = sha(JSON.stringify(tl.sfx), String(tl.totalFrames), await fileSha(narrationWav), overridesListing(overrideDir), String(cfg.audio.bedGain), CODE_VERSION);
   await stage(ctx, 'audio', h, [master, rep], async () => {
-    const cues = [...new Set(tl.sfx.map(e => e.cue))] as SfxCue[];
-    const files: Record<string, string> = {};
-    for (const c of [...cues, 'drone' as SfxCue]) {
-      try { files[c] = ensureSfx(c, sfxDir, overrideDir); } catch (e) { fail('E_AUDIO_MIX', 'audio', `Could not create the "${c}" sound: ${(e as Error).message.slice(-300)}`, 'Run `npm run doctor` (ffmpeg filters)', e); }
-    }
+    // V2 sound: one Foley stem (seeded variants, rooms, door side) + the style kit's ambient bed
+    const { renderStem, renderBed, duckEnvelope } = await import('../audio/foley.ts');
+    const { writeWav, env: envBuf } = await import('../audio/dsp.ts');
+    mkdirSync(sfxDir, { recursive: true });
+    const totalSec = tl.totalFrames / tl.fps;
+    const seed = hashNum(ctx.outDir);
+    const { stem, rows } = renderStem(tl.sfx, totalSec, tl.fps, seed, overrideDir);
+    const stemWav = writeWav(path.join(sfxDir, 'stem.wav'), stem);
+    const bedKind = (tl.series as { kit?: { bed?: string } }).kit?.bed ?? 'drone';
+    const bedBuf = envBuf(renderBed(bedKind, totalSec + 1, seed), duckEnvelope(tl.sfx, tl.fps));
+    const bedWav = writeWav(path.join(sfxDir, `bed-${bedKind}.wav`), bedBuf);
+    await writeAtomic(path.join(ctx.outDir, 'sfx.report.json'), JSON.stringify({ bed: bedKind, events: rows, repeats: rows.filter(r => r.repeatOfPrevious && r.cue === 'knock').length }, null, 2));
+    const files: Record<string, string> = { stem: stemWav, bed: bedWav };
     let bed = cfg.audio.bedGain;
     let L = { i: NaN, tp: NaN, lra: NaN };
     for (let attempt = 0; attempt < 3; attempt++) {
       const tmp = mixRaw.replace(/\.wav$/, `.tmp-${process.pid}.wav`);
-      await run(ffmpeg(), buildMixArgs({ voiceWav: narrationWav, droneWav: files.drone, sfxFiles: files, events: tl.sfx, fps: tl.fps, totalFrames: tl.totalFrames, bedGain: bed, outWav: tmp }), { stage: 'audio', timeoutMs: cfg.timeouts.ffmpegMs })
+      await run(ffmpeg(), buildStemMixArgs({ voiceWav: narrationWav, bedWav: files.bed, stemWav: files.stem, fps: tl.fps, totalFrames: tl.totalFrames, bedGain: bed, outWav: tmp }), { stage: 'audio', timeoutMs: cfg.timeouts.ffmpegMs })
         .catch(e => { throw new StudioError('E_AUDIO_MIX', 'audio', `The audio mix failed: ${(e as Error).message.slice(-600)}`, 'See log.jsonl; run `npm run doctor`', e); });
       renameSync(tmp, mixRaw);
       const tmpM = master.replace(/\.wav$/, `.tmp-${process.pid}.wav`);
@@ -86,11 +95,14 @@ export async function audioStage(ctx: StageCtx, tl: Timeline, narrationWav: stri
   return { master, loudness: JSON.parse(readFileSync(rep, 'utf8')).loudness };
 }
 
-export async function renderStage(ctx: StageCtx, tl: Timeline, o: { placeholder: boolean; srcHash: string; concurrency?: number }): Promise<string> {
+export async function renderStage(ctx: StageCtx, tl: Timeline, o: { placeholder: boolean; srcHash: string; concurrency?: number; scale?: number }): Promise<string> {
   const cfg = loadConfig();
   const out = path.join(ctx.outDir, 'video.mp4');
-  const h = sha(JSON.stringify(tl), o.srcHash, String(o.placeholder), String(cfg.render.crf), 'bt709', CODE_VERSION);
-  await stage(ctx, 'render', h, [out], async () => {
+  // scale 2 renders a 2160x3840 master (video_4k.mp4, for YouTube); video.mp4 is always the 1080x1920 file (QA, Instagram, TikTok)
+  const scale = o.scale ?? cfg.render.scale ?? 1;
+  const out4k = path.join(ctx.outDir, 'video_4k.mp4');
+  const h = sha(JSON.stringify(tl), o.srcHash, String(o.placeholder), String(cfg.render.crf), 'bt709', String(scale), CODE_VERSION);
+  await stage(ctx, 'render', h, scale > 1 ? [out, out4k] : [out], async () => {
     const glModes: GlMode[] = ['angle', 'swiftshader', 'swangle'];
     let conc = o.concurrency ?? concurrencyFor(cfg.render.concurrency);
     let last: unknown;
@@ -98,9 +110,12 @@ export async function renderStage(ctx: StageCtx, tl: Timeline, o: { placeholder:
       const tmp = out.replace(/\.mp4$/, `.tmp-${process.pid}.mp4`);
       let lastLog = 0;
       try {
-        await renderVideo({ compId: 'Episode', inputProps: { timeline: tl, placeholderVoice: o.placeholder, debug: false }, out: tmp, crf: cfg.render.crf, concurrency: conc, gl: glModes[attempt],
+        await renderVideo({ compId: 'Episode', inputProps: { timeline: tl, placeholderVoice: o.placeholder, debug: false }, out: tmp, crf: scale > 1 ? 17 : cfg.render.crf, concurrency: conc, gl: glModes[attempt], scale,
           onProgress: (p, fps) => { if (Date.now() - lastLog > 10_000) { lastLog = Date.now(); ctx.log('render', 'warn', `» ${(p * 100).toFixed(0)}% at ${fps.toFixed(1)} fps, about ${Math.round(((1 - p) * tl.totalFrames) / Math.max(fps, 0.1))} s left`); } } });
-        renameSync(tmp, out);
+        if (scale > 1) {
+          renameSync(tmp, out4k);
+          await run(ffmpeg(), ['-v', 'error', '-y', '-i', out4k, '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium', '-crf', String(cfg.render.crf), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', out], { stage: 'render', timeoutMs: cfg.timeouts.ffmpegMs });
+        } else renameSync(tmp, out);
         await writeAtomic(path.join(ROOT, 'out', '.render-env.json'), JSON.stringify({ gl: glModes[attempt], concurrency: conc }, null, 2));
         return;
       } catch (e) {
@@ -139,6 +154,13 @@ export async function muxStage(ctx: StageCtx, video: string, master: string, met
       if (Math.abs(dv2 - da2) > 0.08) fail('E_AV_DURATION', 'mux', `Audio ${da2}s and video ${dv2}s differ after fixing`, 'Re-run with --force audio');
     }
     renameSync(tmp, out);
+    // 4K delivery file for YouTube (same audio), when the render made a 4K master
+    const v4 = path.join(path.dirname(video), 'video_4k.mp4');
+    if (existsSync(v4)) {
+      const out4 = path.join(ctx.outDir, 'final_4k.mp4');
+      await run(ffmpeg(), [...muxArgs(v4, master, out4.replace(/\.mp4$/, '.tmp.mp4'), meta).slice(0, -1), out4.replace(/\.mp4$/, '.tmp.mp4')], { stage: 'mux' });
+      renameSync(out4.replace(/\.mp4$/, '.tmp.mp4'), out4);
+    }
   });
   return out;
 }

@@ -53,6 +53,17 @@ with a new --seed; if that fails too, log the error, clear runningSince, stop). 
    - Any other failure: follow the printed remedy once. If it still fails, write a `posts/<name>` doc with `status: "failed"` and the error, log it, clear `runningSince`, stop.
 5. Look at `out/<name>/contact.png` with the Read tool. If something is visibly broken (blank scene, text off-screen), fix and rebuild once.
 
+## 3b. Preview for the dashboard (so the owner can watch every video)
+`npm run preview -- <name>` → `out/<name>/preview.mp4` (720p, ~2-5 MB) and `poster.jpg`. Mint two upload URLs in the workbench (as in 4.2),
+`curl -X PUT -H "Content-Type: video/mp4" --upload-file out/<name>/preview.mp4 "<url1>"` and the same for poster.jpg (image/jpeg), then in the workbench move both into Supabase storage:
+```python
+ANON = "sb_publishable_uJiT32HwZg7uZ5ChP8ggfA_0dmO-W0c"; base = f"https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/videos/hf-u9Kq4mZ2vT7xR3pL/{NAME}/"
+for key, fname, ct in [(KEY1, "preview.mp4", "video/mp4"), (KEY2, "poster.jpg", "image/jpeg")]:
+    d = requests.post(b + "/api/v3/tool_router/internal/presigned_url", json={"operation": "download", "key": key}, headers={"Content-Type": "application/json"}).json()
+    r = requests.post(base + fname, data=requests.get(d["download_url"], timeout=120).content, headers={"apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": ct, "x-upsert": "true"}, timeout=120); print(fname, r.status_code)
+```
+`npm run record` then stores the public links on the post and the Vault record (the Watch page plays them).
+
 ## 4. Publish (YouTube first, then Instagram, then TikTok)
 1. `npm run publish:prep -- episodes/<name>.json` → `out/<name>/publish.json` (titles, captions, cover time).
 2. Mint an upload URL with `COMPOSIO_REMOTE_WORKBENCH`:
@@ -61,9 +72,12 @@ with a new --seed; if that fails too, log the error, clear runningSince, stop). 
    r = requests.post(os.environ.get("BACKEND_URL", "https://backend.composio.dev") + "/api/v3/tool_router/internal/presigned_url", json={"operation": "upload"}, headers={"Content-Type": "application/json"})
    j = r.json(); print({k: j.get(k) for k in ("upload_url", "key")})
    ```
-3. `npm run upload -- <name> "<upload_url>"` (must print HTTP 200). The `key` is the s3key for every platform below.
+3. `npm run upload -- <name> "<upload_url>"` (must print HTTP 200). That `key` is the s3key for Instagram and TikTok (1080×1920).
+   If `out/<name>/final_4k.mp4` exists, mint a second URL and `npm run upload -- <name> "<url2>" --4k`; use that key for YouTube.
 4. YouTube: `YOUTUBE_MULTIPART_UPLOAD_VIDEO` with `title`, `description`, `tags`, `categoryId`, `privacyStatus` from publish.json `youtube`
    and `videoFile: {name: fileName, mimetype: "video/mp4", s3key: key}`. Call it ONCE. On success url = `https://youtube.com/shorts/<id>`.
+   Then set the altered/synthetic disclosure from `automation/config.json` `youtube.containsSyntheticMedia` in the workbench:
+   `proxy_execute("PUT", "/youtube/v3/videos?part=status", "youtube", body={"id": VIDEO_ID, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": <value>}})`.
    On a quota error (HTTP 429 "Video Uploads per day": Composio's shared YouTube app runs out most days by early afternoon)
    record `{"deferred": true, "error": "..."}` for youtube and QUEUE it for the morning run:
    a. In `COMPOSIO_REMOTE_WORKBENCH`, mint a download URL and store the video as 8 MB parts (a single large file fails on that disk):

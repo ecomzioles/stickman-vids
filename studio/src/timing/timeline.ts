@@ -7,7 +7,7 @@ import type { TimedWord } from './align.ts';
 
 export interface Bubble { dir: 'in' | 'out'; text?: string; photo?: string; typing?: boolean; time?: string; at?: string }
 export interface KnockHit { text: string; at?: string }
-export interface SfxSpec { cue: string; at?: string; gainDb?: number }
+export interface SfxSpec { cue: string; at?: string; gainDb?: number ; duckBefore?: number }
 export interface FxSpec { name: string; at?: string; args?: Record<string, unknown> }
 export interface CharSpec { id: string; pose: string; face?: string; x?: number; y?: number; scale?: number; facing?: 'left' | 'right'; tint?: 'grey' | 'red'; prop?: 'phone' | 'bandage' | 'none'; anim?: 'walk' | 'run' | 'none'; poseTo?: string; poseAt?: string }
 
@@ -45,7 +45,7 @@ export interface TimelineScene {
   spec: SceneInput;
 }
 export interface Cue { kind: string; sceneId: string; frame: number; args: Record<string, unknown> }
-export interface SfxEvent { cue: string; frame: number; gainDb: number; sceneId: string }
+export interface SfxEvent { cue: string; frame: number; gainDb: number; sceneId: string; side?: 'behind' | 'close'; room?: string; sceneKind?: string; duckBefore?: number; cueRef?: string }
 export interface Timeline {
   fps: number; width: number; height: number; totalFrames: number;
   scenes: TimelineScene[]; chunks: CaptionChunk[]; cues: Cue[]; sfx: SfxEvent[];
@@ -160,7 +160,11 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
   };
 
   const cues: Cue[] = []; const sfx: SfxEvent[] = [];
-  const addSfx = (sceneId: string, cue: string, frame: number, gainDb: number) => sfx.push({ cue, frame: Math.max(0, frame - 1), gainDb, sceneId });
+  const sceneOf = (id: string) => scenes.find(x => x.id === id);
+  const addSfx = (sceneId: string, cue: string, frame: number, gainDb: number, extra: Partial<SfxEvent> = {}) => {
+    const sc0 = sceneOf(sceneId);
+    sfx.push({ cue, frame: Math.max(0, frame - 1), gainDb, sceneId, sceneKind: sc0?.scene, room: (sc0?.spec as { room?: string } | undefined)?.room, ...extra });
+  };
 
   for (const sc of scenes) {
     const s = sc.spec; const nW = sc.wordFrames.length;
@@ -189,12 +193,31 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
         f = Math.min(Math.max(f, prevFrame + 4), last - 1);
         prevFrame = f;
         cues.push({ kind: 'knock', sceneId: sc.id, frame: f, args: { text: hit.text, index: hi } });
-        addSfx(sc.id, 'knock', f, -3);
+        const side = (typeof k === 'string' ? undefined : (k as { side?: 'behind' | 'close' }).side) ?? (sc.scene === 'door' || sc.scene === 'doorSide' ? 'behind' : undefined);
+        addSfx(sc.id, 'knock', f, -3, { side, cueRef: `knock:${sc.id}:${hi}` });
       });
     }
     if (s.lowerThird) cues.push({ kind: 'lowerThird', sceneId: sc.id, frame: Math.min(last, sc.from + 6), args: { text: s.lowerThird, tone: s.lowerThirdTone ?? 'white', pos: s.lowerThirdPos ?? 'left', style: s.lowerThirdStyle ?? 'line' } });
-    for (const fx of s.fx ?? []) cues.push({ kind: 'fx', sceneId: sc.id, frame: resolve(sc.id, fx.at), args: { name: fx.name, ...(fx.args ?? {}) } });
-    for (const e of s.sfx ?? []) addSfx(sc.id, e.cue, resolve(sc.id, e.at), e.gainDb ?? -6);
+    for (const fx of s.fx ?? []) {
+      const ff = resolve(sc.id, fx.at);
+      cues.push({ kind: 'fx', sceneId: sc.id, frame: ff, args: { name: fx.name, ...(fx.args ?? {}) } });
+      // automatic Foley bound to the visual cue
+      if (fx.name === 'lightFlicker') addSfx(sc.id, 'buzz', ff, -14, { cueRef: `fx:${sc.id}:${fx.name}` });
+      if (fx.name === 'lightOn' || fx.name === 'lightOff') addSfx(sc.id, 'switch', ff, -10, { cueRef: `fx:${sc.id}:${fx.name}` });
+      if (fx.name === 'doorOpen') addSfx(sc.id, 'doorOpen', ff, -9, { cueRef: `fx:${sc.id}:${fx.name}` });
+      if (fx.name === 'blackout') addSfx(sc.id, 'thump', ff, -10, { cueRef: `fx:${sc.id}:${fx.name}` });
+    }
+    for (const e of s.sfx ?? []) addSfx(sc.id, e.cue, resolve(sc.id, e.at), e.gainDb ?? -6, { duckBefore: e.duckBefore });
+    // footsteps under walking / running characters (surface from the scene kind)
+    for (const c of s.chars ?? []) {
+      const anim = c.anim ?? (c.pose === 'walk' ? 'walk' : c.pose === 'run' ? 'run' : 'none');
+      if (anim === 'none') continue;
+      const surf = ['bathroom', 'kitchenNight', 'laundryRoom'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
+      const gap = Math.round(fps * (anim === 'run' ? 0.27 : 0.47));
+      for (let f2 = sc.from + 4; f2 < sc.from + sc.dur - 4; f2 += gap) addSfx(sc.id, surf, f2, -16);
+    }
+    // a re-hook scene opens on a sting after a near-silent beat
+    if ((s as { rehook?: boolean }).rehook) addSfx(sc.id, 'sting', sc.from, -8, { duckBefore: 300, cueRef: `rehook:${sc.id}` });
     const thread = s.phone?.thread ?? [];
     thread.forEach((b, bi2) => {
       const wi = Math.floor((bi2 * nW) / Math.max(1, thread.length));
@@ -210,6 +233,7 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
     if (s.phone?.notification) {
       const f = Math.min(last, sc.from + 8);
       cues.push({ kind: 'notification', sceneId: sc.id, frame: f, args: { ...s.phone.notification } });
+      addSfx(sc.id, 'vibrate', f, -12);
       addSfx(sc.id, 'notify', f, -8);
     }
   }

@@ -20,6 +20,8 @@
     "look:next": "tsx scripts/next-look.ts",
     "story": "tsx scripts/story.ts",
     "story:dry": "tsx scripts/story-dry.ts",
+    "sound:preview": "tsx scripts/sound-preview.ts",
+    "preview": "tsx scripts/preview.ts",
     "gallery": "tsx scripts/gallery.ts",
     "clean": "tsx scripts/clean.ts",
     "test": "vitest run",

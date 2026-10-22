@@ -28,5 +28,9 @@
     "voiceId": "nPczCjzI2devNBz1zQrb",
     "approxCostUsdPerEpisode": 0.1
   },
-  "supabaseProject": "jlsiabmtwkjehvitfzjt"
+  "supabaseProject": "jlsiabmtwkjehvitfzjt",
+  "youtube": {
+    "containsSyntheticMedia": false,
+    "_containsSyntheticMediaNote": "YouTube's altered-or-synthetic disclosure covers realistic content that could be mistaken for real people, places or events. Animated stick figures are not realistic, so the default is false; the narrator voice is synthetic but not a real person. Set true to disclose anyway."
+  }
 }

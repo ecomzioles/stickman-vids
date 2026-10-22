@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { Thumb } from './Thumb';
 import { Empty, PLATFORM_NAME, PlatformPill, StyleChip } from './ui';
 import { Sparkline } from './ViewsChart';
+import { PreviewPlayer } from './PreviewPlayer';
 
 export interface BrowserRow {
   id: string;
@@ -319,6 +320,7 @@ function PostDrawer({ row, now, onClose }: { row: BrowserRow | null; now: number
             </button>
           </div>
           <div className="drawer-b">
+            <PreviewPlayer src={row.post.videoUrl ?? null} srcNoCaps={null} poster={row.post.posterUrl ?? null} title={row.post.title ?? row.id} />
             {row.history.length >= 2 && (
               <div>
                 <div className="section-title">Views since posting</div>

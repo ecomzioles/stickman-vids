@@ -50,7 +50,7 @@ export async function stills(compId: string, inputProps: Record<string, unknown>
   return out;
 }
 
-export async function renderVideo(o: { compId: string; inputProps: Record<string, unknown>; out: string; crf: number; concurrency: number; gl?: GlMode; timeoutMs?: number; onProgress?: (p: number, fps: number) => void; frameRange?: [number, number] }) {
+export async function renderVideo(o: { compId: string; inputProps: Record<string, unknown>; out: string; crf: number; concurrency: number; gl?: GlMode; timeoutMs?: number; onProgress?: (p: number, fps: number) => void; frameRange?: [number, number]; scale?: number }) {
   const serveUrl = await getBundle();
   const gl = o.gl ?? 'angle';
   const puppeteerInstance = await getBrowser(gl);
@@ -60,7 +60,7 @@ export async function renderVideo(o: { compId: string; inputProps: Record<string
     serveUrl, composition, inputProps: o.inputProps, codec: 'h264', crf: o.crf, pixelFormat: 'yuv420p', muted: true,
     outputLocation: o.out, concurrency: o.concurrency, puppeteerInstance, chromiumOptions: { gl } as any,
     imageFormat: 'jpeg', jpegQuality: 92, timeoutInMilliseconds: 60000, logLevel: 'error', frameRange: o.frameRange ?? null,
-    x264Preset: 'medium', colorSpace: 'bt709',
+    x264Preset: 'medium', colorSpace: 'bt709', scale: o.scale ?? 1,
     onProgress: ({ renderedFrames }: { renderedFrames: number }) => o.onProgress?.(renderedFrames / composition.durationInFrames, renderedFrames / Math.max(0.001, (Date.now() - t0) / 1000)),
   } as any);
   return { frames: composition.durationInFrames };

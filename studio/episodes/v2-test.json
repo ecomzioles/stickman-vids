@@ -1,0 +1,372 @@
+{
+  "series": {
+    "tag": "THE FRIDGE NOTE",
+    "night": 1,
+    "unit": "NO. 27",
+    "nextTime": "3:07 AM",
+    "part": 1,
+    "arc": "continues",
+    "style": "toxic",
+    "kit": {
+      "grade": "toxic",
+      "captionAccent": "paper",
+      "captionEntrance": "rise",
+      "ruleCard": "terminal",
+      "locationSet": "home",
+      "transitionPack": "hard",
+      "character": "tall",
+      "bed": "drone",
+      "sting": "s1"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "scene": "phone.lock",
+      "vo": "In ninety seconds, the hallway goes completely dark. Your phone lights up with a message from the landlord.",
+      "clock": "1:22",
+      "phone": {
+        "notification": {
+          "from": "THE LANDLORD",
+          "text": "You will need these tonight."
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "scene": "bedroom",
+      "vo": "You are a temp on a cover shift, alone in your new rented cottage at the end of a lane.",
+      "clock": "1:22",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "poseTo": "hunch",
+          "poseAt": "w4",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "scene": "face",
+      "vo": "You cannot leave, because the taxi left and the lane floods after midnight.",
+      "clock": "1:22",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "scene": "phone.thread",
+      "vo": "The list from the landlord is short. Three rules, numbered.",
+      "clock": "1:24",
+      "phone": {
+        "contact": {
+          "name": "the landlord"
+        },
+        "thread": [
+          {
+            "dir": "in",
+            "text": "Rule 1: never touch the rail.",
+            "at": "w1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "scene": "bathroom",
+      "vo": "Rule one. Never touch the rail. You read it twice and put the phone down.",
+      "clock": "1:24",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "standHoldPhone",
+          "poseTo": "stand",
+          "poseAt": "w4",
+          "face": "worried"
+        }
+      ],
+      "ruleChip": {
+        "n": 1,
+        "text": "NEVER TOUCH THE RAIL"
+      }
+    },
+    {
+      "id": "s6",
+      "scene": "window",
+      "vo": "Right on cue, the light above you dims and buzzes.",
+      "clock": "1:24",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "poseTo": "lookUp",
+          "poseAt": "w4",
+          "face": "shock"
+        }
+      ],
+      "fx": [
+        {
+          "name": "lightFlicker",
+          "at": "w3"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "scene": "face",
+      "vo": "The rules are not a prank. The landlord expected this.",
+      "clock": "1:24",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "face": "shock"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "scene": "door",
+      "vo": "Rule two arrives at 1:31. Never check the peephole. It is the one rule you cannot imagine keeping.",
+      "clock": "1:31",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "poseTo": "coverMouth",
+          "poseAt": "w4",
+          "face": "worried"
+        }
+      ],
+      "ruleChip": {
+        "n": 2,
+        "text": "NEVER CHECK THE PEEPHOLE"
+      },
+      "clockReason": "you spent seven minutes searching the rooms for another way out"
+    },
+    {
+      "id": "s9",
+      "scene": "closet",
+      "vo": "You check every door for seven minutes. None of them opens.",
+      "clock": "1:31",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "walk",
+          "face": "worried"
+        }
+      ],
+      "rehook": true
+    },
+    {
+      "id": "s10",
+      "scene": "door",
+      "vo": "Then it starts. Knock. Knock. Two slow knocks on the front door.",
+      "clock": "1:36",
+      "pauseSec": 0.6,
+      "params": {
+        "light": "slit"
+      },
+      "knock": [
+        {
+          "text": "KNOCK.",
+          "at": "w3",
+          "side": "behind",
+          "cause": "it is testing whether you will answer by name"
+        },
+        {
+          "text": "KNOCK.",
+          "at": "w4",
+          "side": "behind",
+          "cause": "it is testing whether you will answer by name"
+        },
+        {
+          "text": "KNOCK.",
+          "at": "w7",
+          "side": "behind",
+          "cause": "it is testing whether you will answer by name"
+        }
+      ],
+      "clockReason": "the minutes slip while you listen at the wall"
+    },
+    {
+      "id": "s11",
+      "scene": "switch",
+      "vo": "It is 1:36. You are not the only one awake.",
+      "clock": "1:36",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "crouchHide",
+          "poseTo": "stand",
+          "poseAt": "w4",
+          "face": "shock"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "scene": "door",
+      "vo": "It calls you by name, softly, like a friend. Rule one says never touch the rail, so you stay silent.",
+      "clock": "1:36",
+      "params": {
+        "light": "cone",
+        "shadows": true
+      },
+      "payoff": [
+        1
+      ]
+    },
+    {
+      "id": "s13",
+      "scene": "bedroom",
+      "vo": "The voice stops. Rule one held. But now the light above you starts to fail.",
+      "clock": "1:36",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "poseTo": "lookUp",
+          "poseAt": "w4",
+          "face": "worried"
+        }
+      ],
+      "fx": [
+        {
+          "name": "lightFlicker",
+          "at": "w5"
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "scene": "phone.thread",
+      "vo": "At 1:44 the last rule arrives. Rule three. Speak only in whispers.",
+      "clock": "1:44",
+      "ruleChip": {
+        "n": 3,
+        "text": "SPEAK ONLY IN WHISPERS"
+      },
+      "rehook": true,
+      "clockReason": "nine minutes pass in the dark before your phone lights up",
+      "phone": {
+        "thread": [
+          {
+            "dir": "in",
+            "text": "Rule 3: speak only in whispers.",
+            "at": "w4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "scene": "bathroom",
+      "vo": "You follow rule two, even though every instinct says to run.",
+      "clock": "1:44",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "hunch",
+          "poseTo": "stand",
+          "poseAt": "w4",
+          "face": "worried"
+        }
+      ],
+      "payoff": [
+        2
+      ]
+    },
+    {
+      "id": "s16",
+      "scene": "black",
+      "vo": "Then you notice the signature at the bottom of the list. It is yours.",
+      "clock": "1:44",
+      "pauseSec": 0.8
+    },
+    {
+      "id": "s17",
+      "scene": "face",
+      "vo": "You wrote these rules. You just do not remember writing them.",
+      "clock": "1:53",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "face": "shock"
+        }
+      ],
+      "clockReason": "you sit frozen for seven minutes with the list in your hands"
+    },
+    {
+      "id": "s18",
+      "scene": "door",
+      "vo": "Knock. Knock. Louder now, the rhythm you tap when you are nervous.",
+      "clock": "1:53",
+      "params": {
+        "light": "cone"
+      },
+      "knock": [
+        {
+          "text": "KNOCK.",
+          "at": "w0",
+          "side": "close",
+          "cause": "it knocks in the rhythm the landlord used"
+        },
+        {
+          "text": "KNOCK.",
+          "at": "w1",
+          "side": "close",
+          "cause": "it knocks in the rhythm the landlord used"
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "scene": "window",
+      "vo": "Rule three still holds, so you follow it to the letter. You can choose one way out. Each one breaks something.",
+      "clock": "2:00",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "poseTo": "reachForward",
+          "poseAt": "w4",
+          "face": "worried"
+        }
+      ],
+      "payoff": [
+        3
+      ],
+      "clockReason": "the knocking keeps you pinned in place for seven minutes"
+    }
+  ],
+  "hook": {
+    "screen": "In ninety seconds, the hallway goes completely dark.",
+    "pattern": "countdown"
+  },
+  "poll": {
+    "question": "STAIRS OR LIFT?",
+    "vo": "So, which way out do you choose? stairs, or lift?",
+    "a": {
+      "label": "STAIRS",
+      "icon": "stairs",
+      "color": "blue"
+    },
+    "b": {
+      "label": "LIFT",
+      "icon": "elevator",
+      "color": "orange"
+    }
+  },
+  "teaser": {
+    "vo": "Tomorrow at two o'clock, you find out who you were before tonight."
+  }
+}
