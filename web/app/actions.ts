@@ -161,3 +161,150 @@ export async function logout(): Promise<void> {
   jar.delete(SESSION_COOKIE);
   redirect('/login');
 }
+
+/* ------------------------------------------------------------------ V2: vault */
+
+const VAULT_ACTIONS = ['hold', 'unhold', 'regenerate', 'swap', 'revoice', 'publish_now'] as const;
+type VaultAction = (typeof VAULT_ACTIONS)[number];
+const VAULT_DONE: Record<VaultAction, string> = {
+  hold: 'Hold requested. The story will not post until you unhold it.',
+  unhold: 'Unhold requested. The story goes back into its slot.',
+  regenerate: 'Regenerate requested. The studio rewrites it with your note.',
+  swap: 'Swap requested. The two stories trade slots.',
+  revoice: 'Re-voice requested. This uses one voice request.',
+  publish_now: 'Publish now requested. It posts at the next hourly check.',
+};
+
+async function fileRequest(type: string, data: Record<string, unknown>): Promise<void> {
+  await writeDoc('requests', newId('req'), { type, status: 'pending', createdAt: Date.now(), ...data }, false);
+}
+
+export async function vaultAction(storyId: unknown, action: unknown, extra?: { note?: unknown; withStoryId?: unknown; narration?: unknown }): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(storyId)) throw new ValidationError('Unknown story');
+    if (!VAULT_ACTIONS.includes(action as VaultAction)) throw new ValidationError('Unknown action');
+    const a = action as VaultAction;
+    const data: Record<string, unknown> = { storyId };
+    if (a === 'regenerate') {
+      const note = cleanText(extra?.note, 'Note');
+      if (note) data.note = note;
+    }
+    if (a === 'swap') {
+      if (!isId(extra?.withStoryId) || extra?.withStoryId === storyId) throw new ValidationError('Pick another upcoming story to swap with');
+      data.withStoryId = extra!.withStoryId;
+    }
+    if (a === 'revoice') data.narration = cleanText(extra?.narration, 'Narration', { required: true });
+    await fileRequest(a, data);
+    return VAULT_DONE[a];
+  });
+}
+
+export async function setNumberSetting(key: unknown, value: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const limits: Record<string, [number, number, string]> = { aheadDays: [1, 30, 'Days ahead'], threadWarnAfter: [1, 30, 'Thread warning'] };
+    const k = String(key);
+    if (!(k in limits)) throw new ValidationError('Unknown setting');
+    const [min, max, label] = limits[k];
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < min || n > max) throw new ValidationError(`${label} must be a whole number from ${min} to ${max}`);
+    await writeDoc('settings', 'main', { [k]: n });
+    return `${label} set to ${n}.`;
+  });
+}
+
+/* ------------------------------------------------------------------ V2: comments */
+
+export async function sendCommentReply(commentId: unknown, platform: unknown, text: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(commentId)) throw new ValidationError('Unknown comment');
+    if (platform !== 'youtube' && platform !== 'instagram') throw new ValidationError('Replies work on YouTube and Instagram only');
+    const t = cleanText(text, 'Reply', { required: true, max: 1000 });
+    await fileRequest('comment_reply', { commentId, platform, text: t });
+    return 'Reply queued. It posts within the next pacing window.';
+  });
+}
+
+export async function overridePoll(episodeId: unknown, winner: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(episodeId)) throw new ValidationError('Unknown episode');
+    const w = cleanText(winner, 'Winner', { required: true, max: 80 });
+    await fileRequest('poll_override', { episodeId, winner: w });
+    return `Poll override requested: ${w}.`;
+  });
+}
+
+export async function undoAction(actionId: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(actionId)) throw new ValidationError('Unknown action');
+    await fileRequest('undo', { actionId });
+    return 'Undo requested.';
+  });
+}
+
+const LABELS = ['poll_vote', 'question', 'praise', 'theory', 'criticism', 'spam', 'abuse', 'self_promo', 'other'];
+
+export async function setAutoReply(platform: unknown, label: unknown, on: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (platform !== 'youtube' && platform !== 'instagram') throw new ValidationError('Auto-replies work on YouTube and Instagram only');
+    if (typeof on !== 'boolean') throw new ValidationError('Invalid value');
+    if (label !== null && !LABELS.includes(String(label))) throw new ValidationError('Unknown label');
+    const current = (await readDoc<Settings>('settings', 'main')) ?? {};
+    const all = { ...(current.autoReplies ?? {}) };
+    const mine = { on: true, labels: {} as Record<string, boolean>, ...(all[platform] ?? {}) };
+    if (label === null) mine.on = on;
+    else mine.labels = { ...(mine.labels ?? {}), [String(label)]: on };
+    all[platform] = mine;
+    await writeDoc('settings', 'main', { autoReplies: all });
+    return label === null ? `Auto-replies on ${platform === 'youtube' ? 'YouTube' : 'Instagram'} ${on ? 'on' : 'off'}.` : 'Saved.';
+  });
+}
+
+export async function setReplyLimits(perHour: unknown, perDay: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const h = Number(perHour);
+    const d = Number(perDay);
+    if (!Number.isInteger(h) || h < 0 || h > 60) throw new ValidationError('Per hour must be 0 to 60');
+    if (!Number.isInteger(d) || d < 0 || d > 500) throw new ValidationError('Per day must be 0 to 500');
+    if (d < h) throw new ValidationError('The daily limit cannot be lower than the hourly limit');
+    await writeDoc('settings', 'main', { replyLimits: { perHour: h, perDay: d } });
+    return `Limits saved: ${h} an hour, ${d} a day per platform.`;
+  });
+}
+
+/* ------------------------------------------------------------------ V2: health, sound, accounts */
+
+const STAGES = ['bible', 'outline', 'draft', 'critic', 'reader', 'voice', 'sfx', 'render', 'qa', 'publish'];
+
+export async function rerunStage(storyId: unknown, stage: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(storyId)) throw new ValidationError('Unknown story');
+    const st = String(stage ?? '').toLowerCase();
+    if (!STAGES.includes(st)) throw new ValidationError('Unknown stage');
+    await fileRequest('rerun', { storyId, stage: st });
+    return `Re-run from ${st} requested.`;
+  });
+}
+
+export async function setSoundChoice(cue: unknown, variantId: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(cue) || !isId(variantId)) throw new ValidationError('Unknown sound');
+    const current = (await readDoc<Settings>('settings', 'main')) ?? {};
+    await writeDoc('settings', 'main', { soundChoices: { ...(current.soundChoices ?? {}), [cue as string]: variantId } });
+    return 'Sound choice saved. Used from the next render.';
+  });
+}
+
+export async function setAccount(platform: unknown, handle: unknown, verified: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!PLATFORMS.includes(platform as Platform)) throw new ValidationError('Unknown platform');
+    const h = cleanText(handle, 'Handle', { max: 60 });
+    if (h && !/^@?[A-Za-z0-9._]{2,40}$/.test(h)) throw new ValidationError('A handle uses letters, numbers, dots and underscores only');
+    if (typeof verified !== 'boolean') throw new ValidationError('Invalid value');
+    const current = (await readDoc<Settings>('settings', 'main')) ?? {};
+    const accounts = { ...(current.accounts ?? {}) };
+    const p = platform as Platform;
+    accounts[p] = { ...(accounts[p] ?? {}), handle: h ? (h.startsWith('@') ? h : `@${h}`) : undefined, verified };
+    await writeDoc('settings', 'main', { accounts });
+    return verified ? 'Saved and marked as checked.' : 'Saved. Marked as not yet checked.';
+  });
+}

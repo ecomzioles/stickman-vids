@@ -1,46 +1,57 @@
 import React from 'react';
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useCurrentFrame } from 'remotion';
 import { fitText } from '@remotion/layout-utils';
-import { C, LAYOUT, SPR } from '../design/tokens.ts';
-import { lookOf, type Look } from '../design/looks.ts';
+import { C, H } from '../design/tokens.ts';
 import { activeToken } from '../timing/captions.ts';
 import type { Timeline } from '../timing/timeline.ts';
+import { FACE, TYPE, COLUMN, Y, snapType } from '../ui/system.ts';
+import { resolveStyle } from '../ui/style.ts';
+import { accentOwner, captionHiddenByHook } from '../ui/hook.ts';
+import { wordEntrance } from './entrance.ts';
+import { EASE } from '../motion/motion.ts';
 
+const TRACK = '0.03em', WORD_GAP = 0.26, STROKE = 10;
 const fitCache = new Map<string, number>();
-function fitSize(text: string, look: Look): number {
-  const key = `${look.caption.family}|${text}`;
-  let v = fitCache.get(key);
+/** Caption size: the largest step of the type scale (100 or 76, 56 as a last resort) that fits the safe column. */
+function captionSize(text: string): number {
+  let v = fitCache.get(text);
   if (v === undefined) {
-    v = fitText({ text, withinWidth: LAYOUT.captionMaxW - 40, fontFamily: look.caption.family, fontWeight: look.caption.weight, textTransform: 'uppercase', additionalStyles: { wordSpacing: '0.28em', letterSpacing: look.caption.tracking } as any }).fontSize;
-    fitCache.set(key, v);
+    const fit = fitText({ text, withinWidth: COLUMN.w - 2 * STROKE, fontFamily: FACE.displayFamily, fontWeight: '400', textTransform: 'uppercase', additionalStyles: { wordSpacing: `${WORD_GAP}em`, letterSpacing: TRACK } as any }).fontSize;
+    v = Math.max(TYPE.l, Math.min(TYPE.xxl, snapType(fit)));
+    fitCache.set(text, v);
   }
   return v;
 }
 
 export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const chunk = tl.chunks.find(c => frame >= c.fromFrame && frame < c.toFrame);
-  if (!chunk) return null;
-  const scene = tl.scenes.find(s => s.id === chunk.sceneId);
-  const look = lookOf(tl.series.style);
-  const accent = look.accent[scene?.accent ?? 'lime'];
+  if (!chunk || captionHiddenByHook(tl, frame)) return null;
+  const { kit, accent } = resolveStyle(tl);
+  const useAccent = accentOwner(tl, frame) === 'caption';
   const active = activeToken(chunk, frame);
-  const text = chunk.tokens.map(t => t.text).join(' ').toUpperCase();
-  const size = Math.max(54, Math.min(look.caption.maxPx, fitSize(text, look)));
+  const words = chunk.tokens.map(t => t.text.toUpperCase());
+  const size = captionSize(words.join(' '));
   const local = frame - chunk.fromFrame;
-  const pop = spring({ frame: local, fps, config: SPR.pop, durationInFrames: 10 });
   const hasNext = tl.chunks.some(c => c.fromFrame === chunk.toFrame);
-  // fade with a dip-to-black at the next scene boundary
-  const op = interpolate(local, [0, 4], [0, 1], { extrapolateRight: 'clamp' })
-    * (hasNext ? 1 : interpolate(frame, [chunk.toFrame - 3, chunk.toFrame], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
+  const out = hasNext ? 1 : 1 - EASE.inQuad(Math.max(0, Math.min(1, (frame - (chunk.toFrame - 3)) / 3)));
   return (
     <div data-caption="1" style={{
-      position: 'absolute', left: 0, right: 0, top: LAYOUT.captionY, transform: `translateY(-50%) scale(${interpolate(pop, [0, 1], [0.86, 1])})`,
-      opacity: op, display: 'flex', justifyContent: 'center', gap: `${size * 0.28}px`, fontFamily: `'${look.caption.family}', 'Montserrat', sans-serif`, fontWeight: Number(look.caption.weight), fontSize: size, lineHeight: 1,
-      WebkitTextStroke: `${look.caption.stroke}px #000`, paintOrder: 'stroke fill', textShadow: '0 4px 10px rgba(0,0,0,0.6)', whiteSpace: 'nowrap', letterSpacing: look.caption.tracking,
+      position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.caption * H, transform: 'translateY(-50%)', opacity: out,
+      display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: `${size * WORD_GAP}px`, fontFamily: FACE.display, fontWeight: 400, fontSize: size, lineHeight: 1,
+      WebkitTextStroke: `${STROKE}px #000`, paintOrder: 'stroke fill', textShadow: '0 5px 12px rgba(0,0,0,0.55)', whiteSpace: 'nowrap', letterSpacing: TRACK,
     } as React.CSSProperties}>
-      {chunk.tokens.map((t, i) => <span key={i} style={{ color: i === active ? accent : C.white }}>{t.text.toUpperCase()}</span>)}
+      {words.map((w, i) => {
+        const e = wordEntrance(kit.captionEntrance, local, i, w.length);
+        const n = Math.ceil(e.reveal * w.length);
+        const color = i === active && useAccent ? accent : C.white;
+        return (
+          <span key={i} style={{ position: 'relative', display: 'inline-block', color, opacity: e.opacity, transform: `translateY(${e.dy * size}px) scale(${e.scale})`, transformOrigin: '50% 70%' }}>
+            {n >= w.length ? w : <>{w.slice(0, n)}<span style={{ opacity: 0 }}>{w.slice(n)}</span></>}
+            {e.cursor && <span style={{ position: 'absolute', left: `${(n / Math.max(1, w.length)) * 100}%`, top: '8%', width: size * 0.12, height: '74%', background: color, WebkitTextStroke: '0px', boxShadow: '0 0 0 3px #000' }} />}
+          </span>
+        );
+      })}
     </div>
   );
 };

@@ -50,6 +50,8 @@ export const SceneSchema = z.object({
   knock: z.array(z.union([txt(12), z.object({ text: txt(12), at: anchor.optional(), side: z.enum(['behind', 'close']).optional(), cause: z.string().max(140).optional() }).strict()])).min(1).max(4).optional(),
   /** mid-roll re-hook: this scene restarts attention (new rule, sound cut, clock jump line) */
   rehook: z.boolean().optional(),
+  /** rule numbers this scene pays off (obeyed, broken, or turned against the protagonist) */
+  payoff: z.array(z.number().int().min(1).max(5)).max(5).optional(),
   /** acoustic space for SFX placement; defaults by scene kind */
   room: z.enum(['small', 'hallway', 'stairwell', 'outdoors']).optional(),
   /** why the clock jumped to this value (required by the writer when the clock moves more than 2 minutes) */

@@ -1,6 +1,7 @@
 // src/timing/timeline.ts  (dependency-free; tested)
 // The single source of truth for A/V sync. Everything visual AND every sound effect is scheduled from here.
 import { parseVo, type DisplayTok } from '../text/spoken.ts';
+import { applyPronunciations } from '../voice/pronounce.ts';
 import { buildChunks, DEFAULT_CHUNK_OPTS, type CaptionChunk, type TokTiming } from './captions.ts';
 import type { TimedWord } from './align.ts';
 
@@ -69,9 +70,10 @@ export function defaultHud(scene: string): boolean {
 export function narrationBlocks(ep: EpisodeInput) {
   return [
     // natural 1x read; an explicit pauseSec adds a deliberate dramatic beat
-    ...ep.scenes.map(s => ({ id: s.id, parsed: parseVo(s.vo, { pauseSec: s.pauseSec ?? SHOT_BREATH_SEC }) })),
-    { id: '__poll', parsed: parseVo(ep.poll.vo) },
-    { id: '__teaser', parsed: parseVo(ep.teaser.vo ?? '') },
+    // pronunciations.json is applied first (voice + aligner get the respelling, captions keep the written word)
+    ...ep.scenes.map(s => ({ id: s.id, parsed: parseVo(applyPronunciations(s.vo), { pauseSec: s.pauseSec ?? SHOT_BREATH_SEC }) })),
+    { id: '__poll', parsed: parseVo(applyPronunciations(ep.poll.vo)) },
+    { id: '__teaser', parsed: parseVo(applyPronunciations(ep.teaser.vo ?? '')) },
   ];
 }
 

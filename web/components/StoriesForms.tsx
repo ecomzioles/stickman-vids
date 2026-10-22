@@ -21,7 +21,7 @@ export function DirectionForm({ initial, savedLabel }: { initial: string; savedL
     if (await run(text)) setSaved(text.trim());
   };
   return (
-    <form onSubmit={submit} className="stack-sm" style={{ gap: 10 }}>
+    <form onSubmit={submit} className="stack-sm" style={{ gap: 12 }}>
       <label htmlFor="direction" className="sr-only">
         Direction for the next video
       </label>
@@ -73,7 +73,7 @@ export function NextStyleForm({ initial }: { initial: string }) {
     if (!(await run(v))) setValue(prev);
   };
   return (
-    <div className="stack-sm" style={{ gap: 10 }}>
+    <div className="stack-sm" style={{ gap: 12 }}>
       <div role="radiogroup" aria-label="Style for the next video" className="style-grid">
         <StyleOption id="auto" label="Auto" sub="Rotates" checked={value === 'auto'} onSelect={choose} disabled={pending} />
         {STYLE_IDS.map((s) => (

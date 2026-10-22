@@ -37,9 +37,9 @@ export default async function StoriesPage() {
             title="Current story"
             meta={series.arc === 'complete' ? <Badge>Complete, a new story starts next</Badge> : <Badge tone="accent">Continues next video</Badge>}
           >
-            <div className="stack" style={{ gap: 18 }}>
+            <div className="stack" style={{ gap: 20 }}>
               <div className="stack-sm" style={{ gap: 6 }}>
-                <div className="row-wrap" style={{ gap: 10 }}>
+                <div className="row-wrap" style={{ gap: 12 }}>
                   <span className="arc-title">{series.tag ?? 'Untitled'}</span>
                   {series.unit && <span className="tag faint">{series.unit}</span>}
                 </div>
@@ -190,8 +190,8 @@ function ArcBlock({ arc, now }: { arc: ArcRow; now: number }) {
   const a = arc.arc;
   const started = toMs(a.startedAt) ?? arc.rows[0]?.at ?? null;
   return (
-    <div className="card-b stack" style={{ gap: 14 }}>
-      <div className="row-wrap" style={{ gap: 10, alignItems: 'baseline' }}>
+    <div className="card-b stack" style={{ gap: 16 }}>
+      <div className="row-wrap" style={{ gap: 12, alignItems: 'baseline' }}>
         <span className="arc-title" style={{ fontSize: 13 }}>
           {a.tag ?? arc.id}
         </span>

@@ -7,8 +7,8 @@ const hanken = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600'
 const plex = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-plex', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Night Ledger', template: '%s · Night Ledger' },
-  description: 'Views, schedule and controls for Night Studio.',
+  title: { default: 'HUSHFLOOR', template: '%s · HUSHFLOOR' },
+  description: 'HUSHFLOOR studio dashboard. Rules after midnight.',
   robots: { index: false, follow: false },
 };
 
@@ -17,8 +17,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0d11' },
-    { media: '(prefers-color-scheme: light)', color: '#f5f6f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#070b1a' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f1ea' },
   ],
 };
 

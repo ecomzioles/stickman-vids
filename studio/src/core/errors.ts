@@ -36,6 +36,8 @@ export function exitCodeFor(e: unknown): number {
   if (!(e instanceof StudioError)) return 1;
   if (e.code === 'E_INTERRUPTED') return 130;
   if (e.code === 'E_VOICE_PENDING') return 10;
+  if (e.code === 'E_STORY_PENDING') return 11;
+  if (e.code === 'E_STORY_GATE') return 3;
   if (e.code.startsWith('E_EPISODE') || e.code === 'E_BANNED_TERM' || e.code === 'E_SCENE_UNKNOWN' || e.code === 'E_TIMELINE_ANCHOR') return 2;
   if (e.code === 'E_FFMPEG_MISSING' || e.code === 'E_NODE_VERSION' || e.code === 'E_FONT_MISSING' || e.code === 'E_BROWSER' || e.code === 'E_DISK') return 3;
   return EXIT[e.stage] ?? 1;

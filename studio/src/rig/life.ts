@@ -33,7 +33,7 @@ export function flinchEnv(frame: number, k: number): number {
   return d < 3 ? d / 3 : Math.exp(-(d - 3) / 5) * (1 + 0.25 * Math.sin((d - 3) * 0.9));
 }
 
-export interface LifeOpts { frame: number; seed: number; mood: Mood; knocks?: number[]; moving?: boolean; fps?: number }
+export interface LifeOpts { frame: number; seed: number; mood: Mood; knocks?: number[]; moving?: boolean; fps?: number; /** 0..1 scale on the random glances (an eye line toward a focus damps them) */ glanceScale?: number }
 
 export function alive(p: Pose, o: LifeOpts): Pose {
   const fps = o.fps ?? 30, f = o.frame, s = o.seed;
@@ -53,7 +53,7 @@ export function alive(p: Pose, o: LifeOpts): Pose {
       q.rot += 0.9 * Math.sin((f / (fps * 2.9)) + s * 1.7);
       q.x += 0.004 * Math.sin((f / (fps * 4.1)) + s);
     }
-    q.head += glance(f, s, o.mood, fps);
+    q.head += glance(f, s, o.mood, fps) * (o.glanceScale ?? 1);
   }
   if (o.mood === 'panic' || o.mood === 'tense') {
     const amp = o.mood === 'panic' ? 2.4 : 0.9;
@@ -77,4 +77,39 @@ export function poseChangeT(frame: number, at: number, fps = 30, heavy = false):
   if (d < 0) return -0.07 * Math.sin(((d + pre) / pre) * Math.PI * 0.5);
   // whole-body moves (getting up, lying down) are slower and heavier than a gesture
   return -0.07 + 1.07 * spring(d, fps, heavy ? { stiffness: 70, damping: 12, mass: 1.2 } : { stiffness: 190, damping: 15 });
+}
+
+/** Head tilt (deg) that points the face UP for this rig: negative head angles raise the face (checked in the pose sheet). */
+export const LOOK_UP_SIGN = -1;
+
+export interface EyeLineOpts {
+  frame: number; seed: number; mood: Mood; fps?: number;
+  /** head centre and body facing of the character, in scene px */
+  head: [number, number]; facing: 1 | -1;
+  /** what the character should look at (door, phone, hatch, monitor...), in scene px */
+  focus?: [number, number] | null;
+  /** scene-local frames of knocks: the eyes snap to the focus and hold there */
+  knocks?: number[];
+}
+export interface EyeLine { tilt: number; side: 1 | -1; weight: number }
+
+/** Eye-line bias toward a focal object: a steady pull (weight 0.55) that becomes a full, held look for
+ *  two seconds after each knock. Returns the extra head tilt and which side the face looks to. */
+export function eyeLine(o: EyeLineOpts): EyeLine {
+  const fps = o.fps ?? 30;
+  if (!o.focus || o.mood === 'asleep') return { tilt: 0, side: o.facing, weight: 0 };
+  let w = 0.55;
+  for (const k of o.knocks ?? []) {
+    const d = o.frame - k;
+    if (d < 0) continue;
+    // snaps on within ~4 frames, holds for ~2 s, then relaxes back to the steady pull
+    const on = d < 4 ? smooth(d / 4) : d < 2 * fps ? 1 : Math.max(0, 1 - (d - 2 * fps) / fps);
+    w = Math.max(w, 0.55 + 0.45 * on);
+  }
+  const dx = o.focus[0] - o.head[0], dy = o.focus[1] - o.head[1];
+  // looking behind the body turns the face (the body keeps its facing)
+  const side: 1 | -1 = Math.abs(dx) < 24 ? o.facing : dx > 0 ? 1 : -1;
+  const elev = (Math.atan2(-dy, Math.max(40, Math.abs(dx))) * 180) / Math.PI; // + = target above the eyes
+  const tilt = LOOK_UP_SIGN * Math.max(-28, Math.min(28, elev * 0.6)) * w;
+  return { tilt, side: w > 0.5 ? side : o.facing, weight: w };
 }

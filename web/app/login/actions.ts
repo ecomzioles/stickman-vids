@@ -8,8 +8,18 @@ export interface LoginState {
   error: string | null;
 }
 
-// Small in-memory brake on guessing. Per instance only, but enough to slow a script down.
-const attempts = new Map<string, { n: number; until: number }>();
+// Rate limit: 5 failed attempts per 10 minutes per IP. Kept in memory, so it is per server instance:
+// enough to stop casual guessing of a short password, not a substitute for a long one.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_FAILS = 5;
+const failures = new Map<string, number[]>();
+
+function recentFailures(ip: string, now: number): number[] {
+  const list = (failures.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (list.length) failures.set(ip, list);
+  else failures.delete(ip);
+  return list;
+}
 
 function safeNext(v: FormDataEntryValue | null): string {
   const s = typeof v === 'string' ? v : '';
@@ -21,18 +31,20 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   const h = await headers();
   const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
   const now = Date.now();
-  const a = attempts.get(ip);
-  if (a && a.until > now) {
-    return { error: `Too many attempts. Try again in ${Math.ceil((a.until - now) / 1000)} s.` };
+  const recent = recentFailures(ip, now);
+  if (recent.length >= MAX_FAILS) {
+    const wait = Math.ceil((recent[0] + WINDOW_MS - now) / 60000);
+    return { error: `Too many attempts. Try again in ${wait} minute${wait === 1 ? '' : 's'}.` };
   }
   const password = form.get('password');
   if (typeof password !== 'string' || !password || password.length > 512 || !(await checkPassword(password))) {
-    const n = (a?.n ?? 0) + 1;
-    attempts.set(ip, { n, until: n >= 5 ? now + Math.min(300, 2 ** (n - 4) * 15) * 1000 : 0 });
+    recent.push(now);
+    failures.set(ip, recent);
     await new Promise((r) => setTimeout(r, 400));
-    return { error: 'That password is not right.' };
+    const left = MAX_FAILS - recent.length;
+    return { error: left > 0 ? `That password is not right. ${left} attempt${left === 1 ? '' : 's'} left.` : 'Too many attempts. Try again in 10 minutes.' };
   }
-  attempts.delete(ip);
+  failures.delete(ip);
   const token = await createSessionToken();
   if (!token) return { error: 'Sign-in is not set up. Add SESSION_SECRET to the environment.' };
   const jar = await cookies();

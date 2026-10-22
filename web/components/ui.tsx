@@ -132,3 +132,36 @@ export function ExtLink({ href, children }: { href: string; children: ReactNode 
 export function StatusDot({ tone }: { tone: 'good' | 'warn' | 'bad' | 'off' | 'live' }) {
   return <span className={`dot ${tone}`} aria-hidden="true" />;
 }
+
+/** Critic scores (0-10). Anything under the gate of 7 is flagged. */
+export function Scores({ scores, gate = 7 }: { scores?: { hook?: number; clarity?: number; payoff?: number; pacing?: number } | null; gate?: number }) {
+  const keys: ['hook' | 'clarity' | 'payoff' | 'pacing', string][] = [
+    ['hook', 'H'],
+    ['clarity', 'C'],
+    ['payoff', 'P'],
+    ['pacing', 'T'],
+  ];
+  if (!scores || keys.every(([k]) => !isNum(scores[k]))) return <span className="faint small">Not scored</span>;
+  return (
+    <span className="scores" aria-label={keys.map(([k]) => `${k} ${isNum(scores[k]) ? scores[k]!.toFixed(1) : 'none'}`).join(', ')}>
+      {keys.map(([k, l]) => {
+        const v = scores[k];
+        return (
+          <span key={k} className={isNum(v) && v < gate ? 'low' : undefined} title={`${k[0].toUpperCase()}${k.slice(1)}: ${isNum(v) ? v.toFixed(1) : 'none'}`} aria-hidden="true">
+            <i>{l}</i>
+            {isNum(v) ? v.toFixed(1) : '—'}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function Meter({ value, max = 1, tone, label }: { value: number | null | undefined; max?: number; tone?: 'good' | 'warn' | 'bad' | 'accent'; label?: string }) {
+  const pctv = isNum(value) && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
+  return (
+    <span className={`meter ${tone ?? ''}`} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={isNum(value) ? value : undefined} aria-label={label}>
+      <span style={{ width: `${pctv * 100}%` }} />
+    </span>
+  );
+}

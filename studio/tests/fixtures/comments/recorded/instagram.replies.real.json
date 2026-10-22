@@ -1,0 +1,4 @@
+{
+  "_meta": { "tool": "INSTAGRAM_GET_IG_COMMENT_REPLIES", "recorded": "2026-10-22", "source": "real read-only call on comment 18107731538285276" },
+  "response": { "successful": true, "data": { "data": [] } }
+}

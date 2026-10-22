@@ -3,9 +3,16 @@ import { W, H, OVER, C } from '../design/tokens.ts';
 import { hashNoise } from '../motion/motion.ts';
 import { Stickman, type Face } from '../rig/Stickman.tsx';
 import { poseByName, lerpPose, POSES } from '../rig/rig.ts';
-import { alive, moodFor, poseChangeT } from '../rig/life.ts';
+import { alive, moodFor, poseChangeT, eyeLine } from '../rig/life.ts';
 import type { SceneCtx } from './ctx.ts';
 import type { CharSpec } from '../timing/timeline.ts';
+import { resolveStyle } from '../ui/style.ts';
+
+/** The protagonist (char id 'you') wears the kit's character variant in every scene. */
+export const PROTAGONIST_ID = 'you';
+export function variantFor(ctx: SceneCtx, c: CharSpec) {
+  return c.id === PROTAGONIST_ID && c.tint !== 'red' ? resolveStyle(ctx.tl).kit.character : undefined;
+}
 
 export const SceneSvg: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties }> = ({ children, bg, style }) => (
   <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, overflow: 'visible', ...style }}>
@@ -81,11 +88,25 @@ export const Skyline: React.FC<{ x: number; baseY: number; w: number; seed?: num
 };
 
 export const hipForFloor = (floorY: number, size: number) => floorY - 0.46 * size;
-export const FIGURE_H = 0.21 * H;
+/** Standing figure height: >= 22 % of the frame (establishing shots may pass sizeMul < 1). */
+export const FIGURE_H = 0.235 * H;
 
-/** Renders scene.chars with pose transitions, walk/run cycles and phone glow. */
-export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number; sizeMul?: number; place?: (c: CharSpec, i: number) => { cx: number; cy: number; size: number } | null; color?: string; shade?: string; walkTravel?: number }> = ({ ctx, floorY, defaultX = 0.5, sizeMul = 1, place, color, shade, walkTravel = 0.14 }) => {
+/** Soft contact shadow: a radial-gradient pool under the feet, pushed away from the key light. */
+export const ContactShadow: React.FC<{ id: string; cx: number; y: number; size: number; lightX?: number; o?: number }> = ({ id, cx, y, size, lightX, o = 0.55 }) => {
+  const push = lightX === undefined ? 0 : Math.max(-0.12, Math.min(0.12, (cx - lightX) / W * 0.18)) * size;
+  return (
+    <>
+      <defs><RGrad id={id} stops={[[0, '#000', o], [0.55, '#000', o * 0.55], [1, '#000', 0]]} /></defs>
+      <ellipse cx={cx + push} cy={y + 4} rx={size * 0.26} ry={size * 0.045} fill={`url(#${id})`} />
+    </>
+  );
+};
+
+/** Renders scene.chars with pose transitions, walk/run cycles, the kit's protagonist variant, an eye line
+ *  toward the scene's focal object (`focus`, scene px) and soft contact shadows away from `lightX`. */
+export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number; sizeMul?: number; place?: (c: CharSpec, i: number) => { cx: number; cy: number; size: number } | null; color?: string; shade?: string; walkTravel?: number; focus?: [number, number] | null; lightX?: number }> = ({ ctx, floorY, defaultX = 0.5, sizeMul = 1, place, color, shade, walkTravel = 0.14, focus, lightX }) => {
   const chars = ctx.sc.spec.chars ?? [];
+  const knocks = ctx.cueFrames('knock');
   return (
     <g>
       {chars.map((c, i) => {
@@ -103,22 +124,70 @@ export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number;
           if (face === 'asleep' && ctx.local >= at) face = 'calm';
         }
         const tense = !!(ctx.sc.spec.ruleChip || ctx.sc.spec.knock?.length);
-        pose = alive(pose, { frame: ctx.local, seed: i * 3 + (c.id.length % 5), mood: moodFor(face, tense), knocks: ctx.cueFrames('knock'), moving: anim !== 'none', fps: ctx.fps });
+        const mood = moodFor(face, tense);
         const facing: 1 | -1 = c.facing === 'left' ? -1 : 1;
         const travel = anim === 'walk' || anim === 'run' ? facing * walkTravel * W * (anim === 'run' ? 1.8 : 1) * ctx.p : 0;
         const cx = (placed?.cx ?? (c.x ?? defaultX) * W) + travel;
+        const drawSize = placed?.size ?? size;
         const cy = placed?.cy ?? hipForFloor(c.y !== undefined ? c.y * H : floorY, size);
+        // eye line: the scene's focal object, else the phone in their own hand
+        const target: [number, number] | null = focus ?? (c.prop === 'phone' ? [cx + facing * drawSize * 0.2, cy - drawSize * 0.08] : null);
+        const eye = eyeLine({ frame: ctx.local, seed: i, mood, fps: ctx.fps, head: [cx, cy - drawSize * 0.47], facing, focus: anim === 'none' ? target : null, knocks });
+        pose = alive(pose, { frame: ctx.local, seed: i * 3 + (c.id.length % 5), mood, knocks, moving: anim !== 'none', fps: ctx.fps, glanceScale: 1 - eye.weight });
+        pose = { ...pose, head: pose.head + eye.tilt };
         const blinkPhase = (ctx.local + i * 37) % 97;
+        const footY = (placed ? placed.cy + 0.46 * drawSize : (c.y !== undefined ? c.y * H : floorY));
         return (
           <g key={c.id + i}>
-            <ellipse cx={cx} cy={(placed ? placed.cy + 0.46 * size : floorY) + 4} rx={size * 0.2} ry={size * 0.03} fill="#000" opacity={placed ? 0 : 0.35} />
-            <Stickman pose={pose} size={placed?.size ?? size} cx={cx} cy={cy} facing={facing} face={(face ?? 'neutral') as Face}
-              tint={c.tint} prop={c.prop} color={c.tint === 'red' ? '#C9C2C2' : color} shade={shade}
+            {!placed && <ContactShadow id={`cs-${ctx.sc.id}-${i}`} cx={cx} y={footY} size={size} lightX={lightX} />}
+            <Stickman pose={pose} size={drawSize} cx={cx} cy={cy} facing={facing} face={(face ?? 'neutral') as Face}
+              tint={c.tint} prop={c.prop} color={c.tint === 'red' ? '#C9C2C2' : color} shade={shade} variant={variantFor(ctx, c)} lookSide={eye.side}
               sweat={(ctx.local % 45) / 45} phoneGlow={c.prop === 'phone' ? 0.9 + 0.1 * Math.sin(ctx.local / 7) : 0}
               blink={blinkPhase < 4 && face !== 'asleep' && face !== 'shock'} />
           </g>
         );
       })}
+    </g>
+  );
+};
+
+/** A light source with a baked bloom: hot core, inner halo and a wide soft falloff (radial gradients, no blur). */
+export const Bloom: React.FC<{ id: string; cx: number; cy: number; r: number; color: string; core?: string; o?: number; ry?: number }> = ({ id, cx, cy, r, color, core = '#FFF6E0', o = 1, ry }) => (
+  <>
+    <defs>
+      <RGrad id={`${id}-w`} stops={[[0, color, 0.34 * o], [0.3, color, 0.14 * o], [1, color, 0]]} />
+      <RGrad id={`${id}-i`} stops={[[0, core, 0.9 * o], [0.25, color, 0.55 * o], [1, color, 0]]} />
+    </defs>
+    <ellipse cx={cx} cy={cy} rx={r * 4} ry={(ry ?? r) * 4} fill={`url(#${id}-w)`} />
+    <ellipse cx={cx} cy={cy} rx={r * 1.4} ry={(ry ?? r) * 1.4} fill={`url(#${id}-i)`} />
+  </>
+);
+
+/** Fluorescent flicker / hum pattern 0..1 (1 = full). Deterministic; `seed` desyncs tubes. */
+export function tubeLevel(frame: number, seed: number, flicker: boolean): number {
+  const hum = 0.94 + 0.06 * Math.sin(frame * 0.9 + seed);
+  if (!flicker) return hum;
+  const cyc = (frame + seed * 31) % 140;
+  const pat = [1, 0.15, 0.9, 0.1, 0.1, 0.8, 1];
+  if (cyc < 14) return hum * pat[Math.floor(cyc / 2)];
+  return hum * (0.92 + 0.08 * (hashNoise(Math.floor(frame / 2) + seed) > 0.85 ? 0.4 : 1));
+}
+
+/** Pendulum swing angle (deg) of a hanging bulb: a slow damped-free sway with a gust now and then. */
+export function swingAngle(frame: number, seed: number, amp = 6): number {
+  return amp * (Math.sin(frame / 22 + seed) * 0.8 + Math.sin(frame / 9.7 + seed * 2) * 0.12);
+}
+
+/** A bulb on a cord hanging from (x, y0); the bulb swings and carries its bloom with it. */
+export const HangingBulb: React.FC<{ id: string; x: number; y0: number; len: number; angle: number; level?: number; color?: string; r?: number; shade?: boolean }> = ({ id, x, y0, len, angle, level = 1, color = '#FFD08A', r = 22, shade }) => {
+  const a = (angle * Math.PI) / 180;
+  const bx = x + Math.sin(a) * len, by = y0 + Math.cos(a) * len;
+  return (
+    <g>
+      <line x1={x} y1={y0} x2={bx} y2={by - r} stroke="#0A0C18" strokeWidth={4} />
+      {shade && <path d={`M${bx - r * 2.2} ${by - r * 0.2} L${bx - r * 0.8} ${by - r * 1.6} L${bx + r * 0.8} ${by - r * 1.6} L${bx + r * 2.2} ${by - r * 0.2} Z`} fill="#1A1E30" transform={`rotate(${-angle} ${bx} ${by})`} />}
+      <Bloom id={id} cx={bx} cy={by} r={r * 3.2} color={color} o={level} />
+      <circle cx={bx} cy={by} r={r} fill={level > 0.3 ? '#FFF1CC' : '#6A6150'} />
     </g>
   );
 };

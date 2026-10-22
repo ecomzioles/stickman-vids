@@ -41,5 +41,11 @@ export function loadConfig(): StudioConfig {
     fail('E_CONFIG', 'validate', lines.join('\n'), 'Fix the keys listed above (unknown keys are not allowed)');
   }
   cached = r.data;
+  // banned.json (owner-extendable originality / brand-safety list) is merged into bannedTerms
+  try {
+    const b = JSON.parse(readFileSync(path.join(ROOT, 'banned.json'), 'utf8')) as Record<string, unknown>;
+    const extra = Object.entries(b).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v)).flatMap(([, v]) => v as string[]);
+    cached.bannedTerms = [...new Set([...cached.bannedTerms, ...extra.map(t => t.toLowerCase())])];
+  } catch { /* banned.json is optional */ }
   return cached;
 }

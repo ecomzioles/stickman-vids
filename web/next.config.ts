@@ -3,6 +3,9 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    return [{ source: '/connections', destination: '/platforms', permanent: true }];
+  },
   async headers() {
     return [
       {

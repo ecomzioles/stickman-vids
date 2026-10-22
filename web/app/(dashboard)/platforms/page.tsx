@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { logout } from '@/app/actions';
 import { Icon, type IconName } from '@/components/Icon';
+import { AccountForm } from '@/components/AccountForm';
 import { Badge, Card, ExtLink, PLATFORM_NAME } from '@/components/ui';
+import { UNVERIFIED_FALLBACK } from '@/lib/issues';
 import { isDemo } from '@/lib/config';
 import { loadAll } from '@/lib/db';
 import { kpis, lastPublished, platformEnabled, postRows, settingsOf } from '@/lib/derive';
@@ -10,7 +12,7 @@ import { compact, full } from '@/lib/format';
 import { relative, toMs, when } from '@/lib/time';
 import { PLATFORMS, type Platform } from '@/lib/types';
 
-export const metadata: Metadata = { title: 'Connections' };
+export const metadata: Metadata = { title: 'Platforms' };
 
 const ICON: Record<Platform, IconName> = { instagram: 'camera', youtube: 'video', tiktok: 'music' };
 
@@ -25,20 +27,34 @@ function profileUrl(p: Platform, handle?: string, channelId?: string): string | 
   return null;
 }
 
-export default async function ConnectionsPage() {
+export default async function PlatformsPage() {
   const { data, fetchedAt: now } = await loadAll();
   const settings = settingsOf(data);
   const rows = postRows(data);
   const k = kpis(data, rows, now);
   const demo = isDemo();
 
+  const unverified = PLATFORMS.filter((p) => platformEnabled(settings, p) && settings.accounts?.[p]?.verified !== true);
   return (
+    <div className="stack">
+      {unverified.length > 0 && (
+        <div className="banner warn" role="status">
+          <Icon name="alert" />
+          <div className="body">
+            <strong>The connected accounts are not HUSHFLOOR accounts.</strong>{' '}
+            {unverified
+              .map((p) => `${PLATFORM_NAME[p]} is connected to \u201c${settings.accounts?.[p]?.connectedAs ?? UNVERIFIED_FALLBACK[p] ?? 'an unconfirmed account'}\u201d`)
+              .join(' and ')}
+            . Every post goes to {unverified.length === 1 ? 'that account' : 'those accounts'} until you reconnect HUSHFLOOR in Composio and tick the check below.
+          </div>
+        </div>
+      )}
     <div className="grid cols-side">
       <div className="stack">
         <Card title="Accounts" bodyClass="flush">
           {PLATFORMS.map((p) => {
             const enabled = platformEnabled(settings, p);
-            const acct = settings.accounts?.[p] as { handle?: string; channelId?: string } | undefined;
+            const acct = settings.accounts?.[p];
             const last = lastPublished(rows, p);
             const attempts = rows.filter((r) => r.post.platforms?.[p] && r.post.platforms[p]!.status !== 'skipped');
             const published = rows.filter((r) => r.post.platforms?.[p]?.status === 'published');
@@ -47,7 +63,9 @@ export default async function ConnectionsPage() {
             const views = rows.reduce((s, r) => s + (r.views[p] ?? 0), 0);
             const connected = published.length > 0 || !!acct?.handle;
             const url = profileUrl(p, acct?.handle, acct?.channelId);
-            const badge = !enabled ? (
+            const badge = enabled && !acct?.verified ? (
+              <Badge tone="warn">Verify manually</Badge>
+            ) : !enabled ? (
               connected ? <Badge>Off</Badge> : <Badge>Not connected</Badge>
             ) : lastAttempt?.status === 'failed' ? (
               <Badge tone="bad">Last post failed</Badge>
@@ -101,6 +119,16 @@ export default async function ConnectionsPage() {
                         </dd>
                       </>
                     )}
+                    <dt>Connected as</dt>
+                    <dd>
+                      {acct?.verified ? (
+                        <span>{acct.handle ?? 'Confirmed'} <span className="faint">(checked by you)</span></span>
+                      ) : (
+                        <span style={{ color: 'var(--warn)' }}>
+                          {acct?.connectedAs ?? UNVERIFIED_FALLBACK[p] ?? 'Unknown'} <span className="faint">(not verified as HUSHFLOOR)</span>
+                        </span>
+                      )}
+                    </dd>
                     {p === 'youtube' && acct?.channelId && (
                       <>
                         <dt>Channel ID</dt>
@@ -108,6 +136,9 @@ export default async function ConnectionsPage() {
                       </>
                     )}
                   </dl>
+                  <div style={{ marginTop: 8 }}>
+                    <AccountForm platform={p} handle={acct?.handle ?? ''} verified={!!acct?.verified} />
+                  </div>
                 </div>
                 <div className="row" style={{ gap: 8 }}>
                   {badge}
@@ -162,7 +193,7 @@ export default async function ConnectionsPage() {
 
       <div className="stack">
         <Card title="Make YouTube post instantly" meta="Optional, free">
-          <div className="stack-sm" style={{ gap: 10 }}>
+          <div className="stack-sm" style={{ gap: 12 }}>
             <p className="muted">
               The shared YouTube app in Composio runs out of daily uploads most afternoons, so some videos wait for the 08:02 run. Your own Google Cloud app has its own quota.
             </p>
@@ -194,7 +225,7 @@ export default async function ConnectionsPage() {
             <dd>Every 60 seconds while this tab is open</dd>
             <dt>Shortcuts</dt>
             <dd className="row-wrap" style={{ gap: 4 }}>
-              <kbd>g</kbd> then <kbd>o</kbd> <kbd>p</kbd> <kbd>s</kbd> <kbd>t</kbd> <kbd>a</kbd> <kbd>c</kbd>
+              <kbd>g</kbd> then the letter shown next to each page in the sidebar
             </dd>
           </dl>
           <form action={logout} style={{ marginTop: 16 }}>
@@ -205,6 +236,7 @@ export default async function ConnectionsPage() {
           </form>
         </Card>
       </div>
+    </div>
     </div>
   );
 }

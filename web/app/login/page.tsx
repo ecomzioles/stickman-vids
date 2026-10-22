@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { BrandMark } from '@/components/Icon';
 import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 import { isDemo } from '@/lib/config';
 import { LoginForm } from './LoginForm';
@@ -18,15 +17,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="login">
       <div className="login-card">
         <div className="brand">
-          <BrandMark />
-          <div className="brand-name">
-            Night Studio
-            <span>Ledger</span>
-          </div>
+          <span className="brand-word">HUSHFLOOR</span>
+          <span className="brand-tag">Rules after midnight.</span>
         </div>
         <div className="stack-sm">
           <h1>Sign in</h1>
-          <p className="muted">Views, the posting schedule and the controls for your automated series.</p>
+          <p className="muted">The studio dashboard: stories, schedule, views and controls.</p>
         </div>
         <LoginForm next={safe} hint={hint} />
       </div>

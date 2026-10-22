@@ -1,0 +1,4 @@
+{
+  "_meta": { "tool": "INSTAGRAM_GET_IG_MEDIA_COMMENTS", "recorded": "2026-10-22", "source": "real read-only call on media 18059933369557744 (account instagram_cam-yis) with fields id,text,username,timestamp,like_count,from,hidden,media,parent_id,replies{...}; commenter username/id anonymised", "args": { "ig_media_id": "18059933369557744", "limit": 50 } },
+  "response": { "successful": true, "data": { "data": [ { "from": { "id": "9000000000000001", "username": "viewer_one" }, "hidden": false, "id": "18107731538285276", "like_count": 0, "media": { "id": "18059933369557744" }, "text": "Stairs", "timestamp": "2026-10-22T16:46:43+0000" } ], "paging": { "cursors": { "after": "QVFIVG5LU0l2T3locElGbk1zcjRjbHFTUjR5X1k0VnhaZATZApSlQxWGxRUlg0Umx3OGZAaeTdHQWZA2TEEzRG5WUjBQcDZAHRm5Vc3FqOTFmemVmZAmlYNHpzMWZAn", "before": "QVFIVG5LU0l2T3locElGbk1zcjRjbHFTUjR5X1k0VnhaZATZApSlQxWGxRUlg0Umx3OGZAaeTdHQWZA2TEEzRG5WUjBQcDZAHRm5Vc3FqOTFmemVmZAmlYNHpzMWZAn" } } } }
+}

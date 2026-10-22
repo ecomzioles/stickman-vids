@@ -1,0 +1,14 @@
+{
+  "_doc": "Applied to every narration line before it is sent to the voice (and to the aligner), never to the captions. 'match' is a whole word; 'say' is plain lowercase English words the narrator should read. caseSensitive defaults to false. Times like 3:07 and numbers are already spoken as words by src/text/spoken.ts (3:07 -> three oh seven) and need no entry. A {display|spoken} override written in the episode wins over this file.",
+  "entries": [
+    { "match": "HUSHFLOOR", "say": "hush floor" },
+    { "match": "AM", "say": "ay em", "caseSensitive": true },
+    { "match": "PM", "say": "pee em", "caseSensitive": true },
+    { "match": "Apt", "say": "apartment", "caseSensitive": true },
+    { "match": "APT", "say": "apartment", "caseSensitive": true },
+    { "match": "B1", "say": "bee one", "caseSensitive": true },
+    { "match": "B2", "say": "bee two", "caseSensitive": true },
+    { "match": "CCTV", "say": "see see tee vee" },
+    { "match": "ok", "say": "okay" }
+  ]
+}

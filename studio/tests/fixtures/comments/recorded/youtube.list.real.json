@@ -1,0 +1,4 @@
+{
+  "_meta": { "tool": "YOUTUBE_LIST_COMMENT_THREADS2", "recorded": "2026-10-22", "source": "real read-only call: allThreadsRelatedToChannelId UC88L96f8BJKZm8wHMi6x_LQ (the channel has no comments yet)", "args": { "part": "snippet,replies", "allThreadsRelatedToChannelId": "UC88L96f8BJKZm8wHMi6x_LQ", "maxResults": 20, "textFormat": "plainText", "order": "time" } },
+  "response": { "successful": true, "data": { "etag": "O8HlOt5HzK0GVoBjvsNjLW-EwoU", "items": [], "kind": "youtube#commentThreadListResponse", "pageInfo": { "resultsPerPage": 20, "totalResults": 0 } } }
+}

@@ -35,7 +35,7 @@ export function SlotsEditor({ initial }: { initial: string[] }) {
   };
 
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className="stack" style={{ gap: 16 }}>
       <div>
         <div className="peak-scale" aria-hidden="true">
           {PEAKS.map((p) => (

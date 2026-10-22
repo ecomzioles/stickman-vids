@@ -1,8 +1,10 @@
+import Link from 'next/link';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { LiveClock } from '@/components/Clock';
 import { PauseButton, PostNowButton } from '@/components/Controls';
 import { ErrorBanner } from '@/components/ErrorBanner';
-import { BrandMark, Icon } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
+import { issues } from '@/lib/issues';
 import { PageTitle, SidebarNav, TabBar } from '@/components/Nav';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Toaster } from '@/components/Toaster';
@@ -21,7 +23,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const state = studioState(data, now);
   const pending = state.pendingRequest;
   const pendingSince = pending?.data.createdAt ? `${relative(pending.data.createdAt, now)}, ${time(pending.data.createdAt)}` : null;
-  const counts = { '/schedule': pendingRequests(data).length + data.ytqueue.length };
+  const found = issues(data, now);
+  const errors = found.filter((i) => i.severity === 'error').length;
+  const counts = {
+    '/schedule': pendingRequests(data).length + data.ytqueue.length,
+    '/comments': data.comments.filter((c) => c.data.status === 'needs_me').length,
+    '/health': found.length,
+  };
 
   const statusTone = state.kind === 'paused' ? 'warn' : state.kind === 'running' ? 'live' : state.kind === 'idle' ? 'off' : 'good';
   const statusText =
@@ -41,16 +49,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
         Skip to content
       </a>
       <aside className="sidebar" aria-label="Sidebar">
-        <div className="brand">
-          <BrandMark />
-          <div className="brand-name">
-            Night Studio
-            <span>Ledger</span>
-          </div>
-        </div>
+        <Link href="/" className="brand" aria-label="HUSHFLOOR, overview">
+          <span className="brand-word">HUSHFLOOR</span>
+          <span className="brand-tag">Rules after midnight.</span>
+        </Link>
         <SidebarNav counts={counts} />
         <div className="sidebar-foot">
           <div className="side-status">
+            <Link href="/health" className="row status-line">
+              <span className={`dot ${errors ? 'bad' : found.length ? 'warn' : 'good'}`} aria-hidden="true" />
+              <span>{found.length ? `${found.length} issue${found.length === 1 ? '' : 's'}${errors ? `, ${errors} urgent` : ''}` : 'All systems normal'}</span>
+            </Link>
             <div className="row">
               <span className={`dot ${statusTone}`} aria-hidden="true" />
               <span>{statusText}</span>
@@ -71,7 +80,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="main">
         <header className="topbar">
           <div className="topbar-title">
-            <BrandMark />
             <PageTitle />
             {demo && (
               <span className="badge accent" title="No database configured. Showing sample data; changes are kept in memory only.">
@@ -101,7 +109,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {children}
         </main>
       </div>
-      <TabBar />
+      <TabBar counts={counts} />
       <Toaster />
     </div>
   );
