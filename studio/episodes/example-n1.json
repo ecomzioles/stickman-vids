@@ -1,0 +1,226 @@
+{
+  "series": {
+    "tag": "THE BUILDING",
+    "night": 1,
+    "unit": "APT 12B",
+    "nextTime": "2:41 AM",
+    "arc": "continues",
+    "part": 1
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "scene": "bedroom",
+      "vo": "Imagine you wake up at two fourteen in the morning, and your phone is already glowing.",
+      "clock": "2:14",
+      "accent": "lime",
+      "params": {
+        "moon": true
+      },
+      "chars": [
+        {
+          "id": "you",
+          "pose": "lying",
+          "poseTo": "sitUp",
+          "poseAt": "w10",
+          "face": "calm",
+          "prop": "phone",
+          "x": 0.3,
+          "y": 0.6,
+          "scale": 1
+        }
+      ],
+      "sfx": [
+        {
+          "cue": "buzz",
+          "at": "w11",
+          "gainDb": -12
+        }
+      ]
+    },
+    {
+      "id": "text1",
+      "scene": "phone.lock",
+      "vo": "One new message. From a number that is saved as, the building.",
+      "clock": "2:14",
+      "phone": {
+        "notification": {
+          "from": "THE BUILDING",
+          "text": "Tenant of 12B. Please read the rules."
+        },
+        "lockDate": "Friday, October 23"
+      }
+    },
+    {
+      "id": "thread",
+      "scene": "phone.thread",
+      "vo": "It says, welcome home. You live alone, and you have never been told about any rules.",
+      "clock": "2:15",
+      "accent": "blue",
+      "lowerThird": "TEXT FROM: THE BUILDING",
+      "lowerThirdTone": "blue",
+      "phone": {
+        "contact": {
+          "name": "The Building",
+          "sub": "Unknown"
+        },
+        "thread": [
+          {
+            "dir": "in",
+            "text": "Welcome home, 12B.",
+            "time": "2:15 AM",
+            "at": "w1"
+          },
+          {
+            "dir": "in",
+            "typing": true,
+            "at": "w4"
+          },
+          {
+            "dir": "in",
+            "text": "Tonight there are three rules.",
+            "at": "w10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule1",
+      "scene": "hallway",
+      "vo": "Rule one. Never press the button for floor thirteen.",
+      "clock": "2:16",
+      "clockFlash": true,
+      "ruleChip": {
+        "n": 1,
+        "text": "NEVER PRESS 13"
+      },
+      "params": {
+        "grade": "night"
+      },
+      "chars": [
+        {
+          "id": "you",
+          "pose": "walk",
+          "face": "worried",
+          "x": 0.3,
+          "y": 0.7,
+          "scale": 1,
+          "anim": "walk"
+        }
+      ]
+    },
+    {
+      "id": "elev",
+      "scene": "elevator",
+      "vo": "Your elevator only goes to twelve. But tonight, there is a thirteen. And it is glowing.",
+      "clock": "2:20",
+      "cam": "pushIn",
+      "fx": [
+        {
+          "name": "lightOn",
+          "at": "w10"
+        }
+      ],
+      "sfx": [
+        {
+          "cue": "ding",
+          "at": "w10",
+          "gainDb": -14
+        }
+      ],
+      "params": {
+        "lightOn": true,
+        "floor": "12",
+        "extra": "13"
+      }
+    },
+    {
+      "id": "rule2",
+      "scene": "face",
+      "vo": "Rule two. If someone knocks, do not answer. Not even if it knows your name.",
+      "clock": "2:31",
+      "ruleChip": {
+        "n": 2,
+        "text": "DO NOT ANSWER KNOCKING"
+      },
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "face": "shock",
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "knock",
+      "scene": "door",
+      "vo": "Then it happens. Knock. Knock. Knock.",
+      "clock": "2:40",
+      "clockFlash": true,
+      "knock": [
+        "KNOCK.",
+        "KNOCK.",
+        "KNOCK."
+      ],
+      "pauseSec": 0.6,
+      "cam": "pushIn",
+      "params": {
+        "light": "cone",
+        "shadows": true,
+        "shadowsAt": "w2"
+      }
+    },
+    {
+      "id": "voice",
+      "scene": "door",
+      "vo": "Then you hear it, through the door. It sounds exactly like your sister.",
+      "clock": "2:40",
+      "accent": "orange",
+      "cam": "pullOut",
+      "lowerThird": "YOUR SISTER? \u00b7 THROUGH THE DOOR",
+      "lowerThirdTone": "orange",
+      "params": {
+        "light": "cone",
+        "shadows": true,
+        "peephole": "glow"
+      }
+    },
+    {
+      "id": "rule3",
+      "scene": "split",
+      "vo": "Rule three arrives on your phone. The stairs are safe. The elevator is not. Or maybe it is the other way around.",
+      "clock": "2:41",
+      "ruleChip": {
+        "n": 3,
+        "text": "ONLY ONE EXIT IS REAL"
+      },
+      "phone": {
+        "thread": [
+          {
+            "dir": "in",
+            "text": "Rule 3: Only one exit is real.",
+            "at": "w2"
+          }
+        ]
+      }
+    }
+  ],
+  "poll": {
+    "question": "STAIRS OR ELEVATOR?",
+    "vo": "So, what do you do? Do you take the stairs, or the elevator?",
+    "a": {
+      "label": "STAIRS",
+      "icon": "stairs",
+      "color": "blue"
+    },
+    "b": {
+      "label": "ELEVATOR",
+      "icon": "elevator",
+      "color": "orange"
+    }
+  },
+  "teaser": {
+    "vo": "Follow for night two, at two forty one."
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "series": {
+    "tag": "THE BUILDING",
+    "night": 2,
+    "unit": "APT 12B",
+    "nextTime": "3:07 AM",
+    "arc": "continues",
+    "part": 2
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "scene": "stairwell",
+      "vo": "You chose the stairs. The door shuts behind you, and the light above flickers twice.",
+      "clock": "2:41",
+      "fx": [
+        {
+          "name": "lightFlicker",
+          "at": "w12"
+        }
+      ],
+      "sfx": [
+        {
+          "cue": "thump",
+          "at": "w6",
+          "gainDb": -10
+        }
+      ],
+      "params": {
+        "flicker": true,
+        "landing": "12"
+      }
+    },
+    {
+      "id": "text",
+      "scene": "phone.lock",
+      "vo": "Your phone lights up again. The building has one more thing to say.",
+      "clock": "2:42",
+      "phone": {
+        "notification": {
+          "from": "THE BUILDING",
+          "text": "Good choice, 12B. Keep climbing."
+        },
+        "lockDate": "Saturday, October 24"
+      }
+    },
+    {
+      "id": "rule4",
+      "scene": "hallway",
+      "vo": "Rule one, and it is new. Never look at the landing between floors seven and eight.",
+      "clock": "2:44",
+      "ruleChip": {
+        "n": 1,
+        "text": "DO NOT LOOK AT THE LANDING"
+      },
+      "params": {
+        "grade": "sepia"
+      },
+      "chars": [
+        {
+          "id": "you",
+          "pose": "walk",
+          "face": "worried",
+          "x": 0.3,
+          "y": 0.7,
+          "scale": 1,
+          "anim": "walk"
+        }
+      ]
+    },
+    {
+      "id": "mirror",
+      "scene": "mirror",
+      "vo": "On the wall, the fog on a small mirror begins to write something, one letter at a time.",
+      "clock": "2:50",
+      "accent": "blue",
+      "lowerThird": "ON THE MIRROR",
+      "lowerThirdTone": "blue",
+      "lowerThirdStyle": "box",
+      "fx": [
+        {
+          "name": "handDraw",
+          "at": "w6"
+        }
+      ],
+      "params": {
+        "text": "DON'T TURN AROUND",
+        "ghost": true
+      }
+    },
+    {
+      "id": "knock",
+      "scene": "door",
+      "vo": "Behind you, a door opens. Then a knock, from the other side. Knock. Knock.",
+      "clock": "2:53",
+      "clockFlash": true,
+      "knock": [
+        "KNOCK.",
+        "KNOCK."
+      ],
+      "pauseSec": 0.5,
+      "params": {
+        "light": "cone",
+        "shadows": true,
+        "shadowsAt": "w5"
+      }
+    },
+    {
+      "id": "face",
+      "scene": "face",
+      "vo": "You do not breathe. You do not move at all. You wait for it to stop.",
+      "clock": "2:53",
+      "cam": "pushIn",
+      "chars": [
+        {
+          "id": "you",
+          "pose": "stand",
+          "face": "shock"
+        }
+      ]
+    },
+    {
+      "id": "dilemma",
+      "scene": "split",
+      "vo": "Your phone buzzes. Run, or hide. Both options are on the screen. Only one is real.",
+      "clock": "2:54",
+      "lowerThird": "CHOOSE FAST",
+      "phone": {
+        "thread": [
+          {
+            "dir": "in",
+            "text": "RUN or HIDE.",
+            "at": "w3"
+          },
+          {
+            "dir": "in",
+            "text": "Only one is real.",
+            "at": "w12"
+          }
+        ]
+      }
+    }
+  ],
+  "poll": {
+    "question": "RUN OR HIDE?",
+    "vo": "So, what do you do? Do you run, or hide?",
+    "a": {
+      "label": "RUN",
+      "icon": "run",
+      "color": "blue"
+    },
+    "b": {
+      "label": "HIDE",
+      "icon": "closet",
+      "color": "orange"
+    }
+  },
+  "teaser": {
+    "vo": "Follow for night three, at three oh seven."
+  }
+}

@@ -1,0 +1,220 @@
+// src/timing/timeline.ts  (dependency-free; tested)
+// The single source of truth for A/V sync. Everything visual AND every sound effect is scheduled from here.
+import { parseVo, type DisplayTok } from '../text/spoken.ts';
+import { buildChunks, DEFAULT_CHUNK_OPTS, type CaptionChunk, type TokTiming } from './captions.ts';
+import type { TimedWord } from './align.ts';
+
+export interface Bubble { dir: 'in' | 'out'; text?: string; photo?: string; typing?: boolean; time?: string; at?: string }
+export interface KnockHit { text: string; at?: string }
+export interface SfxSpec { cue: string; at?: string; gainDb?: number }
+export interface FxSpec { name: string; at?: string; args?: Record<string, unknown> }
+export interface CharSpec { id: string; pose: string; face?: string; x?: number; y?: number; scale?: number; facing?: 'left' | 'right'; tint?: 'grey' | 'red'; prop?: 'phone' | 'bandage' | 'none'; anim?: 'walk' | 'run' | 'none'; poseTo?: string; poseAt?: string }
+
+export interface SceneInput {
+  id: string; scene: string; vo: string; clock: string;
+  accent?: 'lime' | 'blue' | 'orange'; hud?: boolean; clockFlash?: boolean; pauseSec?: number; cam?: string;
+  transition?: 'cut' | 'fade' | 'dip' | 'whip';
+  ruleChip?: { n: number; text: string; at?: string };
+  knock?: (string | KnockHit)[];
+  lowerThird?: string; lowerThirdTone?: 'blue' | 'orange' | 'white'; lowerThirdPos?: 'left' | 'center'; lowerThirdStyle?: 'line' | 'box';
+  fx?: FxSpec[];
+  sfx?: SfxSpec[];
+  phone?: { notification?: { from: string; text: string }; contact?: { name: string; sub?: string }; thread?: Bubble[]; typing?: { text: string; at?: string }; lockDate?: string };
+  chars?: CharSpec[];
+  params?: Record<string, unknown>;
+}
+export interface EpisodeInput {
+  series: { tag: string; night: number; unit: string; nextTime: string };
+  scenes: SceneInput[];
+  poll: { question: string; vo: string; a: { label: string; icon: string; color: string }; b: { label: string; icon: string; color: string } };
+  teaser: { vo?: string };
+}
+export interface TimelineCfg {
+  fps: number; sceneLeadSec: number; minSceneFrames: number; endHoldSec: number; tailFrames: number;
+  chunk: typeof DEFAULT_CHUNK_OPTS;
+}
+export const DEFAULT_CFG: TimelineCfg = { fps: 30, sceneLeadSec: 0.12, minSceneFrames: 18, endHoldSec: 2.0, tailFrames: 6, chunk: DEFAULT_CHUNK_OPTS };
+
+export interface TimelineScene {
+  id: string; scene: string; from: number; dur: number; clock: string; clockChanged: boolean; clockFlash: boolean;
+  hud: boolean; accent: 'lime' | 'blue' | 'orange'; cam: string; transition: 'cut' | 'fade' | 'dip' | 'whip';
+  /** absolute frame of each spoken word of this scene (word anchors) */
+  wordFrames: number[];
+  spec: SceneInput;
+}
+export interface Cue { kind: string; sceneId: string; frame: number; args: Record<string, unknown> }
+export interface SfxEvent { cue: string; frame: number; gainDb: number; sceneId: string }
+export interface Timeline {
+  fps: number; width: number; height: number; totalFrames: number;
+  scenes: TimelineScene[]; chunks: CaptionChunk[]; cues: Cue[]; sfx: SfxEvent[];
+  poll: { from: number; dur: number; headlineFrame: number; pillAFrame: number; pillBFrame: number; spec: EpisodeInput['poll'] };
+  teaser: { from: number; dur: number; nextNight: number; nextTime: string; tag: string };
+  series: EpisodeInput['series'];
+  warnings: string[];
+}
+
+const ACCENT_DEFAULT = 'lime' as const;
+export const SHOT_BREATH_SEC = 0.3;
+
+export function defaultHud(scene: string): boolean {
+  if (scene === 'phone.photo') return true;
+  return !scene.startsWith('phone.');
+}
+
+/** Ordered narration blocks exactly as sent to the voice engine. */
+export function narrationBlocks(ep: EpisodeInput) {
+  return [
+    // a short breath at every shot change keeps the narrator unhurried (~145 wpm); explicit pauseSec wins
+    ...ep.scenes.map(s => ({ id: s.id, parsed: parseVo(s.vo, { pauseSec: s.pauseSec ?? SHOT_BREATH_SEC }) })),
+    { id: '__poll', parsed: parseVo(ep.poll.vo, { pauseSec: 0.4 }) },
+    { id: '__teaser', parsed: parseVo(ep.teaser.vo ?? '') },
+  ];
+}
+
+export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: TimelineCfg = DEFAULT_CFG, size = { width: 1080, height: 1920 }): Timeline {
+  const warnings: string[] = [];
+  const fps = cfg.fps;
+  const blocks = narrationBlocks(ep);
+  const total = blocks.reduce((a, b) => a + b.parsed.spoken.length, 0);
+  if (words.length !== total) throw new Error(`timeline: expected ${total} timed words, got ${words.length}`);
+
+  const offsets: number[] = []; let acc = 0;
+  for (const b of blocks) { offsets.push(acc); acc += b.parsed.spoken.length; }
+  const blockWords = (bi: number) => words.slice(offsets[bi], offsets[bi] + blocks[bi].parsed.spoken.length);
+  const firstStart = (bi: number) => blockWords(bi)[0]?.start;
+
+  const nS = ep.scenes.length;
+  const pollIdx = nS, teaserIdx = nS + 1;
+  const lead = cfg.sceneLeadSec;
+
+  const froms: number[] = [];
+  ep.scenes.forEach((s, i) => {
+    const fs = firstStart(i);
+    if (fs === undefined) throw new Error(`scene ${s.id} has no spoken words`);
+    let f = i === 0 ? 0 : Math.round((fs - lead) * fps);
+    if (i > 0 && f < froms[i - 1] + cfg.minSceneFrames) {
+      warnings.push(`scene ${s.id}: narration is faster than min scene length, extended previous scene`);
+      f = froms[i - 1] + cfg.minSceneFrames;
+    }
+    froms.push(f);
+  });
+  const pollFirst = firstStart(pollIdx);
+  const pollFrom = Math.max(Math.round(((pollFirst ?? 0) - lead) * fps), froms[nS - 1] + cfg.minSceneFrames);
+  const pollWords = blockWords(pollIdx);
+  const teaserWords = blockWords(teaserIdx);
+  const lastPollEnd = pollWords.length ? pollWords[pollWords.length - 1].end : pollFrom / fps;
+  const teaserFrom = teaserWords.length
+    ? Math.max(Math.round((teaserWords[0].start - lead) * fps), pollFrom + 45)
+    : pollFrom + Math.max(75, Math.round((lastPollEnd + 0.9) * fps) - pollFrom);
+  const lastWordEnd = words.length ? words[words.length - 1].end : 0;
+  const totalFrames = Math.max(Math.ceil((lastWordEnd + cfg.endHoldSec) * fps), teaserFrom + 75);
+
+  const scenes: TimelineScene[] = ep.scenes.map((s, i) => {
+    const from = froms[i];
+    const to = i + 1 < nS ? froms[i + 1] : pollFrom;
+    const prev = i > 0 ? ep.scenes[i - 1].clock : s.clock;
+    return {
+      id: s.id, scene: s.scene, from, dur: to - from, clock: s.clock,
+      clockChanged: i > 0 && s.clock !== prev, clockFlash: !!s.clockFlash,
+      hud: s.hud ?? defaultHud(s.scene), accent: s.accent ?? ACCENT_DEFAULT, cam: s.cam ?? 'slowPush',
+      transition: i === 0 ? 'cut' : (s.transition ?? 'cut'),
+      wordFrames: blockWords(i).map(w => Math.max(from, Math.min(to - 1, Math.round(w.start * fps)))),
+      spec: s,
+    };
+  });
+  const sceneById = new Map(scenes.map((s, i) => [s.id, { s, i }]));
+
+  const toks: TokTiming[] = [];
+  const addToks = (bi: number, sceneId: string) => {
+    const bw = blockWords(bi);
+    let k = 0;
+    for (const t of blocks[bi].parsed.tokens as DisplayTok[]) {
+      const a = bw[k], b = bw[k + t.spoken.length - 1];
+      toks.push({ display: t.display, startSec: a.start, endSec: b.end, sentenceEnd: t.sentenceEnd, clauseEnd: t.clauseEnd, keyword: t.keyword, sceneId });
+      k += t.spoken.length;
+    }
+  };
+  ep.scenes.forEach((s, i) => addToks(i, s.id));
+  addToks(pollIdx, '__poll');
+  addToks(teaserIdx, '__teaser');
+  const sceneEnd: Record<string, number> = {};
+  scenes.forEach(s => { sceneEnd[s.id] = s.from + s.dur; });
+  sceneEnd['__poll'] = teaserFrom; sceneEnd['__teaser'] = totalFrames;
+  const chunks = buildChunks(toks, cfg.chunk, sceneEnd);
+
+  const resolve = (sceneId: string, at: string | undefined): number => {
+    const { s } = sceneById.get(sceneId)!;
+    if (!at || at === 'start') return s.from;
+    if (at === 'end') return s.from + s.dur - 1;
+    const w = /^w(\d+)$/.exec(at);
+    if (w) { const k = Math.min(+w[1], s.wordFrames.length - 1); return s.wordFrames[k]; }
+    const t = /^t(\d+(?:\.\d+)?)$/.exec(at);
+    if (t) return Math.min(s.from + s.dur - 1, s.from + Math.round(+t[1] * fps));
+    throw new Error(`scene ${sceneId}: bad anchor "${at}" (use start, end, w<k>, or t<seconds>)`);
+  };
+
+  const cues: Cue[] = []; const sfx: SfxEvent[] = [];
+  const addSfx = (sceneId: string, cue: string, frame: number, gainDb: number) => sfx.push({ cue, frame: Math.max(0, frame - 1), gainDb, sceneId });
+
+  for (const sc of scenes) {
+    const s = sc.spec; const nW = sc.wordFrames.length;
+    const last = sc.from + sc.dur - 1;
+    if (sc.clockChanged) {
+      cues.push({ kind: 'clockPunch', sceneId: sc.id, frame: sc.from, args: { flash: sc.clockFlash } });
+      if (sc.clockFlash) addSfx(sc.id, 'thump', sc.from, -14);
+    }
+    if (sc.transition === 'whip') addSfx(sc.id, 'whoosh', sc.from, -10);
+    if (s.ruleChip) {
+      const f = resolve(sc.id, s.ruleChip.at ?? 'w0');
+      cues.push({ kind: 'ruleChip', sceneId: sc.id, frame: f, args: { n: s.ruleChip.n, text: s.ruleChip.text, dockAfterFrames: 48 } });
+      addSfx(sc.id, 'thump', f, -8);
+    }
+    if (s.knock?.length) {
+      let prevFrame = -1;
+      // default: land each KNOCK on the spoken word "knock" when the narration says it
+      const spokenList = blocks[sceneById.get(sc.id)!.i].parsed.spoken;
+      const knockIdx = spokenList.map((w, i) => (/^knock/.test(w) ? i : -1)).filter(i => i >= 0);
+      s.knock.forEach((k, hi) => {
+        const hit = typeof k === 'string' ? { text: k, at: undefined } : k;
+        let f: number;
+        if (hit.at) f = resolve(sc.id, hit.at);
+        else if (knockIdx[hi] !== undefined) f = sc.wordFrames[knockIdx[hi]];
+        else f = hi === 0 ? resolve(sc.id, 'w0') : prevFrame + Math.round(0.62 * fps);
+        f = Math.min(Math.max(f, prevFrame + 4), last - 1);
+        prevFrame = f;
+        cues.push({ kind: 'knock', sceneId: sc.id, frame: f, args: { text: hit.text, index: hi } });
+        addSfx(sc.id, 'knock', f, -3);
+      });
+    }
+    if (s.lowerThird) cues.push({ kind: 'lowerThird', sceneId: sc.id, frame: Math.min(last, sc.from + 6), args: { text: s.lowerThird, tone: s.lowerThirdTone ?? 'white', pos: s.lowerThirdPos ?? 'left', style: s.lowerThirdStyle ?? 'line' } });
+    for (const fx of s.fx ?? []) cues.push({ kind: 'fx', sceneId: sc.id, frame: resolve(sc.id, fx.at), args: { name: fx.name, ...(fx.args ?? {}) } });
+    for (const e of s.sfx ?? []) addSfx(sc.id, e.cue, resolve(sc.id, e.at), e.gainDb ?? -6);
+    const thread = s.phone?.thread ?? [];
+    thread.forEach((b, bi2) => {
+      const wi = Math.floor((bi2 * nW) / Math.max(1, thread.length));
+      const f = resolve(sc.id, b.at ?? `w${wi}`);
+      cues.push({ kind: 'bubble', sceneId: sc.id, frame: f, args: { ...b, index: bi2 } });
+      if (!b.typing) addSfx(sc.id, b.dir === 'in' ? 'notify' : 'sent', f, -10);
+    });
+    if (s.phone?.typing) {
+      const f = resolve(sc.id, s.phone.typing.at ?? 'w0');
+      cues.push({ kind: 'typing', sceneId: sc.id, frame: f, args: { text: s.phone.typing.text, perCharFrames: 3 } });
+      addSfx(sc.id, 'sent', Math.min(last, f + s.phone.typing.text.length * 3 + 6), -10);
+    }
+    if (s.phone?.notification) {
+      const f = Math.min(last, sc.from + 8);
+      cues.push({ kind: 'notification', sceneId: sc.id, frame: f, args: { ...s.phone.notification } });
+      addSfx(sc.id, 'notify', f, -8);
+    }
+  }
+  cues.sort((a, b) => a.frame - b.frame);
+  sfx.sort((a, b) => a.frame - b.frame);
+
+  return {
+    fps, width: size.width, height: size.height, totalFrames, scenes, chunks, cues, sfx,
+    poll: { from: pollFrom, dur: teaserFrom - pollFrom, headlineFrame: pollFrom, pillAFrame: pollFrom + 9, pillBFrame: pollFrom + 15, spec: ep.poll },
+    teaser: { from: teaserFrom, dur: totalFrames - teaserFrom, nextNight: ep.series.night + 1, nextTime: ep.series.nextTime, tag: ep.series.tag },
+    series: ep.series,
+    warnings,
+  };
+}

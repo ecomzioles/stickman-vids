@@ -1,0 +1,22 @@
+import React from 'react';
+import type { SceneCtx } from './ctx.ts';
+import type { SceneKind } from '../schema/catalog.ts';
+import { Bedroom, WindowScene, Building, Street } from './Exterior.tsx';
+import { Door, DoorSide, Switch, Closet } from './Door.tsx';
+import { Bathroom, Mirror, Hallway, Elevator, Stairwell, FaceScene, Hand, Black } from './Interior.tsx';
+import { PhoneLock, PhoneThread, PhonePhoto, Split } from './PhoneScenes.tsx';
+
+export const SCENES: Record<SceneKind, React.FC<{ ctx: SceneCtx }>> = {
+  bedroom: Bedroom, window: WindowScene, building: Building, street: Street,
+  door: Door, doorSide: DoorSide, switch: Switch, bathroom: Bathroom, closet: Closet, mirror: Mirror,
+  hallway: Hallway, elevator: Elevator, stairwell: Stairwell,
+  'phone.lock': PhoneLock, 'phone.thread': PhoneThread, 'phone.photo': PhonePhoto,
+  face: FaceScene, hand: Hand, split: Split, black: Black,
+};
+
+/** Tension beats get a heavier vignette. */
+export function vignetteFor(kind: string, hasRuleOrKnock: boolean): number {
+  if (kind === 'black' || hasRuleOrKnock) return 0.75;
+  if (kind.startsWith('phone.')) return 0.45;
+  return 0.55;
+}

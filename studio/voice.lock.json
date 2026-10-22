@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mode": "composio",
+  "voiceId": "nPczCjzI2devNBz1zQrb",
+  "voiceName": "Brian (deep, resonant American narrator)",
+  "modelId": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "seed": 424242,
+  "alignment": "auto",
+  "asr": "auto",
+  "master": {
+    "preRollSec": 0.25,
+    "denoise": false,
+    "tempo": 0.86
+  },
+  "targets": {
+    "f0MedianHz": [
+      85,
+      130
+    ],
+    "wpm": [
+      125,
+      160
+    ]
+  },
+  "fingerprint": {
+    "f0Median": 98.2,
+    "f0P10": 78.8,
+    "f0P90": 148.1,
+    "wpm": 151.8,
+    "episode": "example-n1"
+  },
+  "createdAt": "2026-10-22T11:41:00Z"
+}

@@ -1,0 +1,12 @@
+{
+  "seeds": [
+    { "tag": "THE BUILDING", "unit": "APT 12B", "premise": "A night-shift tenant keeps receiving rules from a building that should be empty.", "motifs": ["floor thirteen", "the concierge texts", "knocking at 2:40", "your own voice through the door", "the stairs versus the elevator"], "locations": ["hallway", "elevator", "stairwell", "door"], "clock": ["2:10", "3:40"] },
+    { "tag": "THE LIFT TO 13", "unit": "FLAT 7", "premise": "An elevator gains a new button every night.", "motifs": ["new buttons", "a ding with no floor", "the mirror inside the lift", "the maintenance log"], "locations": ["elevator", "hallway", "stairwell", "mirror"], "clock": ["1:50", "3:10"] },
+    { "tag": "GROUP CHAT", "unit": "HOUSE 4", "premise": "A family group chat gains a member nobody invited.", "motifs": ["typing dots that never stop", "photos from inside the house", "a message from your own number"], "locations": ["phone.thread", "bedroom", "door", "window"], "clock": ["0:40", "2:30"] },
+    { "tag": "THE LAST BUS", "unit": "ROUTE N9", "premise": "The night bus stops at stops that do not exist.", "motifs": ["the driver never turns around", "passengers who board but never sit", "a ticket with tomorrow's date"], "locations": ["street", "window", "face", "phone.lock"], "clock": ["1:15", "2:45"] },
+    { "tag": "HOUSE SITTER", "unit": "WEEK 1", "premise": "Rules left by the owners for a week-long stay.", "motifs": ["the locked bathroom", "the dog that is not theirs", "the owners calling from inside"], "locations": ["bedroom", "bathroom", "closet", "door"], "clock": ["22:40", "3:30"] },
+    { "tag": "THE BABY MONITOR", "unit": "ROOM 2", "premise": "A monitor shows a room in the house that has no camera.", "motifs": ["a room that is not on the plans", "a figure that waves back", "static at the same minute"], "locations": ["phone.photo", "hallway", "door", "split"], "clock": ["1:00", "3:20"] },
+    { "tag": "NIGHT SHIFT", "unit": "PUMP 4", "premise": "A petrol-station clerk gets a list of customers not to serve.", "motifs": ["the customer with no reflection", "the till that prints rules", "headlights that never leave"], "locations": ["street", "door", "switch", "face"], "clock": ["23:50", "4:10"] },
+    { "tag": "THE NEW NEIGHBOUR", "unit": "FLAT 3A", "premise": "Rules slipped under the door by the flat above.", "motifs": ["footsteps that copy yours", "notes in your handwriting", "the ceiling knock"], "locations": ["door", "bedroom", "bathroom", "stairwell"], "clock": ["1:30", "3:00"] }
+  ]
+}

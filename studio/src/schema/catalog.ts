@@ -1,0 +1,66 @@
+// Pure data shared by the validator, the writer prompt and the renderer (no React here).
+import { z } from 'zod';
+
+export const SCENE_KINDS = ['bedroom', 'window', 'building', 'street', 'door', 'doorSide', 'switch', 'bathroom', 'closet', 'mirror', 'hallway', 'elevator', 'stairwell', 'phone.lock', 'phone.thread', 'phone.photo', 'face', 'hand', 'split', 'black'] as const;
+export type SceneKind = typeof SCENE_KINDS[number];
+
+export const SCENE_DESCRIPTIONS: Record<SceneKind, string> = {
+  bedroom: 'side view of a bedroom at night: window with moon, bed, nightstand lamp',
+  window: 'close-up of the bedroom window, moon and skyline',
+  building: 'facade of the building across the street, grid of windows (can light up / cascade)',
+  street: 'street level with a parked car; the very tall thin figure can appear',
+  door: 'front door from inside: light slit or cone under it, foot shadows, peephole',
+  doorSide: 'three-quarter view of a door opening with a wedge of light',
+  switch: 'a light switch on the wall, an arm reaches toward it',
+  bathroom: 'tiled bathroom with a round wall clock and a bathtub',
+  closet: 'wardrobe; closed, open, or inside view with a crouched figure',
+  mirror: 'fogged mirror that writes text letter by letter (params.text)',
+  hallway: 'apartment corridor with doors; characters walk or run along it',
+  elevator: 'closed elevator doors with a floor indicator and call panel',
+  stairwell: 'concrete stairwell with handrail and a dim emergency light',
+  'phone.lock': 'phone lock screen with a notification banner (needs phone.notification)',
+  'phone.thread': 'messages thread with bubbles and typing dots (needs phone.thread)',
+  'phone.photo': 'full-screen night-vision photo that match-cuts to a cold "NOW" version',
+  face: 'extreme close-up of the character face (shock, sweat drop)',
+  hand: 'bandaged hand close-up with a red spot',
+  split: 'split screen: phone thread on the left, door with light on the right',
+  black: 'a black breath beat before a reveal',
+};
+
+export const POSES = ['stand', 'standHoldPhone', 'sitUp', 'lieAsleep', 'crouchHide', 'reachForward', 'pointUp', 'lookUp', 'grabThroat', 'coverMouth', 'coverFace', 'armsUp', 'hunch', 'kneel', 'walk', 'run'] as const;
+export const POSE_ALIASES: Record<string, typeof POSES[number]> = {
+  lying: 'lieAsleep', asleep: 'lieAsleep', sit: 'sitUp', sitting: 'sitUp', crouch: 'crouchHide', reach: 'reachForward',
+  point: 'pointUp', phone: 'standHoldPhone', holdPhone: 'standHoldPhone', cower: 'hunch', standing: 'stand',
+};
+export const FACES = ['neutral', 'calm', 'worried', 'shock', 'asleep', 'scream', 'smile', 'doppel', 'blank'] as const;
+
+export const ICONS = ['phone', 'door', 'person', 'fist', 'stairs', 'elevator', 'key', 'light', 'eye', 'car', 'mirror', 'bed', 'moon', 'hand', 'closet', 'run', 'hide'] as const;
+export const FX_NAMES = ['lightOn', 'lightOff', 'lightCascade', 'shake', 'doorOpen', 'handDraw', 'dipToBlack', 'flashRed', 'fogIn', 'bloom', 'sepia', 'coldWhite', 'flash', 'vignettePulse', 'glitch', 'lightFlicker', 'zoomPunch', 'blackout', 'rain', 'dust', 'crossfade'] as const;
+export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click'] as const;
+export const CAM_NAMES = ['static', 'slowPush', 'pushIn', 'pullOut', 'panLeft', 'panRight', 'creep'] as const;
+
+const b = z.boolean().optional();
+const n01 = z.number().min(0).max(1).optional();
+/** Per-kind params schemas (all optional, strict). */
+export const SCENE_PARAMS: Record<SceneKind, z.ZodTypeAny> = {
+  bedroom: z.object({ wardrobe: b, lampOn: b, dim: n01, moon: b, bedOccupied: b }).strict(),
+  window: z.object({ moon: b }).strict(),
+  building: z.object({ lit: z.union([z.literal('none'), z.literal('all'), z.array(z.object({ col: z.number().int().min(0).max(4), row: z.number().int().min(0).max(9) }).strict())]).optional(), litWindow: z.object({ col: z.number().int().min(0).max(4), row: z.number().int().min(0).max(9) }).strict().optional(), cascade: b, rows: z.number().int().min(4).max(10).optional(), lightOffAt: z.string().optional() }).strict(),
+  street: z.object({ tall: b, headTurn: z.number().min(0).max(90).optional() }).strict(),
+  door: z.object({ light: z.enum(['none', 'slit', 'cone']).optional(), shadows: b, shadowsAt: z.string().optional(), peephole: z.enum(['dark', 'glow']).optional(), warm: n01, thumbTurn: z.number().min(0).max(90).optional(), coldWhite: b, ajar: n01, arm: b }).strict(),
+  doorSide: z.object({ angle: z.number().min(10).max(60).optional(), coldWhite: b }).strict(),
+  switch: z.object({ arm: b, on: b }).strict(),
+  bathroom: z.object({ tubOccupied: b }).strict(),
+  closet: z.object({ open: b, inside: b, knobGlow: b, label: z.string().max(40).optional() }).strict(),
+  mirror: z.object({ text: z.string().min(1).max(24).optional(), ghost: b }).strict(),
+  hallway: z.object({ grade: z.enum(['night', 'sepia', 'warm', 'cold']).optional(), doors: z.number().int().min(2).max(6).optional() }).strict(),
+  elevator: z.object({ lightOn: b, floor: z.string().max(3).optional(), extra: z.string().max(3).optional(), open: b }).strict(),
+  stairwell: z.object({ flicker: b, landing: z.string().max(3).optional() }).strict(),
+  'phone.lock': z.object({}).strict(),
+  'phone.thread': z.object({}).strict(),
+  'phone.photo': z.object({ photo: z.string().max(40).optional(), crossfadeAt: z.string().optional(), nowTag: z.string().max(24).optional() }).strict(),
+  face: z.object({ sweat: b }).strict(),
+  hand: z.object({}).strict(),
+  split: z.object({}).strict(),
+  black: z.object({}).strict(),
+};

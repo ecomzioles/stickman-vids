@@ -1,0 +1,18 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "preRollSec": 0.25,
+  "sceneLeadSec": 0.12,
+  "sceneTailFrames": 6,
+  "endHoldSec": 2.0,
+  "targets": { "lufs": -14, "truePeakDb": -1.5, "lufsTolerance": 1.0, "wpmMin": 125, "wpmMax": 160 },
+  "limits": { "maxSceneSec": 12, "minSceneFrames": 18, "maxCaptionWords": 4, "minCaptionFrames": 8, "maxEpisodeSec": 95, "minEpisodeSec": 40 },
+  "safeZones": { "top": 0.08, "bottom": 0.22, "right": 0.14, "left": 0.04 },
+  "render": { "crf": 18, "pixelFormat": "yuv420p", "x264Preset": "medium", "concurrency": "auto" },
+  "qa": { "freezeSeconds": 1.5, "blackSeconds": 0.5, "avDurationToleranceMs": 80 },
+  "audio": { "bedGain": 0.55 },
+  "writer": { "model": "auto" },
+  "timeouts": { "renderMs": 1800000, "ffmpegMs": 600000, "voiceMs": 180000 },
+  "bannedTerms": ["tiktok", "youtube", "instagram", "snapchat", "netflix", "coca-cola", "pepsi", "mcdonald", "walmart", "amazon", "gore", "disembowel", "decapitat", "suicide", "self-harm"]
+}
