@@ -218,3 +218,17 @@ Never post the same episode twice. Never post a build that failed QA or used the
    - `reschedule_youtube {vaultIds}`: for each, `proxy_execute PUT https://www.googleapis.com/youtube/v3/videos?part=status` with publishAt = the vault slotAt.
 3. If the last metrics doc is older than 3 hours: step 6 (metrics), then 6b (comments: fetch, store new ones in `comments` with author/ts/episodeId, reply in the channel voice).
 4. One `night.log` line summarising what was done (skip it if nothing was).
+
+## Batch import (every check run, after the requests)
+The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with its slot times in `automation/batch/slots.json`
+(London local times). Progress is in the scratchpad `batch/render.log` (lines `<id> preview 0`).
+1. For each id with a finished `studio/out/<id>/post.mp4` and no `vault/<id>` doc: `npm run publish:prep -- episodes/<id>.json`,
+   upload post.mp4 / preview.mp4 / poster.jpg to Supabase storage (step 3b, `post.mp4` = finalUrl), then write `vault/<id>`
+   (status "scheduled", slotAt = the slot in slots.json converted from London time to UTC ms, title/hook/synopsis from the episode,
+   instagram caption + thumb offset and youtubeMeta from publish.json, series, teaser). Upload at most 6 per run.
+2. A Part 1 whose Part 2 is not yet in the vault two hours before its slot → set it to status "held" and log why.
+3. Voices still missing (episodes without `out/<id>/voice/narration.wav`): try ONE `ELEVENLABS_TEXT_TO_SPEECH` with that episode's
+   `out/<id>/voice/tts-request.json` arguments. If Composio answers "wallet is out of credits", log once per day
+   "Voices paused: Composio credits needed" and stop trying this run. On success import (`npm run voice:import`) and append
+   the id to the render queue (`bash automation/batch/render.sh <ids>` with nohup).
+4. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
