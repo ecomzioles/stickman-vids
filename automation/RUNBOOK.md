@@ -16,7 +16,13 @@ two-parter: Part 1 (arc "continues", ends on a cliffhanger + poll) and Part 2 (a
 Every new story uses a setting, theme, look (kit grade),
 bed and scene set not used by the last 5 arcs (check `ledger`): never another apartment/hotel/house story in a row, never a
 repeated twist (no "it was your handwriting", no "your name was already ticked"). Add new scene kinds to studio/src/scenes when
-a setting needs them. One narrator for the whole series: the voice in studio/voice.lock.json (Brian), never another voice.
+a setting needs them. One narrator from Night 11 on: the free local Kokoro voice `am_michael` (automation/voice), never another voice, never paid TTS.
+STORY RULES (the owner found earlier stories confusing; follow these, see automation/batch/s7.py for the reference):
+- One place, one protagonist, ONE threat, usually the ten-foot creature (scenes woods, cabin, looming, tracks, window creature/shut; forms antlers, smooth, hollow).
+- The same three rules in BOTH parts, set out early by one clear source (a note, a log, a text). Part 2 re-reads them, then pays each one off.
+- Every scare follows from a rule (the rule is tested, the protagonist obeys it, it works). No new characters or rules appear from nowhere.
+- Part 2 resolves the night logically (dawn, help arrives, it leaves) and ends with one quiet, chilling image, not a new mystery.
+- Calm, flowing narration: full sentences of 10-22 words, plain words, no strings of fragments. Say the creature is ten feet tall once per part.
 If the run message says "YOUTUBE MORNING RUN", skip to "YouTube morning run". If it says "CHECK RUN", do only "Check run".
 If it says "DRY RUN", do steps 0-3 only and log "Dry run OK: <title>".
 

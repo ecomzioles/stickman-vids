@@ -1,47 +1,37 @@
 {
  "series": {
-  "tag": "THE WARD",
+  "tag": "BLACKWATER LAKE",
   "night": 17,
-  "unit": "WARD 7",
+  "unit": "CAMPSITE 4",
   "nextTime": "6:15 PM",
   "part": 1,
   "arc": "continues",
-  "style": "toxic",
+  "style": "pine",
   "kit": {
-   "grade": "toxic",
+   "grade": "pine",
    "captionAccent": "lime",
    "captionEntrance": "pop",
    "ruleCard": "stamp",
-   "locationSet": "nightshift",
-   "transitionPack": "glitch",
-   "character": "hair",
-   "bed": "hum",
-   "sting": "s2"
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "forest",
+   "sting": "s6"
   }
  },
  "hook": {
-  "screen": "The call bell is ringing in bed nine.",
+  "screen": "The crying starts in the trees at one o'clock.",
   "pattern": "wrongDetail"
  },
  "scenes": [
   {
    "id": "s1",
-   "scene": "hallway",
-   "vo": "The call bell is ringing in bed nine. Ward 7 only has eight beds.",
-   "clock": "2:00",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "walk",
-     "face": "worried"
-    }
-   ]
-  },
-  {
-   "id": "s2",
-   "scene": "face",
-   "vo": "You are the agency nurse on your first night shift, alone on Ward 7 until six.",
-   "clock": "2:00",
+   "scene": "woods",
+   "vo": "The crying starts in the trees at one o'clock. It sounds exactly like a lost child, and it is getting closer.",
+   "clock": "1:00",
+   "params": {
+    "fire": true
+   },
    "chars": [
     {
      "id": "you",
@@ -53,28 +43,48 @@
    ]
   },
   {
+   "id": "s2",
+   "scene": "woods",
+   "vo": "You are camping alone at Blackwater Lake, a long way from any road, with a small fire and a torch.",
+   "clock": "1:00",
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "standHoldPhone",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w10"
+    }
+   ]
+  },
+  {
    "id": "s3",
    "scene": "logbook",
-   "vo": "The handover sheet has three lines in red pen, under the drug round.",
-   "clock": "2:01",
+   "vo": "Before dark, you signed the ranger's log at the trail head. Under your name, someone had written three rules in red.",
+   "clock": "1:01",
    "params": {
+    "date": "RANGER'S LOG \u00b7 TRAIL HEAD",
     "lines": [
-     "WARD 7 \u00b7 NIGHTS",
-     "IGNORE BED 9.",
-     "LIFT: NOT B."
+     "BLACKWATER LAKE",
+     "TORCH OFF AT 12.",
+     "HOLD YOUR BREATH.",
+     "DON'T FOLLOW CRYING."
     ],
     "revealFrom": 1,
-    "writeAt": "w5"
+    "writeAt": "w6"
    }
   },
   {
    "id": "s4",
    "scene": "face",
-   "vo": "Rule one. There is no bed nine. Never answer its bell.",
-   "clock": "2:01",
+   "vo": "Rule one. After midnight, keep your torch switched off. It comes to light.",
+   "clock": "1:01",
    "ruleChip": {
     "n": 1,
-    "text": "NEVER ANSWER BED 9"
+    "text": "TORCH OFF AFTER 12"
    },
    "chars": [
     {
@@ -88,49 +98,16 @@
   },
   {
    "id": "s5",
-   "scene": "elevator",
-   "vo": "Rule two. After two, the lift never goes to the basement.",
-   "clock": "2:02",
+   "scene": "woods",
+   "vo": "Rule two. If it walks past your tent, hold your breath until the footsteps fade.",
+   "clock": "1:02",
    "ruleChip": {
     "n": 2,
-    "text": "NO LIFT TO THE BASEMENT"
-   }
-  },
-  {
-   "id": "s6",
-   "scene": "switch",
-   "vo": "Rule three. Keep the ward lights at half. Never switch them fully off.",
-   "clock": "2:02",
-   "ruleChip": {
-    "n": 3,
-    "text": "LIGHTS AT HALF, ALWAYS"
+    "text": "HOLD YOUR BREATH"
    },
    "params": {
-    "arm": true
-   }
-  },
-  {
-   "id": "s7",
-   "scene": "hallway",
-   "vo": "You check every bay. One to eight, all sleeping. Then the bell rings again, from the far wall.",
-   "clock": "2:09",
-   "clockReason": "checking all eight beds takes seven minutes",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "walk",
-     "face": "worried"
-    }
-   ]
-  },
-  {
-   "id": "s8",
-   "scene": "face",
-   "vo": "Rule one. Never answer bed nine. You turn your back on the far wall.",
-   "clock": "2:09",
-   "payoff": [
-    1
-   ],
+    "fire": true
+   },
    "chars": [
     {
      "id": "you",
@@ -139,18 +116,19 @@
      "poseTo": "coverMouth",
      "poseAt": "w4"
     }
-   ],
-   "rehook": true
+   ]
   },
   {
-   "id": "s9",
-   "scene": "radio",
-   "vo": "At 2:16 your pager goes off. Ward 7, bed nine, patient asking for you by name.",
-   "clock": "2:16",
-   "clockReason": "the bell rings on and off for seven minutes",
+   "id": "s6",
+   "scene": "woods",
+   "vo": "Rule three. Never follow the crying. There is no lost child at Blackwater.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER FOLLOW CRYING"
+   },
    "params": {
-    "voice": true,
-    "channel": "BLEEP"
+    "fire": true
    },
    "chars": [
     {
@@ -163,21 +141,88 @@
    ]
   },
   {
-   "id": "s10",
-   "scene": "elevator",
-   "vo": "Then the lift arrives on its own. The doors open. The button for the basement is lit.",
-   "clock": "2:17",
-   "params": {
-    "lightOn": true,
-    "floor": "B",
-    "open": true
-   }
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Your hand is on the torch. You leave it off, and let the fire burn down to orange coals.",
+   "clock": "1:03",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
   },
   {
-   "id": "s11",
+   "id": "s8",
+   "scene": "woods",
+   "vo": "At twenty past one, the crying stops. In the black between the trees, two pale eyes open, very high up.",
+   "clock": "1:20",
+   "clockReason": "the crying moves around the lake for seventeen minutes",
+   "params": {
+    "creature": "far",
+    "eyesOnly": true,
+    "creatureAt": "w12",
+    "form": "hollow",
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "woods",
+   "vo": "Then the footsteps, slow and heavy, shaking the ground. It knocks against a tree as it passes. Knock. Knock.",
+   "clock": "1:30",
+   "clockReason": "the eyes watch you for ten minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w13",
+     "side": "close",
+     "cause": "it taps the trees to feel its way in the dark"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "close",
+     "cause": "it taps the trees to feel its way in the dark"
+    }
+   ],
+   "params": {
+    "creature": "mid",
+    "creatureAt": "w2",
+    "form": "hollow",
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
    "scene": "face",
-   "vo": "Rule two. No lift to the basement. You press close doors and hold it down.",
-   "clock": "2:17",
+   "vo": "Rule two. You hold your breath. Ten seconds. Twenty. Your chest burns, and the footsteps finally fade.",
+   "clock": "1:30",
    "payoff": [
     2
    ],
@@ -185,116 +230,105 @@
     {
      "id": "you",
      "pose": "stand",
-     "face": "worried",
-     "poseTo": "reachForward",
+     "face": "shock",
+     "poseTo": "hunch",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s12",
-   "scene": "switch",
-   "vo": "At 2:30 the ward lights begin to dim by themselves. Ten percent at a time.",
-   "clock": "2:30",
-   "clockReason": "the lift goes away and the ward is quiet for thirteen minutes",
-   "fx": [
-    {
-     "name": "lightFlicker",
-     "at": "w6"
-    }
-   ]
-  },
-  {
-   "id": "s13",
-   "scene": "face",
-   "vo": "Rule three. Lights at half. You push the dimmer up and hold it with both hands.",
-   "clock": "2:30",
-   "payoff": [
-    3
-   ],
+   "id": "s11",
+   "scene": "woods",
+   "vo": "At quarter to two, the crying comes back, right at the edge of your camp. Help me, please, I'm lost.",
+   "clock": "1:45",
+   "clockReason": "you lie still for fifteen minutes",
+   "params": {
+    "fire": true
+   },
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "shock",
-     "poseTo": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
      "poseAt": "w4"
     }
    ],
    "rehook": true
   },
   {
-   "id": "s14",
-   "scene": "door",
-   "vo": "Knock. Knock. From inside the linen cupboard at the end of the ward.",
-   "clock": "2:38",
-   "clockReason": "you hold the dimmer for eight minutes",
-   "knock": [
-    {
-     "text": "KNOCK.",
-     "at": "w2",
-     "side": "behind",
-     "cause": "whatever lies in bed nine wants the nurse to come to the far wall"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w3",
-     "side": "behind",
-     "cause": "whatever lies in bed nine wants the nurse to come to the far wall"
-    }
-   ]
-  },
-  {
-   "id": "s15",
-   "scene": "hallway",
-   "vo": "In the half light, you can see it now. A ninth bed, at the far wall, with the curtain pulled.",
-   "clock": "2:39",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "shock"
-    }
-   ]
-  },
-  {
-   "id": "s16",
+   "id": "s12",
    "scene": "face",
-   "vo": "Behind the curtain, a voice you know very well says, nurse, I am cold.",
-   "clock": "2:40",
+   "vo": "It sounds so real. A little girl, cold and frightened, calling for her mum.",
+   "clock": "1:46",
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "shock",
-     "poseTo": "coverFace",
+     "face": "worried",
+     "poseTo": "coverMouth",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s17",
+   "id": "s13",
+   "scene": "woods",
+   "vo": "Then she says your name, and a small hand knocks on the side of your tent. Knock. Knock.",
+   "clock": "1:47",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w12",
+     "side": "close",
+     "cause": "the crying thing wants you to open the tent and follow it"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w13",
+     "side": "close",
+     "cause": "the crying thing wants you to open the tent and follow it"
+    }
+   ],
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
    "scene": "black",
-   "vo": "It is your own voice.",
-   "clock": "2:40",
+   "vo": "Rule three says never follow. But she sounds like she is right outside, alone, in the dark.",
+   "clock": "1:48",
+   "payoff": [
+    3
+   ],
    "pauseSec": 0.8
   }
  ],
  "poll": {
-  "question": "OPEN THE CURTAIN?",
-  "vo": "Do you open the curtain on bed nine, or walk away? Open, or walk?",
+  "question": "FOLLOW OR STAY?",
+  "vo": "Do you follow the crying, or stay in your tent? Follow, or stay?",
   "a": {
-   "label": "OPEN",
-   "icon": "eye",
+   "label": "FOLLOW",
+   "icon": "run",
    "color": "blue"
   },
   "b": {
-   "label": "WALK",
-   "icon": "run",
+   "label": "STAY",
+   "icon": "hide",
    "color": "orange"
   }
  },
  "teaser": {
-  "vo": "Tonight at six fifteen, you find out who is lying in bed nine."
+  "vo": "Tonight at six fifteen, you find out what is crying in the trees at Blackwater."
  }
 }

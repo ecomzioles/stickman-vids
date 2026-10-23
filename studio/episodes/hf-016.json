@@ -1,34 +1,44 @@
 {
  "series": {
-  "tag": "THE LAST BUS",
+  "tag": "THE TALL FRIEND",
   "night": 16,
-  "unit": "ROUTE N13",
+  "unit": "BABYSITTING",
   "nextTime": "1:15 PM",
   "part": 2,
   "arc": "complete",
-  "style": "sodium",
+  "style": "midnight",
   "kit": {
-   "grade": "sodium",
-   "captionAccent": "amber",
-   "captionEntrance": "rise",
+   "grade": "midnight",
+   "captionAccent": "paper",
+   "captionEntrance": "type",
    "ruleCard": "sticky",
-   "locationSet": "outside",
-   "transitionPack": "hard",
+   "locationSet": "home",
+   "transitionPack": "clean",
    "character": "hair",
-   "bed": "hum",
+   "bed": "drone",
    "sting": "s5"
   }
  },
  "hook": {
-  "screen": "You put your bag back.",
+  "screen": "You did not open the door.",
   "pattern": "inversion"
  },
  "scenes": [
   {
    "id": "s1",
+   "scene": "door",
+   "vo": "You did not open the door. On the step, the Wrights stop smiling, and slowly stand up straight.",
+   "clock": "2:13"
+  },
+  {
+   "id": "s2",
    "scene": "window",
-   "vo": "You put your bag back. Hard. Something cold sighs against your ear.",
-   "clock": "1:35",
+   "vo": "Rule one. Every curtain stays shut. You check them all again, one by one, in the dark.",
+   "clock": "2:14",
+   "ruleChip": {
+    "n": 1,
+    "text": "CURTAINS SHUT AFTER DARK"
+   },
    "chars": [
     {
      "id": "you",
@@ -40,10 +50,14 @@
    ]
   },
   {
-   "id": "s2",
-   "scene": "face",
-   "vo": "The twelve passengers turn their heads at the same moment. Their faces are still wet.",
-   "clock": "1:36",
+   "id": "s3",
+   "scene": "hallway",
+   "vo": "Rule two. If Toby talks about his tall friend, you say goodnight, and nothing more.",
+   "clock": "2:14",
+   "ruleChip": {
+    "n": 2,
+    "text": "SAY GOODNIGHT, NOTHING ELSE"
+   },
    "chars": [
     {
      "id": "you",
@@ -55,55 +69,80 @@
    ]
   },
   {
-   "id": "s3",
+   "id": "s4",
+   "scene": "door",
+   "vo": "Rule three. Nobody who ducks comes in. Not even them.",
+   "clock": "2:15",
+   "ruleChip": {
+    "n": 3,
+    "text": "NOBODY WHO DUCKS"
+   }
+  },
+  {
+   "id": "s5",
    "scene": "phone.thread",
-   "vo": "Your phone dies on a message from Mum. Stay on until the terminus. Do not get off early.",
-   "clock": "1:36",
+   "vo": "At half past two, a text from a new number. It's Mrs Wright. Our car broke down, we're still at the wedding. Is Toby OK?",
+   "clock": "2:30",
+   "clockReason": "the knocking stops for fifteen minutes",
    "phone": {
     "contact": {
-     "name": "Mum"
+     "name": "Unknown number"
     },
     "thread": [
      {
       "dir": "in",
-      "text": "Stay on till the end",
+      "text": "It's Mrs Wright. Car broke down",
       "at": "w3"
      },
      {
       "dir": "in",
-      "text": "Do NOT get off early",
+      "text": "Is Toby OK??",
       "at": "w7"
      }
     ]
    }
   },
   {
-   "id": "s4",
+   "id": "s6",
    "scene": "face",
-   "vo": "That is rule one now. Stay on until the end of the line.",
-   "clock": "1:37",
-   "ruleChip": {
-    "n": 1,
-    "text": "STAY ON TO THE END"
-   },
+   "vo": "So the couple on the step are not the Wrights. And now they are walking round the side of the house.",
+   "clock": "2:31",
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "shock",
+     "face": "worried",
      "poseTo": "coverMouth",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s5",
+   "id": "s7",
    "scene": "window",
-   "vo": "Rule two, from the sticker by the doors. Never look at the passengers' reflections.",
-   "clock": "1:37",
-   "ruleChip": {
-    "n": 2,
-    "text": "DON'T WATCH REFLECTIONS"
+   "vo": "Rule one. You hold the kitchen curtain shut with both hands, and something knocks on the glass behind it. Knock. Knock.",
+   "clock": "2:32",
+   "payoff": [
+    1
+   ],
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w13",
+     "side": "close",
+     "cause": "it is testing whether the curtain will open"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "close",
+     "cause": "it is testing whether the curtain will open"
+    }
+   ],
+   "params": {
+    "shut": true,
+    "creature": true,
+    "creatureAt": "w8"
    },
    "chars": [
     {
@@ -113,17 +152,15 @@
      "poseTo": "crouchHide",
      "poseAt": "w4"
     }
-   ]
+   ],
+   "rehook": true
   },
   {
-   "id": "s6",
-   "scene": "street",
-   "vo": "Rule three, scratched into the seat. Pay the driver when you get off. Always pay.",
-   "clock": "1:38",
-   "ruleChip": {
-    "n": 3,
-    "text": "ALWAYS PAY THE DRIVER"
-   },
+   "id": "s8",
+   "scene": "stairwell",
+   "vo": "Then a small voice from the stairs. Toby, in his pyjamas. My tall friend wants to come in now, he says.",
+   "clock": "2:40",
+   "clockReason": "it circles the house for eight minutes",
    "chars": [
     {
      "id": "you",
@@ -135,11 +172,13 @@
    ]
   },
   {
-   "id": "s7",
-   "scene": "window",
-   "vo": "At 1:50 the bus passes your road. Your house. Your bedroom light is on.",
-   "clock": "1:50",
-   "clockReason": "the bus drives the long way round for twelve minutes",
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. You kneel down and say it, as kindly as you can. Goodnight, Toby's friend. Not tonight.",
+   "clock": "2:40",
+   "payoff": [
+    2
+   ],
    "chars": [
     {
      "id": "you",
@@ -151,13 +190,14 @@
    ]
   },
   {
-   "id": "s8",
-   "scene": "face",
-   "vo": "Rule one. Stay on to the end. You let your own front door slide past the window.",
-   "clock": "1:50",
-   "payoff": [
-    1
-   ],
+   "id": "s10",
+   "scene": "window",
+   "vo": "At the landing window, a long smooth face lowers itself into view, ten feet up, and looks right at Toby.",
+   "clock": "2:41",
+   "params": {
+    "creature": true,
+    "creatureAt": "w5"
+   },
    "chars": [
     {
      "id": "you",
@@ -166,14 +206,54 @@
      "poseTo": "coverFace",
      "poseAt": "w4"
     }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Just before four, real headlights in the drive. A key in the lock, and a gentle knock. Knock. Knock. It's us, love.",
+   "clock": "3:50",
+   "clockReason": "you sit with Toby on the stairs for over an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "behind",
+     "cause": "the real parents knock so they do not frighten the babysitter"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w12",
+     "side": "behind",
+     "cause": "the real parents knock so they do not frighten the babysitter"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "Rule three. You watch them come in. Mrs Wright does not duck. Neither does Mr Wright. You finally breathe out.",
+   "clock": "3:51",
+   "payoff": [
+    3
+   ],
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w3"
+    }
    ],
    "rehook": true
   },
   {
-   "id": "s9",
-   "scene": "window",
-   "vo": "In the dark glass, you can see the passengers. In the reflection, they are all looking at you.",
-   "clock": "1:52",
+   "id": "s13",
+   "scene": "looming",
+   "vo": "Behind them, at the edge of the garden, something ten feet tall watches them come home. Then it folds itself into the trees.",
+   "clock": "3:52",
+   "params": {
+    "setting": "forest",
+    "form": "smooth"
+   },
    "chars": [
     {
      "id": "you",
@@ -185,55 +265,26 @@
    ]
   },
   {
-   "id": "s10",
-   "scene": "face",
-   "vo": "Rule two. Never watch the reflections. You close your eyes and count the potholes.",
-   "clock": "1:52",
-   "payoff": [
-    2
-   ],
+   "id": "s14",
+   "scene": "bedroom",
+   "vo": "In the morning, Toby shows you a drawing. Him, his mum, his dad, and you, all holding hands.",
+   "clock": "6:30",
+   "clockReason": "you sleep on the sofa until it is light",
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "shock",
+     "face": "worried",
      "poseTo": "lookUp",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s11",
-   "scene": "door",
-   "vo": "Something taps your shoulder from the empty seat. Tap. Tap.",
-   "clock": "1:53",
-   "knock": [
-    {
-     "text": "TAP.",
-     "at": "w2",
-     "side": "close",
-     "cause": "the passenger for the empty seat has got on after all"
-    },
-    {
-     "text": "TAP.",
-     "at": "w3",
-     "side": "close",
-     "cause": "the passenger for the empty seat has got on after all"
-    }
-   ]
-  },
-  {
-   "id": "s12",
-   "scene": "black",
-   "vo": "It does not speak. It just leans its wet head on your shoulder, like it is tired.",
-   "clock": "1:54"
-  },
-  {
-   "id": "s13",
-   "scene": "street",
-   "vo": "At 2:20 the bus stops at a depot you have never seen. Terminus. All change.",
-   "clock": "2:20",
-   "clockReason": "the bus drives for almost half an hour",
+   "id": "s15",
+   "scene": "face",
+   "vo": "Behind you in the picture, taller than the house, stands a smiling white shape. Its long arm is round your shoulders.",
+   "clock": "6:31",
    "chars": [
     {
      "id": "you",
@@ -242,80 +293,24 @@
      "poseTo": "coverMouth",
      "poseAt": "w4"
     }
-   ],
-   "rehook": true
-  },
-  {
-   "id": "s14",
-   "scene": "doorSide",
-   "vo": "The passengers stand and file off into the dark. Not one of them pays.",
-   "clock": "2:21"
-  },
-  {
-   "id": "s15",
-   "scene": "face",
-   "vo": "Rule three. Always pay the driver. You give him every coin in your pocket.",
-   "clock": "2:22",
-   "payoff": [
-    3
-   ],
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "crouchHide",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s16",
-   "scene": "face",
-   "vo": "He counts it, nods, and says, that covers your fare home. Theirs was one way.",
-   "clock": "2:22",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "shock",
-     "poseTo": "reachForward",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s17",
-   "scene": "street",
-   "vo": "You wake on your own doorstep at dawn. Your bus pass says it expired in nineteen ninety.",
-   "clock": "6:30",
-   "clockReason": "you do not remember the four hours between the depot and dawn",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "stand",
-     "poseAt": "w4"
-    }
    ]
   }
  ],
  "poll": {
-  "question": "CATCH IT AGAIN?",
-  "vo": "Would you take the N13 home again tomorrow? Take it, or walk?",
+  "question": "BABYSIT AGAIN?",
+  "vo": "The Wrights ask you to babysit again next Friday. Say yes, or say no?",
   "a": {
-   "label": "TAKE IT",
-   "icon": "car",
+   "label": "YES",
+   "icon": "person",
    "color": "blue"
   },
   "b": {
-   "label": "WALK",
+   "label": "NO",
    "icon": "run",
    "color": "orange"
   }
  },
  "teaser": {
-  "vo": "Tomorrow at one fifteen, you find out who keeps pressing the call bell on Ward 7."
+  "vo": "Tomorrow at one fifteen, you find out what walks past your tent at Blackwater Lake."
  }
 }

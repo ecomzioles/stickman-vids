@@ -6,6 +6,7 @@ import { hashNoise, EASE, lerp, hashStr } from '../motion/motion.ts';
 import { TallFigure, Stickman } from '../rig/Stickman.tsx';
 import { POSES } from '../rig/rig.ts';
 import { Dust } from '../fx/Atmosphere.tsx';
+import { Creature, CREATURE_H } from './Creature.tsx';
 
 /* ------------------------------ BEDROOM ------------------------------ */
 export const Bedroom: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
@@ -104,12 +105,31 @@ export const WindowScene: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         <Moon cx={x + w * 0.74} cy={y + h * 0.22} r={86} id="wn-moon" />
         <Skyline x={x - 20} baseY={y + h + 10} w={w + 40} seed={21} lit={0.16} />
       </g>
+      {/* the tall creature at the glass (params.creature, creatureAt, form); with params.shut only its shadow shows on the curtain */}
+      {ctx.params.creature && !ctx.params.shut && (
+        <g clipPath="url(#wn-clip)" opacity={ctx.params.creatureAt ? EASE.outCubic(ramp(local, ctx.anchor(ctx.params.creatureAt), 24)) : 1}>
+          <Creature cx={x + w * 0.5} footY={y + h * 0.42 + CREATURE_H * 2.4 * 0.875 - (ctx.params.creatureAt ? (1 - EASE.inOutCubic(ramp(local, ctx.anchor(ctx.params.creatureAt), 40))) * 300 : 0)} size={CREATURE_H * 2.4} frame={local} fps={ctx.fps} form={ctx.params.form ?? 'smooth'} tilt={12} />
+        </g>
+      )}
       <rect x={x - 24} y={y - 24} width={w + 48} height={h + 48} fill="none" stroke="#0B0F28" strokeWidth={48} />
       <line x1={x + w / 2} y1={y} x2={x + w / 2} y2={y + h} stroke="#0B0F28" strokeWidth={26} />
       <line x1={x} y1={y + h / 2} x2={x + w} y2={y + h / 2} stroke="#0B0F28" strokeWidth={26} />
       {/* curtains */}
       <path d={`M${OVER.x} ${y - 120} L${x + 70} ${y - 120} Q${x + 30} ${y + h / 2} ${x + 110} ${y + h + 160} L${OVER.x} ${y + h + 160}Z`} fill="url(#wn-cur)" />
       <path d={`M${OVER.x + OVER.w} ${y - 120} L${x + w - 70} ${y - 120} Q${x + w - 30} ${y + h / 2} ${x + w - 110} ${y + h + 160} L${OVER.x + OVER.w} ${y + h + 160}Z`} fill="url(#wn-cur)" />
+      {ctx.params.shut && (
+        <g>
+          <rect x={x - 30} y={y - 120} width={w + 60} height={h + 280} fill="url(#wn-cur)" />
+          {Array.from({ length: 9 }, (_, i) => <line key={i} x1={x + i * (w / 8)} y1={y - 120} x2={x + i * (w / 8) + Math.sin(local / 40 + i) * 6} y2={y + h + 160} stroke="#0D1230" strokeWidth={10} opacity={0.6} />)}
+          {ctx.params.creature && (
+            <g opacity={0.6 * (ctx.params.creatureAt ? ramp(local, ctx.anchor(ctx.params.creatureAt), 30) : 1)}>
+              <ellipse cx={x + w * 0.52} cy={y + h * 0.3} rx={110} ry={190} fill="#05060C" />
+              <path d={`M${x + w * 0.2} ${y + h * 1.1} Q${x + w * 0.52} ${y + h * 0.45} ${x + w * 0.84} ${y + h * 1.1} Z`} fill="#05060C" />
+              {[0, 1, 2, 3].map(j => <line key={j} x1={x + w * (0.24 + j * 0.05)} y1={y + h * 0.62} x2={x + w * (0.22 + j * 0.055)} y2={y + h * 0.36} stroke="#05060C" strokeWidth={18} strokeLinecap="round" />)}
+            </g>
+          )}
+        </g>
+      )}
       <rect x={OVER.x} y={y + h + 24} width={OVER.w} height={40} fill="#0B0F28" />
       <rect x={OVER.x} y={y + h + 64} width={OVER.w} height={H} fill="#0D1129" />
       <Glow id="wn-sill" cx={x + w * 0.7} cy={y + h + 40} rx={420} ry={60} color="#AFC0FF" o={0.18} />

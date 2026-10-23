@@ -2,7 +2,7 @@
 // A look re-grades the drawn world (a tritone gradient map blended over the scene art), adds its own
 // atmosphere layer, and recolours the on-screen UI (caption highlight, HUD, teaser). Pure data.
 
-export const LOOK_NAMES = ['midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'] as const;
+export const LOOK_NAMES = ['midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm', 'pine'] as const;
 export type LookName = typeof LOOK_NAMES[number];
 
 export interface Grade {
@@ -105,6 +105,14 @@ LOOKS.storm = {
   accent: { lime: '#FFC46B', blue: '#BFE3EC', orange: '#FFC46B' },
   caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 100, stroke: 9 },
   hud: '#FFC46B', teaser: '#FFE7BD', teaserGlow: '255,196,107', grain: 0.09, vignette: 1.2, handheld: 2.2,
+};
+
+LOOKS.pine = {
+  name: 'pine', label: 'Pine night', mood: 'cold moonlit forest, blue-green shadows, one warm fire or window; for woods, cabins and the tall creature',
+  grade: { shadow: '#020406', mid: '#34506A', high: '#F2E6CF', strength: 0.5, contrast: 1.1 }, overlay: 'dust',
+  accent: { lime: '#FFB067', blue: '#BFD6EE', orange: '#FFB067' },
+  caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 100, stroke: 9 },
+  hud: '#FFB067', teaser: '#F2E6CF', teaserGlow: '255,176,103', grain: 0.08, vignette: 1.2, handheld: 1.6,
 };
 
 export function lookOf(name: string | undefined | null): Look {

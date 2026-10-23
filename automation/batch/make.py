@@ -1,5 +1,5 @@
 import sys, json, importlib, datetime
-sys.path.insert(0, '/tmp/claude-0/-home-user-stickman-vids/7c25bd26-9425-5459-aee4-cd5943a5a4ce/scratchpad/batch')
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from lib import *
 # teases for stories not yet written (used by the previous story's Part 2 teaser)
 FUTURE_TEASES = ["who pays for petrol at pump four",
@@ -8,8 +8,12 @@ FUTURE_TEASES = ["who pays for petrol at pump four",
   "who the doorbell camera sees at your door", "why drawer twelve is warm", "what is buried under the allotment shed",
   "who is sitting in row J of the empty cinema", "who is in the top bunk of the sleeper train", "what rides the ghost train after closing"]
 stories = []
+# "mod" appends a module's stories; "mod@i" replaces stories i.. with that module's stories (later rewrites)
 for mod in sys.argv[1:]:
-    stories += importlib.import_module(mod).STORIES
+    name, _, at = mod.partition('@')
+    new = importlib.import_module(name).STORIES
+    if at: i = int(at); stories[i:i + len(new)] = new
+    else: stories += new
 SL = slots(datetime.date(2026, 10, 27), 50)
 out = []
 for i, s in enumerate(stories):

@@ -1,6 +1,6 @@
 import json, datetime, re
 OUT='/home/user/stickman-vids/studio/episodes/'
-CHAR_KINDS={'bedroom','window','hallway','stairwell','bathroom','face','gallery','lamproom','radio','street','spiral'}
+CHAR_KINDS={'bedroom','window','hallway','stairwell','bathroom','face','gallery','lamproom','radio','street','spiral','woods','cabin','looming'}
 POSE_CYCLE=['hunch','lookUp','coverMouth','crouchHide','reachForward','stand','coverFace']
 def C(pose='stand',face='worried',to=None,at='w4'):
     c={"id":"you","pose":pose,"face":face}

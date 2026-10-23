@@ -217,12 +217,26 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
     for (const c of s.chars ?? []) {
       const anim = c.anim ?? (c.pose === 'walk' ? 'walk' : c.pose === 'run' ? 'run' : 'none');
       if (anim === 'none') continue;
-      const surf = ['spiral', 'lamproom', 'gallery'].includes(sc.scene) ? 'ironStep' : ['bathroom', 'kitchenNight', 'laundryRoom'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
+      const surf = ['spiral', 'lamproom', 'gallery'].includes(sc.scene) ? 'ironStep' : ['bathroom', 'kitchenNight', 'laundryRoom'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street', 'woods', 'looming', 'tracks'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
       const gap = Math.round(fps * (anim === 'run' ? 0.27 : 0.47));
       for (let f2 = sc.from + 4; f2 < sc.from + sc.dur - 4; f2 += gap) addSfx(sc.id, surf, f2, -16);
     }
     // the sea set breathes on its own: waves on the rock, squelch when the radio opens, a far foghorn
     if (['lighthouse', 'gallery'].includes(sc.scene)) for (let f2 = sc.from + 10; f2 < sc.from + sc.dur - 10; f2 += Math.round(fps * 3.4)) addSfx(sc.id, 'waves', f2, -11);
+    // the creature: heavy steps while it is on screen, a growl when its mouth opens, branches snapping in the woods
+    {
+      const pr = (s.params ?? {}) as Record<string, any>;
+      const there = (sc.scene === 'woods' && pr.creature && pr.creature !== 'none' && !pr.eyesOnly) || sc.scene === 'looming' || (sc.scene === 'cabin' && pr.peek === 'legs');
+      if (there) {
+        const near = sc.scene === 'looming' || pr.creature === 'near' || sc.scene === 'cabin';
+        const f0 = pr.creatureAt ? resolve(sc.id, pr.creatureAt) : sc.from + 6;
+        for (let f2 = f0; f2 < sc.from + sc.dur - 8; f2 += Math.round(fps * 1.7)) addSfx(sc.id, 'stomp', f2, near ? -6 : -13);
+      }
+      if (pr.mouthAt) addSfx(sc.id, 'growl', resolve(sc.id, pr.mouthAt), -7, { cueRef: `growl:${sc.id}` });
+      else if (sc.scene === 'looming') addSfx(sc.id, 'growl', sc.from + Math.round(sc.dur * 0.45), -9, { cueRef: `growl:${sc.id}` });
+      if (sc.scene === 'cabin' && pr.peek === 'face') addSfx(sc.id, 'growl', resolve(sc.id, pr.peekAt ?? 'w2'), -10);
+      if (sc.scene === 'woods' && sc.dur > fps * 2.5) addSfx(sc.id, 'branch', sc.from + Math.round(sc.dur * 0.3), -12);
+    }
     if (sc.scene === 'radio') addSfx(sc.id, 'squelch', sc.from + 2, -9);
     if (sc.scene === 'lighthouse' && sc.dur > fps * 3) addSfx(sc.id, 'foghorn', sc.from + Math.round(sc.dur * 0.5), -12);
     // a re-hook scene opens on a sting after a near-silent beat

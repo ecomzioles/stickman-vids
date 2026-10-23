@@ -1,215 +1,128 @@
 {
  "series": {
-  "tag": "THE FOG",
+  "tag": "FLOOR NINE",
   "night": 19,
-  "unit": "PITCH 23",
+  "unit": "FLAT 8",
   "nextTime": "1:15 PM",
   "part": 1,
   "arc": "continues",
-  "style": "dawn",
+  "style": "sodium",
   "kit": {
-   "grade": "dawn",
+   "grade": "sodium",
    "captionAccent": "amber",
    "captionEntrance": "type",
-   "ruleCard": "sticky",
-   "locationSet": "outside",
-   "transitionPack": "breath",
+   "ruleCard": "plaque",
+   "locationSet": "apartment",
+   "transitionPack": "hard",
    "character": "hoodie",
-   "bed": "wind",
-   "sting": "s6"
+   "bed": "hum",
+   "sting": "s7"
   }
  },
  "hook": {
-  "screen": "The fog came in at one.",
-  "pattern": "constraint"
+  "screen": "The lift stops at floor nine.",
+  "pattern": "wrongDetail"
  },
  "scenes": [
   {
    "id": "s1",
-   "scene": "window",
-   "vo": "The fog came in at one. The caravan park has a rule for that.",
+   "scene": "elevator",
+   "vo": "The lift stops at floor nine. Nobody has lived on floor nine for years.",
    "clock": "1:00",
+   "params": {
+    "floor": "9",
+    "lightOn": true
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You moved into flat eight last week. The super gave you the keys and a folded note, and told you to read it tonight.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "You unfold it at the kitchen table. Three rules, written in big careful capitals.",
+   "clock": "1:01",
+   "params": {
+    "date": "NOTE FROM THE SUPER",
+    "lines": [
+     "FLAT 8 \u00b7 HOUSE RULES",
+     "NO LIFT WITH NINE.",
+     "QUIET AT THE DRAG.",
+     "NO PEEPHOLE AFTER 3."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "elevator",
+   "vo": "Rule one. Never share the lift with the tenant from floor nine. Take the stairs instead.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NO LIFT WITH FLOOR 9"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "bedroom",
+   "vo": "Rule two. When you hear dragging on the ceiling, stay quiet until it stops.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "QUIET WHEN IT DRAGS"
+   },
    "chars": [
     {
      "id": "you",
      "pose": "stand",
      "face": "worried",
      "poseTo": "hunch",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s2",
-   "scene": "face",
-   "vo": "You are staying in a borrowed caravan on pitch twenty three, at the end of the cliff road.",
-   "clock": "1:00",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "lookUp",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s3",
-   "scene": "phone.lock",
-   "vo": "A text from the warden pings in. Fog warning. Read the card on the fridge.",
-   "clock": "1:01",
-   "phone": {
-    "notification": {
-     "from": "PARK WARDEN",
-     "text": "Fog warning. Read the fridge card."
-    }
-   }
-  },
-  {
-   "id": "s4",
-   "scene": "face",
-   "vo": "Rule one. In the fog, never open the caravan door, whoever knocks.",
-   "clock": "1:01",
-   "ruleChip": {
-    "n": 1,
-    "text": "NEVER OPEN IN FOG"
-   },
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "shock",
-     "poseTo": "coverMouth",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s5",
-   "scene": "radio",
-   "vo": "Rule two. Keep the radio on channel nine, and answer only the warden.",
-   "clock": "1:02",
-   "ruleChip": {
-    "n": 2,
-    "text": "ANSWER ONLY THE WARDEN"
-   },
-   "params": {
-    "channel": "CH 9",
-    "static": 0.5
-   },
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "crouchHide",
      "poseAt": "w4"
     }
    ]
   },
   {
    "id": "s6",
-   "scene": "window",
-   "vo": "Rule three. Do not look for the other caravans. In the fog, there are more of them.",
+   "scene": "door",
+   "vo": "Rule three. After three in the morning, never look through your peephole.",
    "clock": "1:02",
    "ruleChip": {
     "n": 3,
-    "text": "DON'T COUNT CARAVANS"
-   },
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "reachForward",
-     "poseAt": "w4"
-    }
-   ]
+    "text": "NO PEEPHOLE AFTER 3"
+   }
   },
   {
    "id": "s7",
-   "scene": "window",
-   "vo": "For eight minutes you watch the fog swallow the lamp posts, one by one.",
-   "clock": "1:10",
-   "clockReason": "you stand at the window for eight minutes",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "stand",
-     "poseAt": "w4"
-    }
-   ]
+   "scene": "elevator",
+   "vo": "At twenty past one, you get back from the night shop. The lift doors open, and someone is already inside.",
+   "clock": "1:20",
+   "clockReason": "you come back from the shop twenty minutes later",
+   "params": {
+    "floor": "1",
+    "open": true
+   }
   },
   {
    "id": "s8",
-   "scene": "door",
-   "vo": "Then knocking on the caravan door. Knock. Knock. A child's voice asks for its mum.",
-   "clock": "1:11",
-   "knock": [
-    {
-     "text": "KNOCK.",
-     "at": "w2",
-     "side": "behind",
-     "cause": "something in the fog uses lost voices to get doors opened"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w3",
-     "side": "behind",
-     "cause": "something in the fog uses lost voices to get doors opened"
-    }
-   ],
-   "rehook": true
-  },
-  {
-   "id": "s9",
-   "scene": "face",
-   "vo": "Rule one. Never open in fog. You put your back against the door and hold your breath.",
-   "clock": "1:11",
-   "payoff": [
-    1
-   ],
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "coverFace",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s10",
-   "scene": "radio",
-   "vo": "At 1:20 the radio hisses. Pitch twenty three, this is the warden. Open up, I need to check on you.",
+   "scene": "looming",
+   "vo": "He is ten feet tall, folded nearly in half under the lift ceiling, with a smooth pale face and no eyes.",
    "clock": "1:20",
-   "clockReason": "the knocking stops for nine minutes",
    "params": {
-    "voice": true,
-    "channel": "CH 9"
-   },
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "hunch",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s11",
-   "scene": "radio",
-   "vo": "Then a second voice on channel nine. Also the warden. Do not open. That is not me.",
-   "clock": "1:21",
-   "params": {
-    "voice": true,
-    "channel": "CH 9"
+    "setting": "room",
+    "form": "smooth",
+    "lean": 0.45
    },
    "chars": [
     {
@@ -219,13 +132,60 @@
      "poseTo": "lookUp",
      "poseAt": "w4"
     }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "stairwell",
+   "vo": "Rule one. You say sorry, you forgot something, and you take the stairs, all eight floors, without looking back.",
+   "clock": "1:21",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "run",
+     "face": "shock"
+    }
    ]
   },
   {
-   "id": "s12",
+   "id": "s10",
+   "scene": "bedroom",
+   "vo": "At ten to two, something drags slowly across the ceiling above your bed, then knocks on the floor. Knock. Knock.",
+   "clock": "1:50",
+   "clockReason": "you lie awake for half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w13",
+     "side": "close",
+     "cause": "the tenant upstairs is listening for anyone awake below"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "close",
+     "cause": "the tenant upstairs is listening for anyone awake below"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
    "scene": "face",
-   "vo": "Rule two. Answer only the warden. But there are two of him.",
-   "clock": "1:21",
+   "vo": "Rule two. You stay quiet. You do not even turn over. After a long time, the dragging moves away.",
+   "clock": "1:51",
    "payoff": [
     2
    ],
@@ -234,22 +194,6 @@
      "id": "you",
      "pose": "stand",
      "face": "worried",
-     "poseTo": "coverMouth",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s13",
-   "scene": "window",
-   "vo": "At 1:35 the fog thins for a moment. You see the field. You see the caravans.",
-   "clock": "1:35",
-   "clockReason": "you sit in the dark for fourteen minutes",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
      "poseTo": "crouchHide",
      "poseAt": "w4"
     }
@@ -257,87 +201,62 @@
    "rehook": true
   },
   {
-   "id": "s14",
-   "scene": "face",
-   "vo": "Rule three. Do not count them. You count them anyway. Twenty three. Twenty four. Twenty five.",
-   "clock": "1:36",
-   "payoff": [
-    3
-   ],
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "reachForward",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s15",
-   "scene": "window",
-   "vo": "There should be twelve. There are forty, and every window has a face pressed to it.",
-   "clock": "1:36",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "stand",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s16",
+   "id": "s12",
    "scene": "door",
-   "vo": "Then knocking on your door again. Your own voice, asking to be let in.",
-   "clock": "1:37",
+   "vo": "At five past three, a soft knock at your own front door. Knock. Knock. Then a voice. Flat eight? It's the super.",
+   "clock": "3:05",
+   "clockReason": "you doze off and wake just after three",
    "knock": [
-    {
-     "text": "KNOCK.",
-     "at": "w6",
-     "side": "behind",
-     "cause": "the copy of you from the extra caravan wants its place back"
-    },
     {
      "text": "KNOCK.",
      "at": "w7",
      "side": "behind",
-     "cause": "the copy of you from the extra caravan wants its place back"
+     "cause": "it wants you to look through the peephole after three"
     },
     {
      "text": "KNOCK.",
      "at": "w8",
      "side": "behind",
-     "cause": "the copy of you from the extra caravan wants its place back"
+     "cause": "it wants you to look through the peephole after three"
     }
    ]
   },
   {
-   "id": "s17",
+   "id": "s13",
+   "scene": "door",
+   "vo": "Just a quick check on the pipes, he says. Have a look through the peephole, you'll see it's me.",
+   "clock": "3:06",
+   "params": {
+    "peephole": "glow",
+    "shadows": true
+   }
+  },
+  {
+   "id": "s14",
    "scene": "black",
-   "vo": "And someone inside your caravan, behind you, answers, coming.",
-   "clock": "1:38",
+   "vo": "Rule three. Never look after three. And under the door, his shadow goes all the way up the wall, and bends across the ceiling.",
+   "clock": "3:07",
+   "payoff": [
+    3
+   ],
    "pauseSec": 0.8
   }
  ],
  "poll": {
-  "question": "TURN AROUND?",
-  "vo": "Do you turn around, or keep holding the door? Turn, or hold?",
+  "question": "LOOK OR NOT?",
+  "vo": "Do you look through the peephole, or keep it covered? Look, or not?",
   "a": {
-   "label": "TURN",
+   "label": "LOOK",
    "icon": "eye",
    "color": "blue"
   },
   "b": {
-   "label": "HOLD",
+   "label": "NOT",
    "icon": "hand",
    "color": "orange"
   }
  },
  "teaser": {
-  "vo": "Tomorrow at one fifteen, you find out why the warden counts heads at dawn."
+  "vo": "Tomorrow at one fifteen, you find out who is knocking at flat eight."
  }
 }

@@ -1,56 +1,37 @@
 {
  "series": {
-  "tag": "THE NIGHT FERRY",
+  "tag": "HOLLOW PINES",
   "night": 13,
-  "unit": "CABIN 414",
+  "unit": "THE CABIN",
   "nextTime": "1:15 PM",
   "part": 1,
   "arc": "continues",
-  "style": "ice",
+  "style": "pine",
   "kit": {
-   "grade": "ice",
-   "captionAccent": "cyan",
-   "captionEntrance": "pop",
-   "ruleCard": "terminal",
-   "locationSet": "service",
-   "transitionPack": "clean",
+   "grade": "pine",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
    "character": "hoodie",
-   "bed": "rain",
+   "bed": "forest",
    "sting": "s3"
   }
  },
  "hook": {
-  "screen": "The tannoy just called your cabin number.",
-  "pattern": "wrongDetail"
+  "screen": "Something ten feet tall walks past your window.",
+  "pattern": "constraint"
  },
  "scenes": [
   {
    "id": "s1",
-   "scene": "hallway",
-   "vo": "The tannoy just called your cabin number. You are on the night ferry, alone in cabin four one four.",
-   "clock": "1:40",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "walk",
-     "face": "worried"
-    }
-   ]
-  },
-  {
-   "id": "s2",
-   "scene": "door",
-   "vo": "A laminated card hangs inside your cabin door. Three rules, printed in red.",
-   "clock": "1:40"
-  },
-  {
-   "id": "s3",
-   "scene": "face",
-   "vo": "Rule one. After two in the morning, passengers stay in their cabins.",
-   "clock": "1:41",
-   "ruleChip": {
-    "n": 1,
-    "text": "STAY IN AFTER 2 AM"
+   "scene": "cabin",
+   "vo": "Something ten feet tall walks past your window. You can only see its legs, thin as birch trunks, because its head is far above the frame.",
+   "clock": "1:10",
+   "params": {
+    "peek": "legs",
+    "peekAt": "w3"
    },
    "chars": [
     {
@@ -63,17 +44,12 @@
    ]
   },
   {
-   "id": "s4",
-   "scene": "radio",
-   "vo": "Rule two. After two, ignore any announcement that uses your cabin number.",
-   "clock": "1:41",
-   "ruleChip": {
-    "n": 2,
-    "text": "IGNORE YOUR CABIN CALL"
-   },
+   "id": "s2",
+   "scene": "woods",
+   "vo": "You came up to Hollow Pines to clear out your grandad's cabin. He lived here alone for forty years, and he left you a note.",
+   "clock": "1:10",
    "params": {
-    "static": 0.4,
-    "channel": "DECK 4"
+    "cabin": true
    },
    "chars": [
     {
@@ -86,13 +62,30 @@
    ]
   },
   {
-   "id": "s5",
-   "scene": "window",
-   "vo": "Rule three. If a small boat comes alongside, do not wave back.",
-   "clock": "1:42",
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The note is pinned above the fireplace, in his careful handwriting. Three rules, and at the bottom, the words, I'm sorry.",
+   "clock": "1:11",
+   "params": {
+    "date": "GRANDAD'S NOTE",
+    "lines": [
+     "HOLLOW PINES",
+     "KEEP THE FIRE LIT.",
+     "DON'T KNOCK BACK.",
+     "IT ISN'T ME."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "cabin",
+   "vo": "Rule one. Keep the fire burning until sunrise. It will not come near the light.",
+   "clock": "1:11",
    "ruleChip": {
-    "n": 3,
-    "text": "NEVER WAVE AT A BOAT"
+    "n": 1,
+    "text": "KEEP THE FIRE LIT"
    },
    "chars": [
     {
@@ -105,14 +98,16 @@
    ]
   },
   {
-   "id": "s6",
-   "scene": "radio",
-   "vo": "At 2:01 the tannoy crackles. Cabin four one four, please come to the purser's desk.",
-   "clock": "2:01",
-   "clockReason": "you lie awake for nineteen minutes listening to the engines",
+   "id": "s5",
+   "scene": "woods",
+   "vo": "Rule two. If it knocks on the trees, never knock back. Knocking back tells it where you are.",
+   "clock": "1:12",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER KNOCK BACK"
+   },
    "params": {
-    "voice": true,
-    "channel": "DECK 4"
+    "cabin": true
    },
    "chars": [
     {
@@ -125,53 +120,35 @@
    ]
   },
   {
-   "id": "s7",
-   "scene": "face",
-   "vo": "Rule two. You ignore it, and pull the blanket right over your head.",
-   "clock": "2:01",
-   "payoff": [
-    2
-   ],
+   "id": "s6",
+   "scene": "cabin",
+   "vo": "Rule three. If you hear my voice outside, it is not me. I am already gone.",
+   "clock": "1:12",
+   "ruleChip": {
+    "n": 3,
+    "text": "MY VOICE ISN'T ME"
+   },
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "shock",
+     "face": "worried",
      "poseTo": "reachForward",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s8",
-   "scene": "door",
-   "vo": "At 2:08 someone knocks on your cabin door. Knock. Knock. A crew voice says, purser.",
-   "clock": "2:08",
-   "clockReason": "the announcement repeats for seven minutes",
-   "knock": [
-    {
-     "text": "KNOCK.",
-     "at": "w2",
-     "side": "behind",
-     "cause": "the voice on the tannoy wants passengers out in the corridor after two"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w3",
-     "side": "behind",
-     "cause": "the voice on the tannoy wants passengers out in the corridor after two"
-    }
-   ],
-   "rehook": true
-  },
-  {
-   "id": "s9",
-   "scene": "face",
-   "vo": "Rule one. Stay in after two. You say nothing, and the footsteps move on.",
-   "clock": "2:08",
-   "payoff": [
-    1
-   ],
+   "id": "s7",
+   "scene": "woods",
+   "vo": "At twenty to two, you look out at the tree line. Between the pines stands a shape taller than the young trees, perfectly still.",
+   "clock": "1:40",
+   "clockReason": "you read the note again and again for half an hour",
+   "params": {
+    "creature": "far",
+    "creatureAt": "w8",
+    "cabin": true
+   },
    "chars": [
     {
      "id": "you",
@@ -180,14 +157,23 @@
      "poseTo": "stand",
      "poseAt": "w4"
     }
-   ]
+   ],
+   "rehook": true
   },
   {
-   "id": "s10",
-   "scene": "window",
-   "vo": "At 2:20 a light bobs outside the porthole. A rowing boat, keeping pace with the ferry.",
-   "clock": "2:20",
-   "clockReason": "the corridor goes quiet for twelve minutes",
+   "id": "s8",
+   "scene": "cabin",
+   "vo": "Rule one. You put two more logs on the fire, and outside, the shape takes one slow step back into the dark.",
+   "clock": "1:41",
+   "payoff": [
+    1
+   ],
+   "fx": [
+    {
+     "name": "bloom",
+     "at": "w6"
+    }
+   ],
    "chars": [
     {
      "id": "you",
@@ -199,10 +185,28 @@
    ]
   },
   {
-   "id": "s11",
-   "scene": "window",
-   "vo": "In it, a woman in a soaked coat lifts her hand, and waves at you.",
-   "clock": "2:20",
+   "id": "s9",
+   "scene": "woods",
+   "vo": "Then, somewhere close, something knocks on a tree trunk. Knock. Knock. Heavy and slow, like a fist made of wood.",
+   "clock": "1:52",
+   "clockReason": "it watches the cabin for eleven minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the creature knocks on trees to find out where its prey is hiding"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the creature knocks on trees to find out where its prey is hiding"
+    }
+   ],
+   "params": {
+    "cabin": true
+   },
    "chars": [
     {
      "id": "you",
@@ -214,86 +218,29 @@
    ]
   },
   {
-   "id": "s12",
+   "id": "s10",
    "scene": "face",
-   "vo": "Rule three. Do not wave back. You press both hands flat against your legs.",
-   "clock": "2:21",
+   "vo": "Your hand is already raised to knock on the wall. Rule two. You lower it, slowly, and you do not make a sound.",
+   "clock": "1:52",
    "payoff": [
-    3
+    2
    ],
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "worried",
+     "face": "shock",
      "poseTo": "lookUp",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s13",
-   "scene": "hallway",
-   "vo": "At half two, every cabin door on your corridor opens at once. People step out in their nightclothes.",
+   "id": "s11",
+   "scene": "cabin",
+   "vo": "By half past two, the wood beside the fire is nearly gone. The rest of the logs are stacked outside, under the window.",
    "clock": "2:30",
-   "clockReason": "you stay frozen at the porthole for nine minutes",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "shock"
-    }
-   ],
-   "rehook": true
-  },
-  {
-   "id": "s14",
-   "scene": "hallway",
-   "vo": "They walk towards the stairs in silence. Some of them are still waving at nothing.",
-   "clock": "2:31",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "crouchHide",
-     "face": "worried"
-    }
-   ]
-  },
-  {
-   "id": "s15",
-   "scene": "door",
-   "vo": "Then knocking on your door again, faster now. Knock. Knock. Knock.",
-   "clock": "2:32",
-   "knock": [
-    {
-     "text": "KNOCK.",
-     "at": "w8",
-     "side": "behind",
-     "cause": "the passengers who waved back are fetching the ones who did not"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w9",
-     "side": "behind",
-     "cause": "the passengers who waved back are fetching the ones who did not"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w10",
-     "side": "behind",
-     "cause": "the passengers who waved back are fetching the ones who did not"
-    }
-   ]
-  },
-  {
-   "id": "s16",
-   "scene": "radio",
-   "vo": "The tannoy speaks one last time, in your own voice. Cabin four one four is now empty.",
-   "clock": "2:33",
-   "params": {
-    "voice": true,
-    "channel": "DECK 4"
-   },
+   "clockReason": "the knocking moves around the cabin for half an hour",
    "chars": [
     {
      "id": "you",
@@ -302,31 +249,84 @@
      "poseTo": "coverMouth",
      "poseAt": "w4"
     }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "cabin",
+   "vo": "Long grey fingers slide up the glass, one by one, each finger as long as your forearm.",
+   "clock": "2:31",
+   "params": {
+    "peek": "hand",
+    "peekAt": "w1"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
    ]
   },
   {
-   "id": "s17",
-   "scene": "black",
-   "vo": "And the knocking stops, because the door behind you is already open.",
+   "id": "s13",
+   "scene": "door",
+   "vo": "Then a knock at the front door. Knock. Knock. And a voice you have known your whole life.",
    "clock": "2:33",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the creature has learned grandad's voice and wants the door opened"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the creature has learned grandad's voice and wants the door opened"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "It's me, kiddo, says your grandad. It's freezing out here. Please, let me in.",
+   "clock": "2:33",
+   "params": {
+    "light": "slit",
+    "shadows": true
+   }
+  },
+  {
+   "id": "s15",
+   "scene": "black",
+   "vo": "Rule three says it is not him. But it knows the name only he ever called you.",
+   "clock": "2:34",
+   "payoff": [
+    3
+   ],
    "pauseSec": 0.8
   }
  ],
  "poll": {
-  "question": "SHUT OR RUN?",
-  "vo": "Do you shut the door, or run for the deck? Shut, or run?",
+  "question": "OPEN OR STAY?",
+  "vo": "Do you open the door for him, or stay by the dying fire? Open, or stay?",
   "a": {
-   "label": "SHUT",
+   "label": "OPEN",
    "icon": "door",
    "color": "blue"
   },
   "b": {
-   "label": "RUN",
-   "icon": "run",
+   "label": "STAY",
+   "icon": "light",
    "color": "orange"
   }
  },
  "teaser": {
-  "vo": "Tomorrow at one fifteen, you find out where the waving passengers went."
+  "vo": "Tomorrow at one fifteen, you find out who is knocking at the cabin door."
  }
 }

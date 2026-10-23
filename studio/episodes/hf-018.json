@@ -1,73 +1,36 @@
 {
  "series": {
-  "tag": "THE WARD",
+  "tag": "BLACKWATER LAKE",
   "night": 18,
-  "unit": "WARD 7",
+  "unit": "CAMPSITE 4",
   "nextTime": "9:15 PM",
   "part": 2,
   "arc": "complete",
-  "style": "toxic",
+  "style": "pine",
   "kit": {
-   "grade": "toxic",
+   "grade": "pine",
    "captionAccent": "lime",
    "captionEntrance": "pop",
    "ruleCard": "stamp",
-   "locationSet": "nightshift",
-   "transitionPack": "glitch",
-   "character": "hair",
-   "bed": "hum",
-   "sting": "s2"
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "forest",
+   "sting": "s6"
   }
  },
  "hook": {
-  "screen": "You walked away.",
+  "screen": "You stayed in the tent.",
   "pattern": "inversion"
  },
  "scenes": [
   {
    "id": "s1",
-   "scene": "hallway",
-   "vo": "You walked away. Behind you, the curtain on bed nine begins to slide open on its own.",
-   "clock": "2:40",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "walk",
-     "face": "worried"
-    }
-   ]
-  },
-  {
-   "id": "s2",
-   "scene": "phone.thread",
-   "vo": "A text from the night sister downstairs. Whatever you do, do not let it see your badge.",
-   "clock": "2:41",
-   "phone": {
-    "contact": {
-     "name": "Night Sister"
-    },
-    "thread": [
-     {
-      "dir": "in",
-      "text": "Hide your ID badge",
-      "at": "w3"
-     },
-     {
-      "dir": "in",
-      "text": "It reads names",
-      "at": "w7"
-     }
-    ]
-   }
-  },
-  {
-   "id": "s3",
-   "scene": "face",
-   "vo": "Rule one. Hide your badge. You turn it around on its lanyard.",
-   "clock": "2:41",
-   "ruleChip": {
-    "n": 1,
-    "text": "HIDE YOUR NAME BADGE"
+   "scene": "woods",
+   "vo": "You stayed in the tent. Outside, the little girl's voice drops, deeper and deeper, until it is not a little girl at all.",
+   "clock": "1:48",
+   "params": {
+    "fire": true
    },
    "chars": [
     {
@@ -80,13 +43,28 @@
    ]
   },
   {
-   "id": "s4",
-   "scene": "bathroom",
-   "vo": "Rule two, the sister adds. Wash your hands every time it touches you.",
-   "clock": "2:42",
+   "id": "s2",
+   "scene": "logbook",
+   "vo": "You think of the ranger's rules in red ink. So far, they have kept you alive.",
+   "clock": "1:49",
+   "params": {
+    "date": "RANGER'S LOG \u00b7 TRAIL HEAD",
+    "lines": [
+     "TORCH OFF AT 12.",
+     "HOLD YOUR BREATH.",
+     "DON'T FOLLOW CRYING."
+    ],
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep the torch off, because it comes to light.",
+   "clock": "1:49",
    "ruleChip": {
-    "n": 2,
-    "text": "WASH WHERE IT TOUCHES"
+    "n": 1,
+    "text": "TORCH OFF AFTER 12"
    },
    "chars": [
     {
@@ -99,13 +77,16 @@
    ]
   },
   {
-   "id": "s5",
-   "scene": "hallway",
-   "vo": "Rule three. At six, hand over to the day nurse, and tell her there are only eight beds.",
-   "clock": "2:42",
+   "id": "s4",
+   "scene": "woods",
+   "vo": "Rule two. When it passes, hold your breath until it is gone.",
+   "clock": "1:50",
    "ruleChip": {
-    "n": 3,
-    "text": "HAND OVER: 8 BEDS"
+    "n": 2,
+    "text": "HOLD YOUR BREATH"
+   },
+   "params": {
+    "fire": true
    },
    "chars": [
     {
@@ -118,10 +99,17 @@
    ]
   },
   {
-   "id": "s6",
-   "scene": "face",
-   "vo": "Footsteps behind you. Bare feet on lino. Slow, then quicker.",
-   "clock": "2:43",
+   "id": "s5",
+   "scene": "woods",
+   "vo": "Rule three. Never follow the crying, whatever it says.",
+   "clock": "1:50",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER FOLLOW CRYING"
+   },
+   "params": {
+    "fire": true
+   },
    "chars": [
     {
      "id": "you",
@@ -133,33 +121,17 @@
    ]
   },
   {
-   "id": "s7",
-   "scene": "door",
-   "vo": "Then a hand on your shoulder, cold and damp. Tap. Tap. It wants you to turn around.",
-   "clock": "2:44",
-   "knock": [
-    {
-     "text": "TAP.",
-     "at": "w3",
-     "side": "close",
-     "cause": "the patient in bed nine is trying to read the nurse's badge"
-    },
-    {
-     "text": "TAP.",
-     "at": "w4",
-     "side": "close",
-     "cause": "the patient in bed nine is trying to read the nurse's badge"
-    }
-   ]
-  },
-  {
-   "id": "s8",
-   "scene": "face",
-   "vo": "Rule one. Hide your badge. You press it flat against your chest and do not turn.",
-   "clock": "2:44",
-   "payoff": [
-    1
-   ],
+   "id": "s6",
+   "scene": "woods",
+   "vo": "At ten past two, it steps into the glow of your coals, and its shadow falls across the whole tent.",
+   "clock": "2:10",
+   "clockReason": "it paces around the camp for twenty minutes",
+   "params": {
+    "creature": "near",
+    "creatureAt": "w4",
+    "form": "hollow",
+    "fire": true
+   },
    "chars": [
     {
      "id": "you",
@@ -168,17 +140,18 @@
      "poseTo": "reachForward",
      "poseAt": "w4"
     }
-   ],
-   "rehook": true
+   ]
   },
   {
-   "id": "s9",
-   "scene": "bathroom",
-   "vo": "Rule two. You scrub your shoulder at the sink until it burns. The mirror shows two of you.",
-   "clock": "2:46",
-   "payoff": [
-    2
-   ],
+   "id": "s7",
+   "scene": "looming",
+   "vo": "It is ten feet tall and thin as a dead tree, with two hollow eyes and a mouth that opens far too wide.",
+   "clock": "2:10",
+   "params": {
+    "setting": "forest",
+    "form": "hollow",
+    "mouthAt": "w16"
+   },
    "chars": [
     {
      "id": "you",
@@ -190,11 +163,13 @@
    ]
   },
   {
-   "id": "s10",
-   "scene": "hallway",
-   "vo": "At 3:30 the eight patients sit up in their beds at once and point at the far wall.",
-   "clock": "3:30",
-   "clockReason": "the ward is silent for over forty minutes",
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. It bends down over the tent, and you hold your breath again, for as long as you can.",
+   "clock": "2:11",
+   "payoff": [
+    2
+   ],
    "chars": [
     {
      "id": "you",
@@ -203,58 +178,80 @@
      "poseTo": "coverFace",
      "poseAt": "w4"
     }
-   ]
+   ],
+   "rehook": true
   },
   {
-   "id": "s11",
+   "id": "s9",
+   "scene": "phone.lock",
+   "vo": "At half past two, your phone lights up in your pocket. Low battery. The screen glows through the tent like a lantern.",
+   "clock": "2:30",
+   "clockReason": "it stands over the tent for nineteen minutes",
+   "phone": {
+    "notification": {
+     "from": "Battery",
+     "text": "10% battery remaining"
+    }
+   }
+  },
+  {
+   "id": "s10",
    "scene": "face",
-   "vo": "Bed nine is empty again. The sheet is warm, and shaped like someone your height.",
-   "clock": "3:31",
+   "vo": "Rule one. It comes to light. You press the phone face down into the mud, and the glow goes out.",
+   "clock": "2:30",
+   "payoff": [
+    1
+   ],
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "worried",
+     "face": "shock",
      "poseTo": "hunch",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s12",
-   "scene": "elevator",
-   "vo": "At 5:58 the lift opens. The day nurse steps out with two coffees, smiling.",
-   "clock": "5:58",
-   "clockReason": "you sit at the nurses' station until almost six",
+   "id": "s11",
+   "scene": "woods",
+   "vo": "Near four, it knocks on the trees one last time, further and further away, toward the lake. Knock. Knock.",
+   "clock": "3:40",
+   "clockReason": "it waits beside the tent for over an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "behind",
+     "cause": "it is giving up and walking back to the water"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w15",
+     "side": "behind",
+     "cause": "it is giving up and walking back to the water"
+    }
+   ],
    "params": {
-    "lightOn": true,
-    "open": true
+    "creature": "far",
+    "form": "hollow"
    },
-   "rehook": true
-  },
-  {
-   "id": "s13",
-   "scene": "face",
-   "vo": "She asks how many patients you had tonight. Your mouth wants to say nine.",
-   "clock": "5:59",
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "shock",
+     "face": "worried",
      "poseTo": "lookUp",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s14",
-   "scene": "hallway",
-   "vo": "Rule three. You say eight beds, all stable. She writes it down. Eight.",
-   "clock": "5:59",
-   "payoff": [
-    3
-   ],
+   "id": "s12",
+   "scene": "woods",
+   "vo": "At ten to six, a voice calls across the water, asking if anyone is out there.",
+   "clock": "5:50",
+   "clockReason": "you wait for the sky to brighten",
    "chars": [
     {
      "id": "you",
@@ -263,55 +260,71 @@
      "poseTo": "coverMouth",
      "poseAt": "w4"
     }
-   ]
+   ],
+   "rehook": true
   },
   {
-   "id": "s15",
+   "id": "s13",
    "scene": "face",
-   "vo": "You turn your badge back around. The name on it is not yours any more.",
-   "clock": "6:00",
+   "vo": "Rule three. You do not go toward any voice. You wait until the sun is up, and the ranger walks into your camp.",
+   "clock": "6:20",
+   "clockReason": "you stay inside until the sun is up",
+   "payoff": [
+    3
+   ],
    "chars": [
     {
      "id": "you",
      "pose": "stand",
-     "face": "worried",
+     "face": "shock",
      "poseTo": "crouchHide",
      "poseAt": "w4"
     }
    ]
   },
   {
-   "id": "s16",
-   "scene": "street",
-   "vo": "Outside, the bus stop sign has a new name too. Somebody else is wearing yours upstairs.",
-   "clock": "6:05",
-   "clockReason": "you walk out of the hospital five minutes later",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "reachForward",
-     "poseAt": "w4"
-    }
-   ]
+   "id": "s14",
+   "scene": "tracks",
+   "vo": "Around your tent, the mud is full of prints as long as your arm. They lead into the lake, and do not come out.",
+   "clock": "6:30",
+   "clockReason": "the ranger walks you round the camp",
+   "params": {
+    "snow": false,
+    "count": 5
+   }
+  },
+  {
+   "id": "s15",
+   "scene": "logbook",
+   "vo": "At the trail head, the ranger finds your name in the log, and writes a new line under the rules, in red.",
+   "clock": "6:31",
+   "params": {
+    "date": "RANGER'S LOG \u00b7 TRAIL HEAD",
+    "lines": [
+     "HOLD YOUR BREATH.",
+     "DON'T FOLLOW CRYING.",
+     "1 SIGNED OUT."
+    ],
+    "revealFrom": 2,
+    "writeAt": "w12"
+   }
   }
  ],
  "poll": {
-  "question": "GO BACK UP?",
-  "vo": "Would you go back to Ward 7 for your name? Go back, or go home?",
+  "question": "CAMP AGAIN?",
+  "vo": "Would you camp at Blackwater Lake again, now that you know the rules? Yes, or never?",
   "a": {
-   "label": "GO BACK",
-   "icon": "door",
+   "label": "YES",
+   "icon": "moon",
    "color": "blue"
   },
   "b": {
-   "label": "HOME",
-   "icon": "bed",
+   "label": "NEVER",
+   "icon": "run",
    "color": "orange"
   }
  },
  "teaser": {
-  "vo": "Tonight at nine fifteen, you find out what walks between the caravans in the fog."
+  "vo": "Tonight at nine fifteen, you find out who lives on floor nine."
  }
 }

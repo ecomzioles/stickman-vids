@@ -363,7 +363,7 @@ export const Logbook: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         <line x1={W / 2} y1={page.y} x2={W / 2} y2={page.y + page.h} stroke="#C9BFA4" strokeWidth={4} />
         {Array.from({ length: 14 }, (_, i) => <line key={i} x1={page.x + 30} y1={page.y + 150 + i * 66} x2={page.x + page.w - 30} y2={page.y + 150 + i * 66} stroke="#BFC9D6" strokeWidth={2} />)}
         <line x1={page.x + 110} y1={page.y} x2={page.x + 110} y2={page.y + page.h} stroke="#D9A0A0" strokeWidth={2} />
-        <text x={page.x + 130} y={page.y + 100} fontFamily={FONT.mono} fontSize={34} fill="#6E675A">{String(ctx.params.date ?? 'SKERRY ROCK LIGHT · KEEPER’S LOG')}</text>
+        <text x={page.x + 130} y={page.y + 100} fontFamily={FONT.mono} fontSize={34} fill="#6E675A">{String(ctx.params.date ?? '')}</text>
         {lines.map((ln, i) => {
           const y = page.y + 210 + i * 132;
           const k = i < revealFrom ? 1 : clamp((ctx.local - startF - (i - revealFrom) * perLine) / (perLine * 0.8));

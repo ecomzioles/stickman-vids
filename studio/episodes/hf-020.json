@@ -1,40 +1,72 @@
 {
  "series": {
-  "tag": "THE FOG",
+  "tag": "FLOOR NINE",
   "night": 20,
-  "unit": "PITCH 23",
+  "unit": "FLAT 8",
   "nextTime": "6:15 PM",
   "part": 2,
   "arc": "complete",
-  "style": "dawn",
+  "style": "sodium",
   "kit": {
-   "grade": "dawn",
+   "grade": "sodium",
    "captionAccent": "amber",
    "captionEntrance": "type",
-   "ruleCard": "sticky",
-   "locationSet": "outside",
-   "transitionPack": "breath",
+   "ruleCard": "plaque",
+   "locationSet": "apartment",
+   "transitionPack": "hard",
    "character": "hoodie",
-   "bed": "wind",
-   "sting": "s6"
+   "bed": "hum",
+   "sting": "s7"
   }
  },
  "hook": {
-  "screen": "You kept holding the door.",
+  "screen": "You did not look.",
   "pattern": "inversion"
  },
  "scenes": [
   {
    "id": "s1",
    "scene": "door",
-   "vo": "You kept holding the door. Behind you, footsteps cross the caravan floor, slow and bare.",
-   "clock": "1:38"
+   "vo": "You did not look. You put your hand flat over the peephole, and on the other side, something presses against it too.",
+   "clock": "3:07",
+   "params": {
+    "peephole": "dark"
+   }
   },
   {
    "id": "s2",
-   "scene": "face",
-   "vo": "A hand rests on the door handle next to yours. Same size. Same chipped nail.",
-   "clock": "1:39",
+   "scene": "logbook",
+   "vo": "The super's note is still on the table. You read it again in the dark, one rule at a time.",
+   "clock": "3:08",
+   "params": {
+    "date": "NOTE FROM THE SUPER",
+    "lines": [
+     "NO LIFT WITH NINE.",
+     "QUIET AT THE DRAG.",
+     "NO PEEPHOLE AFTER 3."
+    ],
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "elevator",
+   "vo": "Rule one. Never share the lift with the tenant from floor nine.",
+   "clock": "3:08",
+   "ruleChip": {
+    "n": 1,
+    "text": "NO LIFT WITH FLOOR 9"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "bedroom",
+   "vo": "Rule two. When it drags, stay quiet until it stops.",
+   "clock": "3:09",
+   "ruleChip": {
+    "n": 2,
+    "text": "QUIET WHEN IT DRAGS"
+   },
    "chars": [
     {
      "id": "you",
@@ -46,18 +78,55 @@
    ]
   },
   {
-   "id": "s3",
-   "scene": "radio",
-   "vo": "The real warden comes through, very quiet. Listen. Rule one. Never let your copy touch the lock.",
-   "clock": "1:39",
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. After three, the peephole stays covered.",
+   "clock": "3:09",
    "ruleChip": {
-    "n": 1,
-    "text": "KEEP IT OFF THE LOCK"
+    "n": 3,
+    "text": "NO PEEPHOLE AFTER 3"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Rule three. It asks again and again, nicer each time, and each time you say nothing and keep your hand on the glass.",
+   "clock": "3:20",
+   "clockReason": "it waits outside the door for eleven minutes",
+   "payoff": [
+    3
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "phone.thread",
+   "vo": "At twenty to four, a text from the real super. Sorry, forgot to say. Don't open for me tonight. I'm away till Monday.",
+   "clock": "3:40",
+   "clockReason": "the voice gives up after twenty minutes",
+   "phone": {
+    "contact": {
+     "name": "The super"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Don't open for me tonight",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "I'm away till Monday",
+      "at": "w7"
+     }
+    ]
    },
-   "params": {
-    "voice": true,
-    "channel": "CH 9"
-   },
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "hallway",
+   "vo": "Then the footsteps leave your door, and go slowly along the corridor, toward the lift.",
+   "clock": "3:41",
    "chars": [
     {
      "id": "you",
@@ -69,18 +138,36 @@
    ]
   },
   {
-   "id": "s4",
-   "scene": "radio",
-   "vo": "Rule two. Turn the gas ring on. They hate warmth.",
-   "clock": "1:40",
-   "ruleChip": {
-    "n": 2,
-    "text": "LIGHT THE GAS RING"
-   },
+   "id": "s9",
+   "scene": "elevator",
+   "vo": "At ten to four, you hear the lift hum. The little display climbs, seven, eight, nine, and stops.",
+   "clock": "3:50",
+   "clockReason": "the corridor is silent for nine minutes",
    "params": {
-    "voice": true,
-    "channel": "CH 9"
-   },
+    "floor": "9",
+    "lightOn": true
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "bedroom",
+   "vo": "At twenty past four, the dragging starts above your bed again, then two slow knocks. Knock. Knock. It is checking if you are awake.",
+   "clock": "4:20",
+   "clockReason": "the building is quiet for half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w12",
+     "side": "close",
+     "cause": "it listens for anyone who answers"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w13",
+     "side": "close",
+     "cause": "it listens for anyone who answers"
+    }
+   ],
    "chars": [
     {
      "id": "you",
@@ -92,51 +179,10 @@
    ]
   },
   {
-   "id": "s5",
-   "scene": "radio",
-   "vo": "Rule three. At dawn, step outside and give the warden your name. Out loud.",
-   "clock": "1:40",
-   "ruleChip": {
-    "n": 3,
-    "text": "SAY YOUR NAME AT DAWN"
-   },
-   "params": {
-    "voice": true,
-    "channel": "CH 9"
-   },
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "crouchHide",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s6",
+   "id": "s11",
    "scene": "face",
-   "vo": "Rule one. Keep it off the lock. You cover the lock with your whole hand and press.",
-   "clock": "1:41",
-   "payoff": [
-    1
-   ],
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "reachForward",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s7",
-   "scene": "bedroom",
-   "vo": "Rule two. You reach the cooker and twist the gas ring. Blue flame. Something behind you hisses.",
-   "clock": "1:42",
+   "vo": "Rule two. You breathe through your nose, slow and quiet, until the dragging fades and the building settles.",
+   "clock": "4:20",
    "payoff": [
     2
    ],
@@ -145,81 +191,7 @@
      "id": "you",
      "pose": "stand",
      "face": "worried",
-     "poseTo": "stand",
-     "poseAt": "w4"
-    }
-   ],
-   "rehook": true
-  },
-  {
-   "id": "s8",
-   "scene": "window",
-   "vo": "Outside, the extra caravans begin to steam, like they are full of cold breath.",
-   "clock": "1:43",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "coverFace",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s9",
-   "scene": "door",
-   "vo": "Knock. Knock. Knock. Forty doors, all knocking at once across the field.",
-   "clock": "2:10",
-   "clockReason": "the copy of you backs away from the heat for twenty seven minutes",
-   "knock": [
-    {
-     "text": "KNOCK.",
-     "at": "w2",
-     "side": "behind",
-     "cause": "every copy in the fog is trying to get back into a real caravan"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w3",
-     "side": "behind",
-     "cause": "every copy in the fog is trying to get back into a real caravan"
-    },
-    {
-     "text": "KNOCK.",
-     "at": "w4",
-     "side": "behind",
-     "cause": "every copy in the fog is trying to get back into a real caravan"
-    }
-   ]
-  },
-  {
-   "id": "s10",
-   "scene": "face",
-   "vo": "You sit by the gas ring until your face burns. The copy sits in the dark corner, watching.",
-   "clock": "2:11",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "shock",
-     "poseTo": "hunch",
-     "poseAt": "w4"
-    }
-   ]
-  },
-  {
-   "id": "s11",
-   "scene": "window",
-   "vo": "At 6:45 the fog lifts. Twelve caravans. Twelve. The field is wet and empty.",
-   "clock": "6:45",
-   "clockReason": "you keep the flame lit until the fog lifts at dawn",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "lookUp",
+     "poseTo": "crouchHide",
      "poseAt": "w4"
     }
    ],
@@ -227,42 +199,33 @@
   },
   {
    "id": "s12",
-   "scene": "street",
-   "vo": "The warden walks the rows with a clipboard, knocking once on every door.",
-   "clock": "6:46",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "coverMouth",
-     "poseAt": "w4"
-    }
-   ]
+   "scene": "building",
+   "vo": "In the morning, the building looks normal, just a tired block of flats in the rain. Every window on floor nine is dark.",
+   "clock": "7:10",
+   "clockReason": "you finally sleep at five",
+   "params": {
+    "lit": "none"
+   }
   },
   {
    "id": "s13",
-   "scene": "face",
-   "vo": "Rule three. Say your name at dawn. You step out and say it, loudly, into the cold.",
-   "clock": "6:46",
+   "scene": "elevator",
+   "vo": "Rule one. When the lift arrives, you check it is empty before you step inside. It is.",
+   "clock": "7:12",
+   "clockReason": "you get ready for work",
    "payoff": [
-    3
+    1
    ],
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "shock",
-     "poseTo": "crouchHide",
-     "poseAt": "w4"
-    }
-   ]
+   "params": {
+    "floor": "8",
+    "open": true
+   }
   },
   {
    "id": "s14",
    "scene": "face",
-   "vo": "He ticks it off. Then he asks your name again, because somebody already said it.",
-   "clock": "6:47",
+   "vo": "But on the lift ceiling, ten feet up, there are long smooth handprints, and a note in capitals. Welcome to the building.",
+   "clock": "7:13",
    "chars": [
     {
      "id": "you",
@@ -272,38 +235,23 @@
      "poseAt": "w4"
     }
    ]
-  },
-  {
-   "id": "s15",
-   "scene": "window",
-   "vo": "Behind you, in your caravan window, you wave at yourself.",
-   "clock": "6:47",
-   "chars": [
-    {
-     "id": "you",
-     "pose": "stand",
-     "face": "worried",
-     "poseTo": "stand",
-     "poseAt": "w4"
-    }
-   ]
   }
  ],
  "poll": {
-  "question": "WHICH IS YOU?",
-  "vo": "Would you go back inside, or leave it the caravan? Inside, or leave?",
+  "question": "STAY OR MOVE?",
+  "vo": "Do you stay in flat eight, or move out today? Stay, or move?",
   "a": {
-   "label": "INSIDE",
-   "icon": "door",
+   "label": "STAY",
+   "icon": "key",
    "color": "blue"
   },
   "b": {
-   "label": "LEAVE",
-   "icon": "car",
+   "label": "MOVE",
+   "icon": "run",
    "color": "orange"
   }
  },
  "teaser": {
-  "vo": "Tonight at six fifteen, you find out who checks into the room next to yours at the motel."
+  "vo": "Tonight at six fifteen, you find out what leaves the tracks around Station North."
  }
 }
