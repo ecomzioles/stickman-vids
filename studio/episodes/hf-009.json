@@ -1,0 +1,405 @@
+{
+ "series": {
+  "tag": "THE KEEPER",
+  "night": 9,
+  "unit": "SKERRY ROCK",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "storm",
+  "kit": {
+   "grade": "storm",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "sea",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "The lighthouse log already has an entry for tomorrow.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "logbook",
+   "vo": "The lighthouse log already has an entry for tomorrow. In pencil, it says the lamp stopped at 3:40.",
+   "clock": "1:00",
+   "params": {
+    "lines": [
+     "23 OCT: ALL WELL",
+     "24 OCT 03:40",
+     "LAMP STOPPED."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w8"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "lighthouse",
+   "vo": "You are the relief keeper on Skerry Rock, nine miles out, with no boat until Friday.",
+   "clock": "1:00",
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w9"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "radio",
+   "vo": "The old keeper left on the last boat. He radioed three rules before the signal died.",
+   "clock": "1:01",
+   "params": {
+    "static": 0.7
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "lamproom",
+   "vo": "Rule one. Keep the lamp turning until dawn, whatever you hear outside the glass.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP THE LAMP TURNING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule two. After midnight, never answer the radio. Not even for a mayday.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "NO RADIO AFTER MIDNIGHT"
+   },
+   "params": {
+    "static": 0.3
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "gallery",
+   "vo": "Rule three. If a ship comes close, never count its lights.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER COUNT A SHIP'S LIGHTS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "lamproom",
+   "vo": "You wind the clockwork for seven minutes, and the great lens begins to turn.",
+   "clock": "1:09",
+   "clockReason": "winding the lamp clockwork takes seven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "calm",
+     "poseTo": "stand",
+     "poseAt": "w9"
+    }
+   ],
+   "fx": [
+    {
+     "name": "lightOn",
+     "at": "w10"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "radio",
+   "vo": "At ten past one the radio wakes. Mayday, mayday. A woman's voice, very calm.",
+   "clock": "1:10",
+   "params": {
+    "voice": true,
+    "static": 0.5
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "radio",
+   "vo": "Your hand hovers over the handset. Rule two. Not even for a mayday. You let it ring out.",
+   "clock": "1:10",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "voice": true,
+    "static": 0.4
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "lamproom",
+   "vo": "At 1:17, something taps on the outside of the glass. Sixty metres up. Tap. Tap.",
+   "clock": "1:17",
+   "clockReason": "the mayday repeats for seven minutes, then stops",
+   "rehook": true,
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w11",
+     "side": "close",
+     "cause": "something has climbed the tower to see if the keeper will open the gallery door"
+    },
+    {
+     "text": "TAP.",
+     "at": "w12",
+     "side": "close",
+     "cause": "something has climbed the tower to see if the keeper will open the gallery door"
+    }
+   ],
+   "params": {
+    "handprint": true,
+    "handAt": "w12"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w13"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "lamproom",
+   "vo": "A handprint blooms on the wet pane, from outside. Then a second one, higher up.",
+   "clock": "1:18",
+   "params": {
+    "handprint": true,
+    "handAt": "start",
+    "outside": true
+   },
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w9"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "gallery",
+   "vo": "When you finally look out, a ship sits off the rock, lit from bow to stern.",
+   "clock": "1:23",
+   "clockReason": "you sit with your back to the lens for five minutes before you dare look",
+   "params": {
+    "ship": true,
+    "shipLights": 9
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "gallery",
+   "vo": "Rule three. Never count its lights. You keep your eyes on the rail, and you do not count.",
+   "clock": "1:24",
+   "payoff": [
+    3
+   ],
+   "params": {
+    "ship": true,
+    "shipLights": 9
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "radio",
+   "vo": "At 2:20 the radio speaks again. The old keeper this time. Do not go up at 3:40.",
+   "clock": "2:20",
+   "clockReason": "the ship sits there without moving for almost an hour",
+   "rehook": true,
+   "params": {
+    "voice": true,
+    "static": 0.6
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "logbook",
+   "vo": "Under tomorrow's entry, a new line has appeared, in the same pencil.",
+   "clock": "2:21",
+   "params": {
+    "lines": [
+     "24 OCT 03:40",
+     "LAMP STOPPED.",
+     "HE IS NOT THE KEEPER."
+    ],
+    "revealFrom": 2,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s16",
+   "scene": "spiral",
+   "vo": "Then from the stairwell below, slow iron footsteps. Climbing. One at a time.",
+   "clock": "2:22",
+   "params": {
+    "below": true,
+    "belowAt": "w6"
+   },
+   "knock": [
+    {
+     "text": "CLANG.",
+     "at": "w7",
+     "side": "behind",
+     "cause": "whatever wears the old keeper's voice is climbing the stairs to reach the lamp"
+    },
+    {
+     "text": "CLANG.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "whatever wears the old keeper's voice is climbing the stairs to reach the lamp"
+    },
+    {
+     "text": "CLANG.",
+     "at": "w9",
+     "side": "behind",
+     "cause": "whatever wears the old keeper's voice is climbing the stairs to reach the lamp"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "lamproom",
+   "vo": "Rule one. Keep the lamp turning. You set your back against the lens and your foot on the hatch.",
+   "clock": "2:23",
+   "payoff": [
+    1
+   ],
+   "params": {
+    "hatch": "lift"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "lamproom",
+   "vo": "The footsteps stop right under you. And a voice you have never heard says your name.",
+   "clock": "2:24",
+   "params": {
+    "hatch": "lift"
+   },
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w8"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w10"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "OPEN THE HATCH?",
+  "vo": "Do you open the hatch, or hold it shut until dawn? Open, or hold?",
+  "a": {
+   "label": "OPEN",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HOLD",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is climbing the lighthouse stairs."
+ }
+}

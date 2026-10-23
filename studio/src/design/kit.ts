@@ -15,7 +15,7 @@ export const KIT_POOLS = {
   locationSet: ['apartment', 'service', 'nightshift', 'home', 'outside'] as const,
   transitionPack: ['clean', 'hard', 'glitch', 'breath'] as const,
   character: ['hoodie', 'hair', 'tall'] as const,
-  bed: ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse'] as const,
+  bed: ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea'] as const,
   sting: ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'] as const,
 };
 

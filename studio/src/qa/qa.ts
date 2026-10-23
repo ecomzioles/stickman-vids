@@ -112,7 +112,7 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   g('C2', 'first caption', first / tl.fps <= 0.5, `${(first / tl.fps).toFixed(2)} s`, '<= 0.5 s');
   const near1 = (f: number, cue: string) => tl.sfx.some(e => e.cue === cue && Math.abs(e.frame + 1 - f) <= 1);
   const knocks = tl.cues.filter(c => c.kind === 'knock');
-  g('C3', 'KNOCK = knock sound', knocks.every(k => near1(k.frame, 'knock')), `${knocks.length} hits`, '±1 frame');
+  g('C3', 'KNOCK = knock sound', knocks.every(k => ['knock', 'glassTap', 'ironStep'].some(cue => near1(k.frame, cue))), `${knocks.length} hits`, '±1 frame');
   const rules = tl.cues.filter(c => c.kind === 'ruleChip');
   g('C4', 'rule card = thump', rules.every(k => near1(k.frame, 'thump')), `${rules.length} cards`, '±1 frame');
   const sceneEnd = new Map(tl.scenes.map(s => [s.id, s.from + s.dur]));

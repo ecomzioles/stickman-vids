@@ -1,0 +1,408 @@
+{
+ "series": {
+  "tag": "THE KEEPER",
+  "night": 10,
+  "unit": "SKERRY ROCK",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "storm",
+  "kit": {
+   "grade": "storm",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "sea",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "You held the hatch.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "lamproom",
+   "vo": "You held the hatch. Under it, the voice says your name, then your mother's, then the street you grew up on.",
+   "clock": "2:24",
+   "params": {
+    "hatch": "lift"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "The old keeper never knew any of that. Whatever is on the stairs learned it somewhere else.",
+   "clock": "2:25",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "A new line writes itself into the log. Rule one. If the lamp stops, turn it by hand.",
+   "clock": "2:26",
+   "ruleChip": {
+    "n": 1,
+    "text": "IF IT STOPS, TURN IT BY HAND"
+   },
+   "params": {
+    "lines": [
+     "03:40 LAMP STOPPED.",
+     "HE IS NOT THE KEEPER.",
+     "TURN IT BY HAND."
+    ],
+    "revealFrom": 2,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "spiral",
+   "vo": "Rule two. Never look down the stairs, even when it begs.",
+   "clock": "2:26",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER LOOK DOWN THE STAIRS"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule three, crackling through the static. When the ship turns away, read its name.",
+   "clock": "2:27",
+   "ruleChip": {
+    "n": 3,
+    "text": "WHEN IT TURNS, READ ITS NAME"
+   },
+   "params": {
+    "voice": true,
+    "static": 0.8
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "lamproom",
+   "vo": "For forty minutes the voice goes quiet. The lens turns. The ship waits, every light blazing.",
+   "clock": "3:07",
+   "clockReason": "the voice under the hatch goes quiet for forty minutes",
+   "params": {
+    "ship": true,
+    "shipLights": 9
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "gallery",
+   "vo": "At 3:38 the clockwork starts to drag. The beam slows across the water like a tired arm.",
+   "clock": "3:38",
+   "clockReason": "you keep watch on the lamp for half an hour",
+   "params": {
+    "slowing": true,
+    "ship": true,
+    "shipLights": 9
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "lamproom",
+   "vo": "At 3:40 exactly, the lamp stops. Just like the log said.",
+   "clock": "3:40",
+   "fx": [
+    {
+     "name": "lightOff",
+     "at": "w6"
+    }
+   ],
+   "rehook": true,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "lighthouse",
+   "vo": "In the dark, the ship starts to move. Straight for the rock.",
+   "clock": "3:40",
+   "params": {
+    "lampOn": false,
+    "ship": true,
+    "shipLights": 9,
+    "approach": true
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "lamproom",
+   "vo": "Rule one. Turn it by hand. You throw your weight on the crank, and the lens groans round.",
+   "clock": "3:41",
+   "payoff": [
+    1
+   ],
+   "params": {
+    "lampOn": false
+   },
+   "fx": [
+    {
+     "name": "lightOn",
+     "at": "w12"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w9"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "spiral",
+   "vo": "Behind you the hatch lifts an inch. Fingers curl over the iron edge.",
+   "clock": "3:42",
+   "knock": [
+    {
+     "text": "SCRAPE.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the thing on the stairs came up the moment the lamp went dark"
+    },
+    {
+     "text": "SCRAPE.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the thing on the stairs came up the moment the lamp went dark"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "lamproom",
+   "vo": "Rule two. Never look down the stairs. You stare into the lens and keep turning.",
+   "clock": "3:42",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "hatch": "lift"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "spiral",
+   "vo": "It begs in your mother's voice. Then in yours. You keep turning.",
+   "clock": "3:43",
+   "params": {
+    "below": true,
+    "belowAt": "start"
+   }
+  },
+  {
+   "id": "s14",
+   "scene": "lamproom",
+   "vo": "By half past four your arms are shaking. Every turn, the hatch drops a little lower.",
+   "clock": "4:30",
+   "clockReason": "you turn the crank by hand for almost an hour",
+   "rehook": true,
+   "params": {
+    "hatch": "lift"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "lamproom",
+   "vo": "Tap. Tap. Now on the glass beside you. It has gone round the outside, onto the gallery.",
+   "clock": "4:31",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w0",
+     "side": "close",
+     "cause": "it climbed back down and round the outside to reach you from the gallery"
+    },
+    {
+     "text": "TAP.",
+     "at": "w1",
+     "side": "close",
+     "cause": "it climbed back down and round the outside to reach you from the gallery"
+    }
+   ],
+   "params": {
+    "handprint": true,
+    "handAt": "w1",
+    "outside": true
+   },
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w10"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "hunch",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "gallery",
+   "vo": "At 6:48 the sky turns grey. The tapping stops. The ship swings away from the rock.",
+   "clock": "6:48",
+   "clockReason": "you keep the lens turning until the first grey light at dawn",
+   "params": {
+    "ship": true,
+    "shipLights": 9,
+    "turning": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "gallery",
+   "vo": "Rule three. Read its name. White letters on the stern. Kittiwake.",
+   "clock": "6:49",
+   "payoff": [
+    3
+   ],
+   "params": {
+    "ship": true,
+    "shipLights": 4,
+    "stern": "KITTIWAKE",
+    "sternAt": "w6"
+   }
+  },
+  {
+   "id": "s18",
+   "scene": "radio",
+   "vo": "Kittiwake is the relief boat. The one coming to collect you on Friday.",
+   "clock": "6:50",
+   "params": {
+    "static": 0.2
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "scene": "radio",
+   "vo": "You call the harbour. Kittiwake has not left port. She sails on Friday, at dawn.",
+   "clock": "6:51",
+   "params": {
+    "voice": true,
+    "static": 0.3
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "standHoldPhone",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "scene": "logbook",
+   "vo": "One last line in the log, in pencil, in a hand you now know. Do not get on.",
+   "clock": "6:52",
+   "params": {
+    "lines": [
+     "TURN IT BY HAND.",
+     "KITTIWAKE. FRIDAY.",
+     "DO NOT GET ON."
+    ],
+    "revealFrom": 2,
+    "writeAt": "w9"
+   }
+  }
+ ],
+ "poll": {
+  "question": "BOARD ON FRIDAY?",
+  "vo": "Friday comes. Do you board the Kittiwake, or keep the light? Board, or stay?",
+  "a": {
+   "label": "BOARD",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "light",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who rings the church bell at three."
+ }
+}

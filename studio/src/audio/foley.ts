@@ -11,11 +11,11 @@ import {
 type R = () => number;
 export const FOLEY_CUES = ['knock', 'doorOpen', 'doorClose', 'deadbolt', 'stepTile', 'stepWood', 'stepConcrete', 'ding', 'cableHum', 'buzz',
   'switch', 'vibrate', 'notify', 'sent', 'typing', 'breath', 'fabric', 'thump', 'heartbeat', 'whisper', 'wind', 'glassTap', 'keyLock',
-  'whoosh', 'riser', 'drone', 'click', 'sting'] as const;
+  'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor'] as const;
 export type FoleyCue = typeof FOLEY_CUES[number];
-export const VARIANTS: Partial<Record<FoleyCue, number>> = { knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
-export const IMPACTS = new Set<string>(['knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click']);
-export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse'] as const;
+export const VARIANTS: Partial<Record<FoleyCue, number>> = { waves: 6, thunder: 4, ironStep: 10, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
+export const IMPACTS = new Set<string>(['ironStep', 'knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click']);
+export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea'] as const;
 
 const burst = (r: R, ms: number, f: number, q = 1) => bp(env(white(secs(ms / 1000), r), expDecay(1000 / ms * 3)), f, q);
 
@@ -106,6 +106,36 @@ function drone(r: R, sec = 30): Buf {
   return lp(x, 420);
 }
 
+/* ---- sea set ---- */
+// a wave breaking on rock: a low surge, the crash (wide noise burst) and a long hiss of foam running back
+function waves(r: R): Buf {
+  const x = zeros(4.2);
+  addInto(x, lp(env(brown(secs(4.2), r), t => Math.min(1, t / 0.9) * Math.exp(-Math.max(0, t - 0.9) * 1.1)), 260), 0, 0.9);
+  addInto(x, lp(env(pink(secs(3.2), r), t => (t < 0.08 ? t / 0.08 : Math.exp(-(t - 0.08) * 1.6))), 2400), secs(uni(r, 0.75, 0.95)), 0.8);
+  addInto(x, hp(env(white(secs(3), r), t => 0.18 * Math.min(1, t / 0.4) * Math.exp(-t * 0.9)), 3000), secs(1.3), 1);
+  return fade(x, 0.05, 0.9);
+}
+// a far foghorn: two detuned reeds, slow attack, through sea air
+const foghorn = (r: R) => fade(lp(addInto2(sweep(secs(3.2), t => 82 + 2 * t, t => Math.min(1, t / 0.6) * (t > 2.4 ? Math.max(0, (3.2 - t) / 0.8) : 1) * 0.5), sweep(secs(3.2), t => 82.9 + 2 * t, t => Math.min(1, t / 0.6) * (t > 2.4 ? Math.max(0, (3.2 - t) / 0.8) : 1) * 0.35), 1), 700), 0.3, 0.6);
+// radio squelch: a hard click into band-limited hiss that chops off
+function squelch(r: R): Buf { const x = zeros(0.9); addInto(x, burst(r, 3, 2500, 1), 0, 1); addInto(x, bp(env(white(secs(0.8), r), t => (t < 0.7 ? 0.5 : 0.5 * (1 - (t - 0.7) / 0.1))), 1800, 0.9), secs(0.01), 1); return x; }
+// thunder: a crack, then a long low roll with random rumbles
+function thunder(r: R, v: number): Buf {
+  const x = zeros(6);
+  addInto(x, hp(env(white(secs(0.35), r), expDecay(14)), 900), 0, 0.5 + 0.1 * (v % 2));
+  addInto(x, lp(env(brown(secs(6), r), t => Math.min(1, t / 0.25) * Math.exp(-t * 0.55) * (0.7 + 0.3 * Math.sin(t * 7 + v))), 180 + v * 20), 0, 1);
+  for (let k = 0; k < 4; k++) addInto(x, lp(env(brown(secs(1.2), r), t => Math.sin(Math.PI * Math.min(1, t / 1.2))), 120), secs(uni(r, 0.6, 3.5)), 0.5);
+  return fade(x, 0.002, 1.5);
+}
+// a boot on iron stair treads: a ringing modal hit with a gritty scrape
+function ironStep(r: R): Buf {
+  const x = modal(secs(0.9), [{ f: uni(r, 410, 470), decay: 9, amp: 0.45 }, { f: uni(r, 1040, 1180), decay: 14, amp: 0.25 }, { f: uni(r, 2300, 2600), decay: 22, amp: 0.12 }, { f: uni(r, 95, 115), decay: 18, amp: 0.4 }]);
+  addInto(x, burst(r, 20, uni(r, 1500, 2400), 0.7), 0, 0.6);
+  return x;
+}
+// the lens clockwork winding down / up: a falling or rising geared whirr
+const motor = (r: R) => fade(addInto2(sweep(secs(2.2), t => 160 - 90 * t, t => 0.25 * (1 - t * 0.6)), bp(env(white(secs(2.2), r), t => 0.3 * (1 - t / 2.2)), 1200, 1.2), 1), 0.05, 0.5);
+
 /** Render one cue variant (deterministic for cue + variant). Peak normalised to -6 dBFS. */
 export function renderCue(cue: string, variant: number): Buf {
   const r = rng(hash32(`${cue}#${variant}`));
@@ -117,6 +147,7 @@ export function renderCue(cue: string, variant: number): Buf {
     thump: () => thump(r), heartbeat: () => heartbeat(r), whisper: () => whisper(r), wind: () => wind(r), glassTap: () => glassTap(r),
     keyLock: () => keyLock(r), whoosh: () => whoosh(r), riser: () => riser(r), drone: () => drone(r, 4), click: () => click(r),
     sting: () => sting(r, variant % 8),
+    waves: () => waves(r), foghorn: () => foghorn(r), squelch: () => squelch(r), thunder: () => thunder(r, variant), ironStep: () => ironStep(r), motor: () => motor(r),
   };
   const f = map[cue] ?? map.click;
   return normalizePeak(f(), -6);
@@ -131,6 +162,13 @@ export function renderBed(kind: string, sec: number, seed = 1): Buf {
     case 'wind': { x = gain(bp(env(pink(n, r), t => 0.55 + 0.45 * Math.sin(t * 0.6) * Math.sin(t * 0.23 + 1)), 600, 0.7), 1.6); break; }
     case 'rain': { x = gain(hp(lp(pink(n, r), 6000), 400), 0.5); for (let k = 0; k < sec * 6; k++) addInto(x, burst(r, 3, uni(r, 2500, 6000), 2), secs(r() * (sec - 0.1)), uni(r, 0.05, 0.2)); break; }
     case 'tape': { x = gain(hp(white(n, r), 3000), 0.08); const d = drone(r, sec); addInto(x, d, 0, 0.6); env(x, t => 1 + 0.08 * Math.sin(t * 2 * Math.PI * 0.8)); break; }
+    case 'sea': {
+      // a constant swell under wind: low brown-noise surges every ~5 s and a high spray hiss
+      x = gain(lp(env(brown(n, r), t => 0.45 + 0.55 * Math.max(0, Math.sin(t * 1.25 + Math.sin(t * 0.31) * 2))), 320), 1.2);
+      addInto(x, gain(bp(env(pink(n, r), t => 0.5 + 0.5 * Math.sin(t * 0.5 + 1)), 700, 0.6), 0.5), 0, 1);
+      addInto(x, hp(gain(white(n, r), 0.03), 4000), 0, 1);
+      break;
+    }
     case 'pulse': { x = drone(r, sec); for (let t = 0.5; t < sec - 0.5; t += 1.6) addInto(x, modal(secs(0.4), [{ f: 50, decay: 12, amp: 0.25 }]), secs(t), 1); break; }
     default: x = drone(r, sec);
   }
@@ -147,7 +185,8 @@ export type Room = keyof typeof ROOMS;
 export function roomFor(sceneKind: string, explicit?: string): Room {
   if (explicit && explicit in ROOMS) return explicit as Room;
   if (['hallway', 'elevator', 'basementCorridor', 'lobbyDesk', 'parkingGarage', 'laundryRoom'].includes(sceneKind)) return 'hallway';
-  if (['stairwell', 'atticHatch'].includes(sceneKind)) return 'stairwell';
+  if (['stairwell', 'atticHatch', 'spiral'].includes(sceneKind)) return 'stairwell';
+  if (['lighthouse', 'gallery'].includes(sceneKind)) return 'outdoors';
   if (['street', 'building', 'rooftop', 'busInterior'].includes(sceneKind)) return sceneKind === 'busInterior' ? 'small' : 'outdoors';
   return 'small';
 }

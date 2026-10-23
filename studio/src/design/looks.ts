@@ -2,7 +2,7 @@
 // A look re-grades the drawn world (a tritone gradient map blended over the scene art), adds its own
 // atmosphere layer, and recolours the on-screen UI (caption highlight, HUD, teaser). Pure data.
 
-export const LOOK_NAMES = ['midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn'] as const;
+export const LOOK_NAMES = ['midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'] as const;
 export type LookName = typeof LOOK_NAMES[number];
 
 export interface Grade {
@@ -97,6 +97,14 @@ LOOKS.dawn = {
   grade: { shadow: '#06080B', mid: '#59626E', high: '#EEF0F2', strength: 0.82, contrast: 1.04 }, overlay: 'dust',
   accent: { lime: '#F6A94A', blue: '#BFD3E6', orange: '#F6A94A' }, caption: MONT,
   hud: '#F6A94A', teaser: '#F4F1EA', teaserGlow: '246,169,74', grain: 0.07, vignette: 1.05, handheld: 1.5,
+};
+
+LOOKS.storm = {
+  name: 'storm', label: 'Storm', mood: 'sea-teal night, driving rain, lightning, one warm lamp beam; for coasts, boats and lighthouses',
+  grade: { shadow: '#020709', mid: '#3B5963', high: '#FFE7BD', strength: 0.5, contrast: 1.12 }, overlay: 'rain',
+  accent: { lime: '#FFC46B', blue: '#BFE3EC', orange: '#FFC46B' },
+  caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 100, stroke: 9 },
+  hud: '#FFC46B', teaser: '#FFE7BD', teaserGlow: '255,196,107', grain: 0.09, vignette: 1.2, handheld: 2.2,
 };
 
 export function lookOf(name: string | undefined | null): Look {

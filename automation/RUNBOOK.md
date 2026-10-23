@@ -10,7 +10,12 @@ The dashboard (Vercel, project hushfloor-ledger) reads the same store. Never tou
 
 A run is VAULT-FIRST: episodes are produced days ahead, the owner watches them on the dashboard (Watch / Story Vault), YouTube
 already holds them as scheduled uploads, and the slot run only posts the due one to Instagram (see "Vault slot post").
-A run makes a new episode (100-150 s, V2 rules) only to keep the vault topped up (fewer than 4 scheduled items left).
+A run makes new videos only to keep the vault topped up: when fewer than 3 items are still scheduled it makes the NEXT STORY as a
+two-parter: Part 1 (arc "continues", ends on a cliffhanger + poll) and Part 2 (arc "complete", resolves it), each at least 60 s
+(V2 envelope 100-150 s), both pre-scheduled into the next two free slots. Every new story uses a setting, theme, look (kit grade),
+bed and scene set not used by the last 5 arcs (check `ledger`): never another apartment/hotel/house story in a row, never a
+repeated twist (no "it was your handwriting", no "your name was already ticked"). Add new scene kinds to studio/src/scenes when
+a setting needs them. One narrator for the whole series: the voice in studio/voice.lock.json (Brian), never another voice.
 If the run message says "YOUTUBE MORNING RUN", skip to "YouTube morning run". If it says "CHECK RUN", do only "Check run".
 If it says "DRY RUN", do steps 0-3 only and log "Dry run OK: <title>".
 
@@ -35,7 +40,7 @@ If doctor fails, fix what it names (it prints the fix) and continue.
    if it is still private after slotAt, set it public with `YOUTUBE_UPDATE_VIDEO {video_id, privacy_status: "public"}`. If it is not on YouTube yet, leave it: the next morning run uploads it and makes it public.
 6. Seed comment on both posts (`data.seedComment`), write `posts/<id>` (platforms, title, postedAt, videoUrl = data.previewUrl, posterUrl),
    merge `vault/<id>` `{"status": "published"}`, update `series/current` from `data.series`, log one line. Then steps 6, 6b and 7.
-7. Top-up: if fewer than 4 vault items are still "scheduled", produce ONE new episode with steps 1-3b, then pre-schedule it (below) instead of step 4.
+7. Top-up: if fewer than 3 vault items are still "scheduled", produce the next two-part story (Part 1 + Part 2) with steps 1-3b, then pre-schedule both (below) instead of step 4.
 
 ### Pre-schedule a vault episode (used by top-up)
 - Next free slot = the day/slot after the latest `vault.slotAt` (slots 13:15 and 21:15 London). Its teaser must name that slot.

@@ -5,6 +5,8 @@ import { applyPronunciations } from '../voice/pronounce.ts';
 import { buildChunks, DEFAULT_CHUNK_OPTS, type CaptionChunk, type TokTiming } from './captions.ts';
 import type { TimedWord } from './align.ts';
 
+const LAMP_SCENES = new Set(['lighthouse', 'lamproom', 'gallery', 'spiral', 'logbook', 'radio']);
+const GLASS_SCENES = new Set(['lamproom', 'gallery']);
 export interface Bubble { dir: 'in' | 'out'; text?: string; photo?: string; typing?: boolean; time?: string; at?: string }
 export interface KnockHit { text: string; at?: string }
 export interface SfxSpec { cue: string; at?: string; gainDb?: number ; duckBefore?: number }
@@ -194,7 +196,7 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
         prevFrame = f;
         cues.push({ kind: 'knock', sceneId: sc.id, frame: f, args: { text: hit.text, index: hi } });
         const side = (typeof k === 'string' ? undefined : (k as { side?: 'behind' | 'close' }).side) ?? (sc.scene === 'door' || sc.scene === 'doorSide' ? 'behind' : undefined);
-        addSfx(sc.id, 'knock', f, -3, { side, cueRef: `knock:${sc.id}:${hi}` });
+        addSfx(sc.id, GLASS_SCENES.has(sc.scene) ? 'glassTap' : sc.scene === 'spiral' ? 'ironStep' : 'knock', f, GLASS_SCENES.has(sc.scene) ? -2 : -3, { side, cueRef: `knock:${sc.id}:${hi}` });
       });
     }
     if (s.lowerThird) cues.push({ kind: 'lowerThird', sceneId: sc.id, frame: Math.min(last, sc.from + 6), args: { text: s.lowerThird, tone: s.lowerThirdTone ?? 'white', pos: s.lowerThirdPos ?? 'left', style: s.lowerThirdStyle ?? 'line' } });
@@ -206,16 +208,23 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       if (fx.name === 'lightOn' || fx.name === 'lightOff') addSfx(sc.id, 'switch', ff, -10, { cueRef: `fx:${sc.id}:${fx.name}` });
       if (fx.name === 'doorOpen') addSfx(sc.id, 'doorOpen', ff, -9, { cueRef: `fx:${sc.id}:${fx.name}` });
       if (fx.name === 'blackout') addSfx(sc.id, 'thump', ff, -10, { cueRef: `fx:${sc.id}:${fx.name}` });
+      // thunder rolls in a beat after the flash; the lamp motor winds down / up with the lamp
+      if (fx.name === 'lightning') addSfx(sc.id, 'thunder', ff + 9, -5, { cueRef: `fx:${sc.id}:${fx.name}` });
+      if ((fx.name === 'lightOff' || fx.name === 'lightOn') && LAMP_SCENES.has(sc.scene)) addSfx(sc.id, 'motor', ff, -8, { cueRef: `fx:${sc.id}:${fx.name}:motor` });
     }
     for (const e of s.sfx ?? []) addSfx(sc.id, e.cue, resolve(sc.id, e.at), e.gainDb ?? -6, { duckBefore: e.duckBefore });
     // footsteps under walking / running characters (surface from the scene kind)
     for (const c of s.chars ?? []) {
       const anim = c.anim ?? (c.pose === 'walk' ? 'walk' : c.pose === 'run' ? 'run' : 'none');
       if (anim === 'none') continue;
-      const surf = ['bathroom', 'kitchenNight', 'laundryRoom'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
+      const surf = ['spiral', 'lamproom', 'gallery'].includes(sc.scene) ? 'ironStep' : ['bathroom', 'kitchenNight', 'laundryRoom'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
       const gap = Math.round(fps * (anim === 'run' ? 0.27 : 0.47));
       for (let f2 = sc.from + 4; f2 < sc.from + sc.dur - 4; f2 += gap) addSfx(sc.id, surf, f2, -16);
     }
+    // the sea set breathes on its own: waves on the rock, squelch when the radio opens, a far foghorn
+    if (['lighthouse', 'gallery'].includes(sc.scene)) for (let f2 = sc.from + 10; f2 < sc.from + sc.dur - 10; f2 += Math.round(fps * 3.4)) addSfx(sc.id, 'waves', f2, -11);
+    if (sc.scene === 'radio') addSfx(sc.id, 'squelch', sc.from + 2, -9);
+    if (sc.scene === 'lighthouse' && sc.dur > fps * 3) addSfx(sc.id, 'foghorn', sc.from + Math.round(sc.dur * 0.5), -12);
     // a re-hook scene opens on a sting after a near-silent beat
     if ((s as { rehook?: boolean }).rehook) addSfx(sc.id, 'sting', sc.from, -8, { duckBefore: 300, cueRef: `rehook:${sc.id}` });
     const thread = s.phone?.thread ?? [];

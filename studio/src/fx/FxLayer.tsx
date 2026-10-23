@@ -27,6 +27,11 @@ export const FxLayer: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       const k = Math.sin((d / 24) * Math.PI) * Number(c.args.strength ?? 0.5);
       out.push(<AbsoluteFill key={`vp${c.frame}`} style={{ background: 'radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 30%, rgba(0,0,0,1) 100%)', opacity: k }} />);
     }
+    if (name === 'lightning' && d < 40) {
+      // double strike: hard white, a dip, a second hit, then a cold afterglow
+      const o = d < 2 ? 0.85 : d < 5 ? 0.15 : d < 7 ? 0.7 : 0.45 * Math.exp(-(d - 7) / 6);
+      out.push(<AbsoluteFill key={`lt${c.frame}`} style={{ background: '#D6E4FF', opacity: o, mixBlendMode: 'screen' }} />);
+    }
     if (name === 'blackout') {
       const hold = Number(c.args.holdFrames ?? 8);
       if (d < hold) out.push(<AbsoluteFill key={`bo${c.frame}`} style={{ background: '#05070F' }} />);

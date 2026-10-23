@@ -1,7 +1,7 @@
 // Pure data shared by the validator, the writer prompt and the renderer (no React here).
 import { z } from 'zod';
 
-export const SCENE_KINDS = ['bedroom', 'window', 'building', 'street', 'door', 'doorSide', 'switch', 'bathroom', 'closet', 'mirror', 'hallway', 'elevator', 'stairwell', 'phone.lock', 'phone.thread', 'phone.photo', 'face', 'hand', 'split', 'black'] as const;
+export const SCENE_KINDS = ['bedroom', 'window', 'building', 'street', 'door', 'doorSide', 'switch', 'bathroom', 'closet', 'mirror', 'hallway', 'elevator', 'stairwell', 'phone.lock', 'phone.thread', 'phone.photo', 'face', 'hand', 'split', 'black', 'lighthouse', 'lamproom', 'spiral', 'radio', 'logbook', 'gallery'] as const;
 export type SceneKind = typeof SCENE_KINDS[number];
 
 export const SCENE_DESCRIPTIONS: Record<SceneKind, string> = {
@@ -25,6 +25,12 @@ export const SCENE_DESCRIPTIONS: Record<SceneKind, string> = {
   hand: 'bandaged hand close-up with a red spot',
   split: 'split screen: phone thread on the left, door with light on the right',
   black: 'a black breath beat before a reveal',
+  lighthouse: 'storm lighthouse on a sea rock: sweeping beam, swell, spray, keeper cottage; params ship/shipLights/approach, lightOff/lightOn fx stop/start the lamp',
+  lamproom: 'inside the lantern room: turning lens, rain on the glass, storm sea; params handprint/handAt, hatch (lift|open), outside figure in lightning, ship',
+  spiral: 'looking down the iron spiral stair; params below/belowAt (eyes at the bottom)',
+  radio: 'VHF radio desk with live waveform, porthole storm, logbook and mug; params voice, static 0-1, channel',
+  logbook: 'top-down keeper log; params lines[] written in pencil from revealFrom, date header, writeAt',
+  gallery: 'outside on the gallery rail high above the sea, slanted rain, beam overhead; params ship/shipLights/approach/turning, stern text + sternAt',
 };
 
 export const POSES = ['stand', 'standHoldPhone', 'sitUp', 'lieAsleep', 'crouchHide', 'reachForward', 'pointUp', 'lookUp', 'grabThroat', 'coverMouth', 'coverFace', 'armsUp', 'hunch', 'kneel', 'walk', 'run'] as const;
@@ -35,8 +41,8 @@ export const POSE_ALIASES: Record<string, typeof POSES[number]> = {
 export const FACES = ['neutral', 'calm', 'worried', 'shock', 'asleep', 'scream', 'smile', 'doppel', 'blank'] as const;
 
 export const ICONS = ['phone', 'door', 'person', 'fist', 'stairs', 'elevator', 'key', 'light', 'eye', 'car', 'mirror', 'bed', 'moon', 'hand', 'closet', 'run', 'hide'] as const;
-export const FX_NAMES = ['lightOn', 'lightOff', 'lightCascade', 'shake', 'doorOpen', 'handDraw', 'dipToBlack', 'flashRed', 'fogIn', 'bloom', 'sepia', 'coldWhite', 'flash', 'vignettePulse', 'glitch', 'lightFlicker', 'zoomPunch', 'blackout', 'rain', 'dust', 'crossfade'] as const;
-export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click'] as const;
+export const FX_NAMES = ['lightOn', 'lightOff', 'lightCascade', 'shake', 'doorOpen', 'handDraw', 'dipToBlack', 'flashRed', 'fogIn', 'bloom', 'sepia', 'coldWhite', 'flash', 'vignettePulse', 'glitch', 'lightFlicker', 'zoomPunch', 'blackout', 'rain', 'dust', 'crossfade', 'lightning'] as const;
+export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'glassTap'] as const;
 export const CAM_NAMES = ['static', 'slowPush', 'pushIn', 'pullOut', 'panLeft', 'panRight', 'creep'] as const;
 
 const b = z.boolean().optional();
@@ -63,4 +69,10 @@ export const SCENE_PARAMS: Record<SceneKind, z.ZodTypeAny> = {
   hand: z.object({}).strict(),
   split: z.object({}).strict(),
   black: z.object({}).strict(),
+  lighthouse: z.object({ ship: b, shipLights: z.number().int().min(1).max(14).optional(), approach: b, shipHidesInLight: b, stairLight: b, lampOn: b }).strict(),
+  lamproom: z.object({ handprint: b, handAt: z.string().optional(), hatch: z.enum(['lift', 'open']).optional(), outside: b, ship: b, shipLights: z.number().int().min(1).max(14).optional(), lampOn: b, slowing: b }).strict(),
+  spiral: z.object({ below: b, belowAt: z.string().optional(), lampOn: b }).strict(),
+  radio: z.object({ voice: b, static: n01, channel: z.string().max(8).optional(), lampOn: b }).strict(),
+  logbook: z.object({ lines: z.array(z.string().min(1).max(26)).min(1).max(4), revealFrom: z.number().int().min(0).max(4).optional(), date: z.string().max(40).optional(), writeAt: z.string().optional(), lampOn: b }).strict(),
+  gallery: z.object({ ship: b, shipLights: z.number().int().min(1).max(14).optional(), approach: b, turning: b, stern: z.string().max(16).optional(), sternAt: z.string().optional(), lampOn: b, slowing: b }).strict(),
 };
