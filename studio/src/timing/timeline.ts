@@ -185,12 +185,21 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       let prevFrame = -1;
       // default: land each KNOCK on the spoken word "knock" when the narration says it
       const spokenList = blocks[sceneById.get(sc.id)!.i].parsed.spoken;
-      const knockIdx = spokenList.map((w, i) => (/^knock/.test(w) ? i : -1)).filter(i => i >= 0);
+      // land the knocks on the spoken sound words: prefer a run of standalone "knock knock" / "tap tap" (the beat the
+      // narrator leaves for the sound), then any exact sound word, then anything starting with knock
+      const SOUND = /^(knock|tap|bang|thud)$/;
+      const runs: number[][] = [];
+      spokenList.forEach((w, i) => { if (SOUND.test(w)) { const r = runs[runs.length - 1]; if (r && r[r.length - 1] === i - 1) r.push(i); else runs.push([i]); } });
+      const bestRun = runs.filter(r => r.length >= 2).pop();
+      const knockIdx = bestRun ?? (runs.length ? runs.flat() : spokenList.map((w, i) => (/^knock/.test(w) ? i : -1)).filter(i => i >= 0));
+      const spokenBeat = !!bestRun;
       // desired frames first, then a real knock rhythm: at least 0.45 s apart, and the whole group slides earlier
       // rather than bunching up against the end of the scene
       const gap = Math.round(0.45 * fps);
       const want = s.knock.map((k, hi) => {
         const hit = typeof k === 'string' ? { text: k, at: undefined } : k;
+        // a spoken "Knock. Knock." beat wins over a hand-set anchor: the sound must sit exactly on those words
+        if (spokenBeat && knockIdx[hi] !== undefined) return sc.wordFrames[knockIdx[hi]];
         if (hit.at) return resolve(sc.id, hit.at);
         if (knockIdx[hi] !== undefined) return sc.wordFrames[knockIdx[hi]];
         return -1;
