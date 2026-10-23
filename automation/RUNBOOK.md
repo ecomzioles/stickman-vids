@@ -234,10 +234,11 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
    (merge: status "scheduled", previewUrl/finalUrl/posterUrl, synopsis from the episode,
    instagram caption + thumb offset and youtubeMeta from publish.json, series, teaser). Upload at most 6 per run.
 2. A Part 1 whose Part 2 is not yet in the vault two hours before its slot → set it to status "held" and log why.
-3. Voices still missing (episodes without `out/<id>/voice/narration.wav`): try ONE `ELEVENLABS_TEXT_TO_SPEECH` with that episode's
-   `out/<id>/voice/tts-request.json` arguments. If Composio answers "wallet is out of credits", log once per day
-   "Voices paused: Composio credits needed" and stop trying this run. On success import (`npm run voice:import`), set the vault status to `rendering`, and append
-   the id to the render queue (`bash automation/batch/render.sh <ids>` with nohup).
+3. Voices are made locally for free (no Composio, no ElevenLabs credits): Kokoro-82M, voice `am_michael`, speed 0.92, the narrator for
+   every episode from hf-027 on. For episodes with a `tts-request.json` but no `raw.mp3` (and not in the scratchpad `batch/voice.log`):
+   `pip install -q kokoro-onnx soundfile` if the import fails, then
+   `nohup bash automation/voice/voice_all.sh <ids...> >/dev/null 2>&1 &` (voices them, then renders them after the current render queue).
+   Set their vault status to `rendering`. Never call ELEVENLABS_TEXT_TO_SPEECH again.
 4. Renders die when the machine restarts. If no `scripts/build.ts` process is running (`ps -eo args | grep build.ts`) but some
    vault items are `rendering` without `studio/out/<id>/post.mp4`, restart them in slot order:
    `nohup bash automation/batch/render.sh <ids...> >/dev/null 2>&1 &` (it skips finished ones and logs to the scratchpad `batch/render.log`).
