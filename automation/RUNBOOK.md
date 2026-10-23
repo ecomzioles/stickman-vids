@@ -114,6 +114,23 @@ For the newest 30 `posts`: YouTube `YOUTUBE_GET_VIDEO_DETAILS_BATCH {id: [...], 
 Merge into `posts/<id>` (`night.put('posts','<id>',{"platforms":{...}},true)` — send the whole platforms object) the views/likes/comments.
 Then `night.put('metrics','<YYYYMMDDHH UTC>', {ts, totals:{views,likes,comments}, perPlatform:{...}, perPost:{<id>:{instagram,youtube}}}, false)`.
 
+## 6b. Comments (every run, after the metrics sync)
+1. For the newest 10 posts: `INSTAGRAM_GET_IG_MEDIA_COMMENTS {ig_media_id, fields: "id,text,username,timestamp,like_count", limit: 50}` and
+   `YOUTUBE_LIST_COMMENT_THREADS2 {part: "snippet", videoId, maxResults: 50}`. Skip comments by the channel itself and any id already in
+   `comments` (`select id from night.docs where collection='comments'`).
+2. Label each new comment (poll_vote, question, praise, theory, criticism, spam, abuse, self_promo, other) and reply in the channel's voice:
+   1-2 short sentences, specific to what they said, no links, no emojis beyond one, no spoilers beyond what is posted, never the same wording
+   as a recent reply. Poll votes: acknowledge the pick and point to the next night. Theories: intriguing, never confirm. Questions: answer or tease.
+   Criticism: polite thanks, or leave it. Spam/abuse/self-promo: do not reply (hide on YouTube with `YOUTUBE_SET_COMMENT_MODERATION_STATUS` heldForReview).
+   NEVER auto-reply to anything about self-harm, minors in distress, health, legal threats, personal data or hate: store it with status "needs_me" and 3 suggested replies.
+   At most 20 replies per run per platform, never more than 2 to the same person per video.
+   Replies: `INSTAGRAM_POST_IG_COMMENT_REPLIES {ig_comment_id, message}` / `YOUTUBE_CREATE_COMMENT_REPLY`.
+3. Store every comment as `comments/<platform>_<id>` {platform, mediaId, episodeId, author, text, likes, ts, label, status, reply}, every reply as
+   `actions/<id>` {ts, platform, kind: "reply", commentId, episodeId, label, text, result, undoable: true}, and count poll votes per
+   episode into `polls/<episodeId>` {question, a, b, votes: {a, b}, voters, winner} (one vote per username, latest wins).
+4. Right after posting a new episode, post the first channel comment (`commentSeeds[0]`, or "<A> or <B>? Pick one below. Night <n+1> decides.")
+   on both platforms and log "Pin the first comment: https://studio.youtube.com/video/<id>/comments".
+
 ## 7. Finish
 Reply with a 3-line summary: what was posted (title + links), QA result, anything that failed.
 Never post the same episode twice. Never post a build that failed QA or used the placeholder voice.
