@@ -1,81 +1,43 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Icon } from '@/components/Icon';
-import { Card, Empty } from '@/components/ui';
+import { ActionButton } from '@/components/Client';
+import { cancelRequest } from '@/app/actions';
 import { loadAll } from '@/lib/db';
-import { logEntries } from '@/lib/derive';
-import { dayKey, dayLabel, relative, time } from '@/lib/time';
+import { findVideo, logLines, nextCheckAt, requests } from '@/lib/model';
+import { dateTime, relative, time } from '@/lib/time';
 
-export const metadata: Metadata = { title: 'Activity' };
+const LABEL: Record<string, string> = { post_now: 'Post now', sync_metrics: 'Refresh stats', reply: 'Reply to comment', update_slots: 'Change posting times', reschedule_youtube: 'Move YouTube schedule' };
+const STATE: Record<string, string> = { pending: 'Waiting', running: 'Working on it', done: 'Done', failed: 'Failed' };
 
-const LEVELS = ['all', 'info', 'warn', 'error'] as const;
-type Level = (typeof LEVELS)[number];
-const LABEL: Record<Level, string> = { all: 'All', info: 'Info', warn: 'Warnings', error: 'Errors' };
-
-export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ level?: string }> }) {
-  const { level: raw } = await searchParams;
-  const level: Level = (LEVELS as readonly string[]).includes(raw ?? '') ? (raw as Level) : 'all';
+export default async function Activity() {
   const { data, fetchedAt: now } = await loadAll();
-  const all = logEntries(data);
-  const counts = { all: all.length, info: 0, warn: 0, error: 0 } as Record<Level, number>;
-  for (const e of all) counts[(e.level ?? 'info') as Level] = (counts[(e.level ?? 'info') as Level] ?? 0) + 1;
-  const list = level === 'all' ? all : all.filter((e) => (e.level ?? 'info') === level);
-
-  const groups: { key: string; label: string; items: typeof list }[] = [];
-  for (const e of list) {
-    const k = e.ts ? dayKey(e.ts) : 'unknown';
-    let g = groups.at(-1);
-    if (!g || g.key !== k) {
-      g = { key: k, label: e.ts ? dayLabel(e.ts, now) : 'Undated', items: [] };
-      groups.push(g);
-    }
-    g.items.push(e);
-  }
-
+  const reqs = requests(data).slice(0, 30);
   return (
-    <Card
-      title="Studio log"
-      meta={
-        <nav className="seg" aria-label="Filter by level">
-          {LEVELS.map((l) => (
-            <Link key={l} href={l === 'all' ? '/activity' : `/activity?level=${l}`} aria-current={level === l ? 'true' : undefined} scroll={false}>
-              {l === 'warn' && <span className="dot warn" style={{ width: 6, height: 6 }} aria-hidden="true" />}
-              {l === 'error' && <span className="dot bad" style={{ width: 6, height: 6 }} aria-hidden="true" />}
-              {LABEL[l]}
-              <span className="mono faint" style={{ fontSize: 11 }}>{counts[l] ?? 0}</span>
-            </Link>
-          ))}
-        </nav>
-      }
-      bodyClass="flush"
-    >
-      {!list.length ? (
-        <Empty title={all.length ? 'Nothing at this level' : 'Nothing logged yet'}>
-          {all.length ? 'Good news: try another filter.' : 'Each run writes what it did here: rendering, posting, syncs and anything that went wrong.'}
-        </Empty>
-      ) : (
-        groups.map((g) => (
-          <section key={g.key} aria-label={g.label}>
-            <h3 className="log-day">{g.label}</h3>
-            <ol>
-              {g.items.map((e) => {
-                const lv = e.level === 'error' || e.level === 'warn' ? e.level : 'info';
+    <div className="stack-lg">
+      <div className="page-head"><h1>Activity</h1><p className="muted">What you asked for, and everything the studio did. Next check: {time(nextCheckAt(now))}.</p></div>
+      <section className="card">
+        <div className="card-head"><h2>Your requests</h2></div>
+        {reqs.length === 0 ? <p className="muted">None yet. Buttons like Post now and Refresh stats show up here.</p> : (
+          <table className="table">
+            <thead><tr><th>Request</th><th>When</th><th>Status</th><th /></tr></thead>
+            <tbody>
+              {reqs.map((r) => {
+                const v = r.vaultId ? findVideo(data, r.vaultId) : null;
                 return (
-                  <li key={e.id} className={`log-row ${lv}`}>
-                    <span className="t">{time(e.ts)}</span>
-                    <span className="lv" title={lv}>
-                      <Icon name={lv === 'error' ? 'error' : lv === 'warn' ? 'alert' : 'info'} />
-                      <span className="sr-only">{lv}</span>
-                    </span>
-                    <span className="m">{e.msg}</span>
-                    <span className="rel">{relative(e.ts, now)}</span>
-                  </li>
+                  <tr key={r.id}>
+                    <td>{LABEL[r.type] ?? r.type}{v ? `: ${v.title}` : ''}{r.text ? <div className="muted small">&ldquo;{r.text}&rdquo;</div> : null}{r.error ? <div className="bad-text small">{r.error}</div> : null}</td>
+                    <td className="muted tabular">{relative(r.createdAt, now)}</td>
+                    <td><span className={`chip chip-${r.status}`}>{STATE[r.status] ?? r.status}</span>{r.status === 'done' && r.doneAt ? <div className="muted small">{dateTime(r.doneAt)}</div> : null}</td>
+                    <td>{r.status === 'pending' && <ActionButton action={cancelRequest} args={[r.id, r.vaultId ?? '']} tone="quiet">Cancel</ActionButton>}</td>
+                  </tr>
                 );
               })}
-            </ol>
-          </section>
-        ))
-      )}
-    </Card>
+            </tbody>
+          </table>
+        )}
+      </section>
+      <section className="card">
+        <div className="card-head"><h2>Studio log</h2></div>
+        <ul className="log">{logLines(data, 80).map((l) => <li key={l.id} className={`log-${l.level}`}><span className="muted tabular">{dateTime(l.ts)}</span><span>{l.msg}</span></li>)}</ul>
+      </section>
+    </div>
   );
 }

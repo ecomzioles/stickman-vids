@@ -1,0 +1,30 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+const ITEMS = [
+  { href: '/', label: 'Overview' },
+  { href: '/upcoming', label: 'Upcoming' },
+  { href: '/posted', label: 'Posted' },
+  { href: '/comments', label: 'Comments' },
+  { href: '/activity', label: 'Activity' },
+  { href: '/settings', label: 'Settings' },
+];
+
+export function TopNav({ badges }: { badges: Record<string, number> }) {
+  const path = usePathname();
+  return (
+    <nav className="nav" aria-label="Main">
+      {ITEMS.map((it) => {
+        const active = it.href === '/' ? path === '/' : path.startsWith(it.href);
+        return (
+          <Link key={it.href} href={it.href} className="nav-item" aria-current={active ? 'page' : undefined}>
+            {it.label}
+            {badges[it.href] ? <span className="badge">{badges[it.href]}</span> : null}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

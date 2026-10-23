@@ -1,0 +1,142 @@
+// View model: turns the raw night.docs collections into what each page shows.
+import type { Collections } from './types';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Raw = Record<string, { id: string; data: any }[]>;
+const raw = (c: Collections) => c as unknown as Raw;
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const sum = (xs: (number | null)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0);
+
+export type PlatformKey = 'instagram' | 'youtube';
+export const PLATFORM_LABEL: Record<PlatformKey, string> = { instagram: 'Instagram', youtube: 'YouTube' };
+
+export interface PlatformLink { id?: string; url?: string; status?: string; views: number | null; likes: number | null; comments: number | null; publishAt?: string }
+export interface Video {
+  id: string;
+  title: string;
+  hook?: string;
+  synopsis?: string;
+  arc?: string;
+  night?: number;
+  part?: number;
+  style?: string;
+  runtimeSec?: number;
+  previewUrl?: string;
+  posterUrl?: string;
+  slotAt?: number;
+  postedAt?: number;
+  status: string;
+  rules: { n: number; text: string }[];
+  teaser?: string;
+  platforms: Partial<Record<PlatformKey, PlatformLink>>;
+}
+
+export interface Request { id: string; type: string; status: string; vaultId?: string; createdAt?: number; doneAt?: number; note?: string; error?: string; result?: any; commentId?: string; platform?: string; text?: string }
+
+function link(p: any): PlatformLink {
+  return { id: p?.id, url: p?.url, status: p?.status, views: num(p?.views), likes: num(p?.likes), comments: num(p?.comments), publishAt: p?.publishAt };
+}
+
+function cleanTitle(t: unknown, fallback: string): string {
+  const s = typeof t === 'string' ? t : fallback;
+  return s.split(' | ')[0].replace(/…$/, '').trim();
+}
+
+export function upcoming(c: Collections): Video[] {
+  return raw(c).vault
+    .filter(d => d.data?.status !== 'published' && d.data?.previewUrl)
+    .map(d => toVideo(d.id, d.data, 'vault'))
+    .sort((a, b) => (a.slotAt ?? 9e15) - (b.slotAt ?? 9e15));
+}
+
+export function posted(c: Collections): Video[] {
+  return raw(c).posts
+    .map(d => toVideo(d.id, d.data, 'post'))
+    .sort((a, b) => (b.postedAt ?? 0) - (a.postedAt ?? 0));
+}
+
+export function findVideo(c: Collections, id: string): Video | null {
+  const p = raw(c).posts.find(d => d.id === id);
+  const v = raw(c).vault.find(d => d.id === id);
+  if (p) { const out = toVideo(id, { ...(v?.data ?? {}), ...p.data }, 'post'); return out; }
+  return v ? toVideo(id, v.data, 'vault') : null;
+}
+
+function toVideo(id: string, d: any, kind: 'vault' | 'post'): Video {
+  const pl = d?.platforms ?? {};
+  return {
+    id,
+    title: cleanTitle(d?.title ?? d?.hook, id),
+    hook: d?.hook,
+    synopsis: d?.synopsis,
+    arc: d?.arcTag ?? d?.seriesTag ?? d?.series?.tag,
+    night: num(d?.night ?? d?.series?.night) ?? undefined,
+    part: num(d?.part ?? d?.series?.part) ?? undefined,
+    style: d?.style ?? d?.kit?.grade,
+    runtimeSec: num(d?.runtimeSec ?? d?.durationSec) ?? undefined,
+    previewUrl: d?.previewUrl ?? d?.videoUrl,
+    posterUrl: d?.posterUrl ?? d?.stills?.[0]?.url,
+    slotAt: num(d?.slotAt) ?? undefined,
+    postedAt: num(d?.publishedAt ?? d?.postedAt) ?? undefined,
+    status: kind === 'post' ? 'posted' : d?.status ?? 'draft',
+    rules: Array.isArray(d?.rules) ? d.rules.map((r: any, i: number) => (typeof r === 'string' ? { n: i + 1, text: r } : { n: r.n ?? i + 1, text: r.text ?? '' })) : [],
+    teaser: d?.teaser,
+    platforms: { instagram: pl.instagram ? link(pl.instagram) : undefined, youtube: pl.youtube ? link(pl.youtube) : undefined },
+  };
+}
+
+export function videoViews(v: Video): number { return sum([v.platforms.instagram?.views ?? null, v.platforms.youtube?.views ?? null]); }
+
+export interface Totals { views: number; likes: number; comments: number; byPlatform: Record<PlatformKey, { views: number; likes: number; comments: number }>; syncedAt: number | null; videos: number }
+export function totals(c: Collections): Totals {
+  const ps = posted(c);
+  const by = (k: PlatformKey) => ({ views: sum(ps.map(v => v.platforms[k]?.views ?? null)), likes: sum(ps.map(v => v.platforms[k]?.likes ?? null)), comments: sum(ps.map(v => v.platforms[k]?.comments ?? null)) });
+  const ig = by('instagram'), yt = by('youtube');
+  const m = raw(c).metrics.map(d => num(d.data?.ts)).filter((x): x is number => x !== null).sort((a, b) => b - a)[0] ?? null;
+  return { views: ig.views + yt.views, likes: ig.likes + yt.likes, comments: ig.comments + yt.comments, byPlatform: { instagram: ig, youtube: yt }, syncedAt: m, videos: ps.length };
+}
+
+export function requests(c: Collections): Request[] {
+  return raw(c).requests.map(d => ({ id: d.id, ...d.data })).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+}
+export const openRequests = (c: Collections) => requests(c).filter(r => r.status === 'pending' || r.status === 'running');
+export const requestFor = (c: Collections, vaultId: string, type = 'post_now') => openRequests(c).find(r => r.type === type && r.vaultId === vaultId) ?? null;
+
+export interface Comment { id: string; platform: string; text: string; author?: string; ts?: number; episodeId?: string; status?: string; reply?: { text?: string; at?: number } | null; pendingReply?: string | null }
+export function comments(c: Collections): Comment[] {
+  const pending = openRequests(c).filter(r => r.type === 'reply');
+  return raw(c).comments.map(d => ({
+    id: d.id, platform: d.data?.platform ?? '', text: d.data?.text ?? '', author: d.data?.author ?? d.data?.username, ts: num(d.data?.ts) ?? undefined,
+    episodeId: d.data?.episodeId, status: d.data?.status, reply: d.data?.reply ?? null,
+    pendingReply: pending.find(r => r.commentId === d.id)?.text ?? null,
+  })).sort((a, b) => (b.ts ?? 0) - (a.ts ?? 0));
+}
+
+export interface LogLine { id: string; ts: number; level: string; msg: string }
+export function logLines(c: Collections, n = 60): LogLine[] {
+  return raw(c).log.map(d => ({ id: d.id, ts: num(d.data?.ts) ?? 0, level: d.data?.level ?? 'info', msg: d.data?.msg ?? '' })).sort((a, b) => b.ts - a.ts).slice(0, n);
+}
+
+export function settings(c: Collections): { paused: boolean; slots: string[]; platforms: Record<PlatformKey, boolean> } {
+  const s = raw(c).settings.find(d => d.id === 'main')?.data ?? {};
+  return { paused: !!s.paused, slots: Array.isArray(s.slotsLocal) ? s.slotsLocal : ['13:15', '21:15'], platforms: { instagram: s.platforms?.instagram !== false, youtube: s.platforms?.youtube !== false } };
+}
+
+/** The hourly check run picks up requests at :05 past each hour, 08:05-23:05 London. */
+export function nextCheckAt(now: number): number {
+  const d = new Date(now);
+  const london = new Date(d.toLocaleString('en-US', { timeZone: 'Europe/London' }));
+  const offset = d.getTime() - london.getTime();
+  const t = new Date(london);
+  t.setSeconds(0, 0);
+  if (t.getMinutes() >= 5) t.setHours(t.getHours() + 1);
+  t.setMinutes(5);
+  if (t.getHours() < 8) t.setHours(8, 5);
+  if (t.getHours() > 23) { t.setDate(t.getDate() + 1); t.setHours(8, 5); }
+  return t.getTime() + offset;
+}
+
+export const styleLabel = (s?: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
+export const fmt = (n: number) => n.toLocaleString('en-GB');
+export function duration(sec?: number) { if (!sec) return ''; const m = Math.floor(sec / 60), s = Math.round(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+export function episodeLabel(v: Video) { return [v.arc, v.night ? `Night ${v.night}` : null, v.part && v.arc ? `Part ${v.part}` : null].filter(Boolean).join(' · '); }

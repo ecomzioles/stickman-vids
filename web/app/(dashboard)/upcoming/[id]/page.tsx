@@ -1,0 +1,51 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ActionButton, Countdown, Player } from '@/components/Client';
+import { StatusChip } from '@/components/Cards';
+import { cancelRequest, moveVideo, postNow, setHold } from '@/app/actions';
+import { loadAll } from '@/lib/db';
+import { duration, episodeLabel, findVideo, nextCheckAt, requestFor, styleLabel, upcoming } from '@/lib/model';
+import { dateTime, time } from '@/lib/time';
+
+export default async function UpcomingVideo({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { data, fetchedAt: now } = await loadAll();
+  const v = findVideo(data, id);
+  if (!v) notFound();
+  if (v.status === 'posted') return <p>This video is already posted. <Link href={`/posted/${id}`}>See it in Posted</Link>.</p>;
+  const req = requestFor(data, id);
+  const list = upcoming(data).filter((x) => x.status === 'scheduled');
+  const i = list.findIndex((x) => x.id === id);
+  return (
+    <div className="stack-lg">
+      <Link href="/upcoming" className="back">← Upcoming</Link>
+      <div className="detail">
+        <Player src={v.previewUrl} poster={v.posterUrl} title={v.title} />
+        <div className="stack">
+          <div><div className="eyebrow">{episodeLabel(v)}</div><h1 className="title">{v.title}</h1></div>
+          <dl className="facts">
+            <div><dt>Posts</dt><dd>{v.slotAt ? <>{dateTime(v.slotAt)} · <Countdown to={v.slotAt} now={now} /></> : 'No slot'}</dd></div>
+            <div><dt>Status</dt><dd>{req ? <span className="chip chip-posting">Queued to post at {time(nextCheckAt(now))}</span> : <StatusChip status={v.status} />}</dd></div>
+            <div><dt>Length</dt><dd>{duration(v.runtimeSec)}</dd></div>
+            <div><dt>Look</dt><dd>{styleLabel(v.style)}</dd></div>
+            <div><dt>YouTube</dt><dd>{v.platforms.youtube?.id ? <a href={v.platforms.youtube.url} target="_blank" rel="noreferrer">Uploaded, goes public at the slot</a> : 'Uploads in the 08:00 morning run'}</dd></div>
+          </dl>
+          <div className="actions">
+            {req
+              ? <ActionButton action={cancelRequest} args={[req.id, id]} tone="default">Cancel post now</ActionButton>
+              : <ActionButton action={postNow} args={[id]} tone="primary" confirm={`Post "${v.title}" at the next check (${time(nextCheckAt(now))})?`}>Post now</ActionButton>}
+            {v.status === 'held'
+              ? <ActionButton action={setHold} args={[id, false]}>Release hold</ActionButton>
+              : <ActionButton action={setHold} args={[id, true]}>Hold</ActionButton>}
+            <ActionButton action={moveVideo} args={[id, -1]} disabled={i <= 0} title="Swap with the video before it">Move earlier</ActionButton>
+            <ActionButton action={moveVideo} args={[id, 1]} disabled={i < 0 || i >= list.length - 1} title="Swap with the video after it">Move later</ActionButton>
+          </div>
+          <p className="hint">Post now sends it to Instagram at the next hourly check, and to YouTube too when YouTube&apos;s daily upload limit allows. Hold stops it posting until you release it.</p>
+          {v.synopsis && <section><h2 className="h2">Story</h2><p>{v.synopsis}</p></section>}
+          {v.rules.length > 0 && <section><h2 className="h2">Rules</h2><ol className="rules">{v.rules.map((r) => <li key={r.n}>{r.text}</li>)}</ol></section>}
+          {v.teaser && <section><h2 className="h2">Ends with</h2><p className="muted">&ldquo;{v.teaser}&rdquo;</p></section>}
+        </div>
+      </div>
+    </div>
+  );
+}

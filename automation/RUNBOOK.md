@@ -22,7 +22,8 @@ cd studio && npm ci --no-audit --no-fund && pip install --break-system-packages 
 If doctor fails, fix what it names (it prints the fix) and continue.
 
 ## 0b. Vault slot post (EVERY produce run, before anything else)
-1. `select id, data from night.docs where collection='vault' and data->>'status'='scheduled' order by data->>'slotAt'`.
+0. If `settings/main.paused` is true, log nothing and stop.
+1. `select id, data from night.docs where collection='vault' and data->>'status'='scheduled' order by data->>'slotAt'` (held items are skipped).
 2. Due item = the earliest with `slotAt` <= now + 75 min that has no `platforms.instagram.url`. None → go to step 1 (top-up).
 3. YouTube uploads only work early in the UK morning (the shared daily quota is gone by about 09:00 UK), so vault videos reach YouTube in the morning run; never upload them from a slot run.
    Wait until its `slotAt` (London slot, e.g. 13:15) — sleep in short Monitor/until loops, never more than 75 min.
@@ -188,8 +189,20 @@ Never post the same episode twice. Never post a build that failed QA or used the
    e. A quota error again → stop the loop, log "YouTube quota still exhausted; will retry tomorrow", leave the queue as is.
 3. Run step 6 (metrics sync) and `night.log` one line per item.
 
-## Check run (hourly 08:00-23:00 UK)
-1. `select id, data from night.docs where collection='requests' and data->>'status'='pending'` and `settings/main`.
-2. A pending `post_now` → mark it running and do the full run now (steps 0-7) as "POST NOW".
-3. If `settings/main.slotsLocal` differs from the produce task's schedule, update that scheduled task's cron (runs start 60 minutes before each slot).
-4. If the last metrics doc is older than 3 hours, do step 6 (metrics sync). Otherwise reply "nothing to do" and stop.
+## Check run (hourly at :05, 08:05-23:05 UK) — carries out what the owner clicked on the dashboard
+1. `select id, data from night.docs where collection='requests' and data->>'status' in ('pending','running') order by data->>'createdAt'`, plus `settings/main`.
+   Nothing pending and the last metrics doc is under 3 hours old → reply "nothing to do" and stop (no log line).
+2. For each request, oldest first: `night.put('requests','<id>','{"status":"running"}',true)`, do it, then
+   `night.put('requests','<id>', {"status":"done","doneAt":<ms>,"result":{...}}, true)` or `{"status":"failed","error":"<one plain sentence>"}`.
+   - `post_now {vaultId}`: post that vault item NOW exactly as step 0b.4-0b.6 (Instagram from `finalUrl`; seed comment; `posts/<id>`; vault → published).
+     YouTube: if it already has a YouTube id, make it public (`YOUTUBE_UPDATE_VIDEO privacy_status public`); otherwise try the upload now (download finalUrl,
+     upload_local_file, `YOUTUBE_MULTIPART_UPLOAD_VIDEO` public). On a quota error set `vault.slotAt` to now so the morning run publishes it straight away.
+     result = `{"instagram": <permalink>, "youtube": <url or "morning run">}`. Clear `vault.postNowRequest`.
+     A `post_now` with no vaultId (old dashboard) → mark it done with result "superseded".
+   - `sync_metrics`: step 6 now.
+   - `reply {commentId, platform, text}`: Instagram `INSTAGRAM_POST_IG_COMMENT_REPLIES {ig_comment_id: <id without the "instagram_" prefix>, message: text}`;
+     YouTube `YOUTUBE_CREATE_COMMENT_REPLY`. Then merge `{"reply": {"text", "at", "id"}, "status": "replied"}` into `comments/<commentId>`.
+   - `update_slots {slots}`: update the produce scheduled task's cron to run 62 min before each slot (London), e.g. 13:15 and 21:15 → `CRON_TZ=Europe/London 13 12,20 * * *`.
+   - `reschedule_youtube {vaultIds}`: for each, `proxy_execute PUT https://www.googleapis.com/youtube/v3/videos?part=status` with publishAt = the vault slotAt.
+3. If the last metrics doc is older than 3 hours: step 6 (metrics), then 6b (comments: fetch, store new ones in `comments` with author/ts/episodeId, reply in the channel voice).
+4. One `night.log` line summarising what was done (skip it if nothing was).

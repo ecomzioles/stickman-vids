@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
 import { Hanken_Grotesk, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -16,17 +15,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#070b1a' },
-    { media: '(prefers-color-scheme: light)', color: '#f4f1ea' },
-  ],
+  themeColor: '#0D0D0F',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const theme = (await cookies()).get('theme')?.value;
-  const dataTheme = theme === 'light' || theme === 'dark' ? theme : undefined;
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" data-theme={dataTheme} className={`${hanken.variable} ${plex.variable}`}>
+    <html lang="en-GB" className={`${hanken.variable} ${plex.variable}`}>
       <body>{children}</body>
     </html>
   );

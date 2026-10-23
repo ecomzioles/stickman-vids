@@ -10,7 +10,7 @@ export const ALL_COLLECTIONS: CollectionName[] = [
   'settings', 'series', 'arcs', 'posts', 'metrics', 'log', 'ytqueue', 'ideas', 'requests', 'notes',
   'vault', 'bible', 'ledger', 'guard', 'comments', 'actions', 'polls', 'retention', 'abtests', 'costs', 'health', 'sounds',
 ];
-export const WRITABLE = ['settings', 'ideas', 'requests', 'notes'] as const;
+export const WRITABLE = ['settings', 'ideas', 'requests', 'notes', 'vault', 'comments'] as const;
 export const REMOVABLE = ['ideas', 'requests', 'notes'] as const;
 export type Writable = (typeof WRITABLE)[number];
 export type Removable = (typeof REMOVABLE)[number];
