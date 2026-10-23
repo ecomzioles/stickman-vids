@@ -3,7 +3,7 @@ Run after episodes change: python3 automation/web_scripts.py"""
 import json, glob, os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = {}
-for f in sorted(glob.glob(os.path.join(root, 'studio', 'episodes', 'hf-*.json'))):
+for f in sorted(glob.glob(os.path.join(root, 'studio', 'episodes', 'hf-*.json')) + glob.glob(os.path.join(root, 'studio', 'episodes', 'g-*.json'))):
     e = json.load(open(f)); eid = os.path.basename(f)[:-5]
     clean = lambda t: re.sub(r'\{[^}]*\}', '', t).strip()
     out[eid] = {
