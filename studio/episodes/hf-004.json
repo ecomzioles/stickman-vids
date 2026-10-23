@@ -1,0 +1,343 @@
+{
+ "series": {
+  "tag": "THE NIGHT PORTER",
+  "night": 4,
+  "unit": "ROOM 9",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "complete",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "cyan",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "nightshift",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "Room nine does not exist.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.lock",
+   "vo": "Room nine does not exist. It just called reception, and the desk phone is still blinking.",
+   "clock": "1:15",
+   "phone": {
+    "notification": {
+     "from": "ROOM 9",
+     "text": "Missed call (2)"
+    }
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You are the new night porter at the Halden Hotel, on your first shift alone.",
+   "clock": "1:15",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "The day manager left a note taped to the till. Three rules, underlined twice.",
+   "clock": "1:16",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "hallway",
+   "vo": "Rule one. There is no room nine. Never send anyone to it.",
+   "clock": "1:16",
+   "ruleChip": {
+    "n": 1,
+    "text": "THERE IS NO ROOM 9"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "elevator",
+   "vo": "Rule two. After two, the lift never goes to the basement.",
+   "clock": "1:17",
+   "ruleChip": {
+    "n": 2,
+    "text": "NO BASEMENT AFTER 2"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Rule three. If a guest arrives after three, give them key zero and do not look up.",
+   "clock": "1:17",
+   "ruleChip": {
+    "n": 3,
+    "text": "LATE GUEST GETS KEY 0"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "You walk every corridor for seven minutes. Rooms eight and ten sit side by side. No nine.",
+   "clock": "1:24",
+   "clockReason": "you spend seven minutes walking the corridors looking for room nine",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "phone.lock",
+   "vo": "Back at the desk, the phone rings again. The screen says room nine.",
+   "clock": "1:25",
+   "phone": {
+    "notification": {
+     "from": "ROOM 9",
+     "text": "Incoming call"
+    }
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "You let it ring out. Rule one says there is no room nine, so nobody is calling.",
+   "clock": "1:25",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "At 1:33 the ringing stops, and someone knocks on the staff door behind the desk.",
+   "clock": "1:33",
+   "clockReason": "the phone rings on and off for eight minutes",
+   "rehook": true,
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "behind",
+     "cause": "whatever lives in room nine is checking whether the porter will open up"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "behind",
+     "cause": "whatever lives in room nine is checking whether the porter will open up"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "doorSide",
+   "vo": "A man's voice says he is in room nine, and his key has stopped working.",
+   "clock": "1:34",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "doorSide",
+   "vo": "You tell him there is no room nine. He laughs, and says, there is now.",
+   "clock": "1:34",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "elevator",
+   "vo": "At ten past two, the lift starts moving on its own. Floor one. Ground. Basement.",
+   "clock": "2:10",
+   "clockReason": "the hotel goes quiet for over half an hour",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "elevator",
+   "vo": "Rule two. The lift never goes down after two. You hit the stop button and hold it.",
+   "clock": "2:11",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "stairwell",
+   "vo": "From the shaft below, a service bell rings. Something down there is calling the lift.",
+   "clock": "2:12",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "door",
+   "vo": "At 3:04 the front bell rings. A guest, soaked through, with no luggage.",
+   "clock": "3:04",
+   "clockReason": "you hold the stop button for nearly an hour",
+   "rehook": true,
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "a late guest arrives exactly as the rules warned"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "close",
+     "cause": "a late guest arrives exactly as the rules warned"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "face",
+   "vo": "Rule three. Late guests get key zero. You slide it across and keep your eyes down.",
+   "clock": "3:04",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "hallway",
+   "vo": "Their shoes leave wet prints down the corridor, to where rooms eight and ten meet.",
+   "clock": "3:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "scene": "black",
+   "vo": "Then you hear a door close that was never there.",
+   "clock": "3:05",
+   "pauseSec": 0.7
+  },
+  {
+   "id": "s20",
+   "scene": "phone.lock",
+   "vo": "The desk phone lights up one last time. Room nine. Checked in, thank you.",
+   "clock": "3:06",
+   "phone": {
+    "notification": {
+     "from": "ROOM 9",
+     "text": "Checked in. Thank you."
+    }
+   }
+  },
+  {
+   "id": "s21",
+   "scene": "face",
+   "vo": "In the guest book, under room nine, the name is written in your handwriting.",
+   "clock": "3:07",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "KNOCK ON ROOM 9?",
+  "vo": "Would you go and knock on room nine? Knock, or stay at the desk?",
+  "a": {
+   "label": "KNOCK",
+   "icon": "fist",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, a babysitter finds out why the monitor knows your voice."
+ }
+}

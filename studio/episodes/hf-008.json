@@ -1,0 +1,355 @@
+{
+ "series": {
+  "tag": "THE COUNTDOWN",
+  "night": 8,
+  "unit": "FLOOR 9",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "complete",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "terminal",
+   "locationSet": "apartment",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "Rule one: when the alarm counts down, stay inside.",
+  "pattern": "ruleFirst"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "Rule one: when the alarm counts down, stay inside. It is printed on the back of your door.",
+   "clock": "4:10",
+   "ruleChip": {
+    "n": 1,
+    "text": "COUNTDOWN? STAY INSIDE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "switch",
+   "vo": "At ten past four, the fire alarm starts. Then a calm voice. Ten. Nine. Eight.",
+   "clock": "4:10",
+   "fx": [
+    {
+     "name": "flashRed",
+     "at": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "You live on floor nine of Carrow Tower. You never noticed that notice before tonight.",
+   "clock": "4:10",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "door",
+   "vo": "Rule two. A real alarm never counts. A real alarm just rings.",
+   "clock": "4:11",
+   "ruleChip": {
+    "n": 2,
+    "text": "REAL ALARMS DON'T COUNT"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "doorSide",
+   "vo": "Rule three. Whoever comes to the door, the chain stays on.",
+   "clock": "4:11",
+   "ruleChip": {
+    "n": 3,
+    "text": "THE CHAIN STAYS ON"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "hallway",
+   "vo": "Through the wall, your neighbours' doors open. Feet on the stairs. Lots of feet.",
+   "clock": "4:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "The voice reaches one. Then it says thank you, and every footstep stops at once.",
+   "clock": "4:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "black",
+   "vo": "No more feet. No voices. The stairwell has gone completely quiet.",
+   "clock": "4:13",
+   "pauseSec": 0.6,
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "At 4:19, three knocks. Mrs Doyle from next door says the stairs are clear. Come down.",
+   "clock": "4:19",
+   "clockReason": "you stand at the spyhole for six minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the thing in the stairwell sends the neighbours back for anyone who stayed"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the thing in the stairwell sends the neighbours back for anyone who stayed"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the thing in the stairwell sends the neighbours back for anyone who stayed"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "doorSide",
+   "vo": "Rule three. You open it on the chain. Her slippers are on the wrong feet.",
+   "clock": "4:19",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "She smiles too wide and pushes her face into the gap. Let me in, love. It is cold down there.",
+   "clock": "4:20",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "You shut the door on her fingers. They do not bleed. They just bend.",
+   "clock": "4:20",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w3"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "switch",
+   "vo": "At 4:26 the alarm starts again. The voice begins at ten, and it sounds like you.",
+   "clock": "4:26",
+   "clockReason": "the building stays dark and silent for six minutes",
+   "fx": [
+    {
+     "name": "flashRed",
+     "at": "w6"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "Rule two. A real alarm never counts. You sit on the floor and cover your ears.",
+   "clock": "4:26",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "door",
+   "vo": "Knocking from every door on the landing, all in time with the count.",
+   "clock": "4:27",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "every flat that left is now knocking for the ones still inside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "every flat that left is now knocking for the ones still inside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "every flat that left is now knocking for the ones still inside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "every flat that left is now knocking for the ones still inside"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "Three. Two. One. Rule one held. You stayed inside.",
+   "clock": "4:27",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "window",
+   "vo": "At 5:58 a real fire engine pulls up, blue lights, no countdown. It just rings.",
+   "clock": "5:58",
+   "clockReason": "you stay on the floor until the first fire engine arrives near dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "stairwell",
+   "vo": "A firefighter leads you down nine floors. Every flat on the way is open and empty.",
+   "clock": "6:10",
+   "clockReason": "the firefighters take twelve minutes to reach floor nine",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "scene": "street",
+   "vo": "In the car park she reads the list of residents. Your name is already ticked off.",
+   "clock": "6:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "scene": "face",
+   "vo": "Ticked out at 4:11, by a voice that sounded exactly like yours.",
+   "clock": "6:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "STAY OR LEAVE?",
+  "vo": "When the voice counts down, do you stay, or do you leave?",
+  "a": {
+   "label": "STAY",
+   "icon": "hide",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who moved into the empty flat on floor nine."
+ }
+}

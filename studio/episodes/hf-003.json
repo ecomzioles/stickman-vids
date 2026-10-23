@@ -1,0 +1,429 @@
+{
+ "series": {
+  "tag": "THE BUILDING",
+  "night": 3,
+  "unit": "APT 12B",
+  "nextTime": "9:15 PM",
+  "part": 3,
+  "arc": "complete",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "apartment",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "drone",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You hid, and the knocking followed you inside.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "closet",
+   "vo": "You hid, and the knocking followed you inside. It is coming from the back wall of the closet.",
+   "clock": "3:02",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ],
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w9",
+     "side": "close",
+     "cause": "the building is testing which wall you are hiding behind"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "close",
+     "cause": "the building is testing which wall you are hiding behind"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "close",
+     "cause": "the building is testing which wall you are hiding behind"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Then your sister's voice, soft through the plaster. Let me in. It is freezing up here.",
+   "clock": "3:02",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "Your phone buzzes. Rule one again, in capitals. Do not answer knocking.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 1,
+    "text": "DO NOT ANSWER KNOCKING"
+   },
+   "phone": {
+    "contact": {
+     "name": "The Building"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "DO NOT ANSWER KNOCKING.",
+      "at": "w5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "closet",
+   "vo": "You bite your sleeve and say nothing. Rule one holds, and the knocking stops.",
+   "clock": "3:03",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "phone.thread",
+   "vo": "A second text, from the same contact. I wrote the rules. You know my handwriting.",
+   "clock": "3:05",
+   "phone": {
+    "thread": [
+     {
+      "dir": "in",
+      "text": "I wrote the rules.",
+      "at": "w6"
+     },
+     {
+      "dir": "in",
+      "text": "You know my handwriting.",
+      "at": "w10"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "mirror",
+   "vo": "The fogged mirror on the stairs flashes back into your head. Three letters. M. I. A.",
+   "clock": "3:06",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Mia. Your sister. She rented this flat last winter, and nobody has heard from her since.",
+   "clock": "3:06",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w9"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "black",
+   "vo": "The voice in the wall is not her. But the texts are.",
+   "clock": "3:06",
+   "pauseSec": 0.6,
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "phone.thread",
+   "vo": "She sends rule two. Only one exit is real. It is the one already open.",
+   "clock": "3:08",
+   "ruleChip": {
+    "n": 2,
+    "text": "ONLY ONE EXIT IS REAL"
+   },
+   "phone": {
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Only one exit is real.",
+      "at": "w4"
+     },
+     {
+      "dir": "in",
+      "text": "The one already open.",
+      "at": "w10"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "You crawl out of the closet. The front door is shut. The kitchen window is shut.",
+   "clock": "3:08",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "doorSide",
+   "vo": "For six minutes you test every door. All of them are locked from the outside.",
+   "clock": "3:14",
+   "clockReason": "you spend six minutes testing every door in the flat",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "Then the knocking moves to the front door. Faster now. It knows you are awake.",
+   "clock": "3:14",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the building wants you to answer before Mia can guide you out"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the building wants you to answer before Mia can guide you out"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the building wants you to answer before Mia can guide you out"
+    }
+   ],
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "phone.thread",
+   "vo": "Mia types rule three. If you say your name, it gets your face.",
+   "clock": "3:15",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER SAY YOUR NAME"
+   },
+   "phone": {
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Never say your name.",
+      "at": "w5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "The voice outside starts guessing. Sam. Alex. Each guess closer to your name. You stay silent.",
+   "clock": "3:16",
+   "payoff": [
+    3
+   ],
+   "rehook": true,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "bedroom",
+   "vo": "It guesses for twenty minutes. Then every light in the flat comes on at once.",
+   "clock": "3:40",
+   "clockReason": "the voice keeps guessing names for twenty minutes",
+   "fx": [
+    {
+     "name": "lightOn",
+     "at": "w9"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sitUp",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "window",
+   "vo": "Through the glass, the sky over the car park is turning grey. Dawn is close.",
+   "clock": "3:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "phone.thread",
+   "vo": "Mia's last text. The window was never locked. It only looks shut from inside.",
+   "clock": "3:41",
+   "phone": {
+    "thread": [
+     {
+      "dir": "in",
+      "text": "The window was never locked.",
+      "at": "w4"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s18",
+   "scene": "window",
+   "vo": "Rule two. One exit is real, the one already open. You push the window, and it swings out.",
+   "clock": "3:42",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "scene": "stairwell",
+   "vo": "The fire escape is wet and cold, and it is real. You climb down twelve floors.",
+   "clock": "3:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "scene": "street",
+   "vo": "On the pavement you look up. There are thirteen rows of windows now.",
+   "clock": "3:50",
+   "clockReason": "the climb down twelve wet floors takes seven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "scene": "building",
+   "vo": "One window on the thirteenth floor is lit. Your sister is standing in it, waving goodbye.",
+   "clock": "3:50",
+   "params": {}
+  },
+  {
+   "id": "s22",
+   "scene": "phone.lock",
+   "vo": "Your phone lights up one last time. The Building has listed your flat. Vacancy, 12B.",
+   "clock": "3:51",
+   "phone": {
+    "notification": {
+     "from": "THE BUILDING",
+     "text": "Vacancy: APT 12B."
+    }
+   }
+  }
+ ],
+ "poll": {
+  "question": "GO BACK FOR MIA?",
+  "vo": "Would you go back in for her? Go back, or never?",
+  "a": {
+   "label": "GO BACK",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, a hotel night porter finds out what is in room nine."
+ }
+}

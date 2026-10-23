@@ -1,0 +1,109 @@
+{
+  "tag": "THE BUILDING",
+  "unit": "APT 12B",
+  "premise": "A tenant who lives alone in APT 12B receives rules by text from a contact saved as The Building, and must survive the night inside it.",
+  "world": {
+    "place": "a twelve-storey apartment block, APT 12B on floor twelve",
+    "time": "one night, from 2:14 AM until dawn",
+    "possible": "ordinary physics; the building can add floors, rewrite rules by text and imitate voices through doors",
+    "others": "other tenants are asleep or absent; a voice that sounds like your sister"
+  },
+  "entity": {
+    "what": "The Building itself, something that lives in its walls",
+    "wants": "a tenant who breaks a rule, to keep them forever",
+    "can": [
+      "send texts from the contact The Building",
+      "add a thirteenth floor",
+      "imitate voices through doors",
+      "write in mirror fog"
+    ],
+    "cannot": [
+      "open a door you hold shut",
+      "enter a lit room",
+      "follow you out at dawn"
+    ]
+  },
+  "ruleSystem": [
+    {
+      "n": 1,
+      "rule": "NEVER PRESS 13",
+      "author": "the previous tenant of 12B",
+      "trueReason": "floor thirteen is where the building keeps the tenants it took",
+      "ifBroken": "the lift opens on floor thirteen"
+    },
+    {
+      "n": 2,
+      "rule": "DO NOT ANSWER KNOCKING",
+      "author": "the previous tenant",
+      "trueReason": "answering lets the voice choose a body",
+      "ifBroken": "the voice gets your face"
+    },
+    {
+      "n": 3,
+      "rule": "ONLY ONE EXIT IS REAL",
+      "author": "the previous tenant",
+      "trueReason": "the building builds a false exit for every true one",
+      "ifBroken": "you leave into the building again"
+    },
+    {
+      "n": 4,
+      "rule": "DO NOT LOOK AT THE LANDING",
+      "author": "the previous tenant",
+      "trueReason": "the landing between seven and eight is the building's mouth",
+      "ifBroken": "you lose the floor you are on"
+    }
+  ],
+  "protagonist": {
+    "role": "the tenant of APT 12B, who lives alone",
+    "want": "to reach the street before dawn",
+    "flaw": "trusts familiar voices",
+    "fear": "being trapped somewhere no one will look"
+  },
+  "canon": [
+    {
+      "fact": "The rules arrive as texts from a contact saved as The Building",
+      "episode": 1
+    },
+    {
+      "fact": "The lift only goes to twelve, but on night one a glowing thirteen appeared",
+      "episode": 1
+    },
+    {
+      "fact": "Knocking started at 2:40 and the voice sounded exactly like your sister",
+      "episode": 1
+    },
+    {
+      "fact": "You chose the stairs",
+      "episode": 2
+    },
+    {
+      "fact": "A new rule: never look at the landing between floors seven and eight",
+      "episode": 2
+    },
+    {
+      "fact": "A fogged mirror on the stairwell wall began writing letters",
+      "episode": 2
+    },
+    {
+      "fact": "A door opened behind you and something knocked from the other side; the phone offered RUN or HIDE",
+      "episode": 2
+    }
+  ],
+  "openThreads": [
+    {
+      "thread": "Who wrote the rules?",
+      "openedIn": 1,
+      "plannedPayoffNight": 3
+    },
+    {
+      "thread": "What waits on floor thirteen?",
+      "openedIn": 1,
+      "plannedPayoffNight": 3
+    },
+    {
+      "thread": "What was the mirror writing?",
+      "openedIn": 2,
+      "plannedPayoffNight": 3
+    }
+  ]
+}

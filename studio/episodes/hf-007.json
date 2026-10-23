@@ -1,0 +1,333 @@
+{
+ "series": {
+  "tag": "THE TAPE",
+  "night": 7,
+  "unit": "YOUR LOFT",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "complete",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "paper",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "The tape shows your kitchen, four minutes from now.",
+  "pattern": "countdown"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "The tape shows your kitchen, four minutes from now. On screen the clock says 3:02. Yours says 2:58.",
+   "clock": "2:58",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sitUp",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "door",
+   "vo": "It came this afternoon in a padded envelope, with your address and no stamp.",
+   "clock": "2:58",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Three rules on the label, in black marker. Rule one. Watch it to the end.",
+   "clock": "2:59",
+   "ruleChip": {
+    "n": 1,
+    "text": "WATCH IT TO THE END"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "mirror",
+   "vo": "Rule two. Never pause it on a face.",
+   "clock": "2:59",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER PAUSE ON A FACE"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule three. Whatever the tape shows you doing, you do it too.",
+   "clock": "2:59",
+   "ruleChip": {
+    "n": 3,
+    "text": "COPY WHAT YOU SEE"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "On screen, you stand and close the kitchen blind. So you do. Rule three.",
+   "clock": "3:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "The tape you sits back down. Behind it, the loft hatch in the ceiling slides open.",
+   "clock": "3:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "bedroom",
+   "vo": "Your clock turns 3:02. Above you, in the real ceiling, something slides.",
+   "clock": "3:02",
+   "rehook": true,
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w8"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sitUp",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "A face is looking down from the hatch on screen. Rule two. You do not pause it.",
+   "clock": "3:02",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "Knock. Knock. On the hatch, from above, in the same slow rhythm as the tape.",
+   "clock": "3:03",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w0",
+     "side": "behind",
+     "cause": "whatever lives in the loft wants the tape stopped before the end"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "behind",
+     "cause": "whatever lives in the loft wants the tape stopped before the end"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "On screen, you walk to the front door and step outside. You never look back.",
+   "clock": "3:04",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "So you walk to the door with the remote still in your hand.",
+   "clock": "3:04",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "street",
+   "vo": "You step out into the cold. Behind you, the hatch drops open, and something lands in the hall.",
+   "clock": "3:05",
+   "rehook": true,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "It knocks on the door you just closed. From inside. It wants you back in.",
+   "clock": "3:06",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the loft thing needs you inside to take your place on the tape"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the loft thing needs you inside to take your place on the tape"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the loft thing needs you inside to take your place on the tape"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "window",
+   "vo": "Through the window, the telly is still playing. Rule one. Watch it to the end.",
+   "clock": "3:06",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "window",
+   "vo": "The last shot is your empty sofa. A figure in your clothes sits down on it.",
+   "clock": "3:07",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "face",
+   "vo": "It turns to the camera. It is wearing your face, and it is smiling.",
+   "clock": "3:07",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "black",
+   "vo": "The tape ends in snow.",
+   "clock": "3:08",
+   "pauseSec": 0.9
+  },
+  {
+   "id": "s19",
+   "scene": "street",
+   "vo": "Twelve minutes later your phone buzzes. A delivery notice. A tape, for your neighbour.",
+   "clock": "3:20",
+   "clockReason": "you stand on the pavement for twelve minutes before your phone buzzes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "standHoldPhone",
+     "face": "shock"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WARN OR WATCH?",
+  "vo": "Would you warn your neighbour, or watch their tape first? Warn, or watch?",
+  "a": {
+   "label": "WARN",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WATCH",
+   "icon": "eye",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out why the fire alarm counts down."
+ }
+}

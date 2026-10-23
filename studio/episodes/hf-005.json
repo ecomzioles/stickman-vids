@@ -1,0 +1,365 @@
+{
+ "series": {
+  "tag": "THE MONITOR",
+  "night": 5,
+  "unit": "THE NURSERY",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "complete",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "red",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "tall",
+   "bed": "wind",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "The baby monitor said your name, in your voice.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "The baby monitor said your name, in your voice. You have not spoken since the parents left.",
+   "clock": "1:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "window",
+   "vo": "You are babysitting for the Okafors, in a farmhouse cut off by snow.",
+   "clock": "1:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "A text from the mother. Read the list on the fridge. All of it, please.",
+   "clock": "1:41",
+   "phone": {
+    "contact": {
+     "name": "Mrs Okafor"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Read the fridge list. All of it.",
+      "at": "w4"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never answer the monitor, whatever it says.",
+   "clock": "1:41",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER ANSWER THE MONITOR"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule two. The nursery door stays shut until morning. The baby sleeps through.",
+   "clock": "1:42",
+   "ruleChip": {
+    "n": 2,
+    "text": "THE NURSERY STAYS SHUT"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "stairwell",
+   "vo": "Rule three. If the lights go out, count the stairs. There are fourteen.",
+   "clock": "1:42",
+   "ruleChip": {
+    "n": 3,
+    "text": "COUNT THE STAIRS: 14"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "bedroom",
+   "vo": "For eight minutes you read the list again. Then the monitor crackles.",
+   "clock": "1:50",
+   "clockReason": "you read the list over and over for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sitUp",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Your own voice, through the speaker, says please come up. I am scared up here.",
+   "clock": "1:50",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "You put a hand over your mouth. Rule one. Never answer the monitor.",
+   "clock": "1:51",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "At 1:58 the knocking starts. Not at the front door. On the nursery door, from inside.",
+   "clock": "1:58",
+   "clockReason": "the monitor goes silent for seven minutes",
+   "rehook": true,
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the thing in the nursery needs the door opened from outside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "the thing in the nursery needs the door opened from outside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "close",
+     "cause": "the thing in the nursery needs the door opened from outside"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "A tiny fist, then a bigger one, then a fist far too high for a baby.",
+   "clock": "1:58",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "Rule two. The nursery stays shut. You lean your back against the door and wait.",
+   "clock": "1:59",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "At 2:14 the power goes. Every light in the house, all at once.",
+   "clock": "2:14",
+   "clockReason": "you hold the nursery door shut for fifteen minutes",
+   "fx": [
+    {
+     "name": "blackout",
+     "at": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "stairwell",
+   "vo": "Rule three. Count the stairs. You go down in the dark, counting under your breath.",
+   "clock": "2:15",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "stairwell",
+   "vo": "Thirteen. Fourteen. Your foot finds a fifteenth step, and it is warm.",
+   "clock": "2:16",
+   "rehook": true,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "You freeze. Something below you breathes in every time you breathe out.",
+   "clock": "2:16",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "door",
+   "vo": "Then three knocks on the front door. Headlights through the frosted glass.",
+   "clock": "2:17",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the voice wants you to walk down past the fifteenth step"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the voice wants you to walk down past the fifteenth step"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the voice wants you to walk down past the fifteenth step"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "phone.lock",
+   "vo": "Your phone buzzes. Mrs Okafor. We are still stuck at the airport. Why?",
+   "clock": "2:17",
+   "phone": {
+    "notification": {
+     "from": "MRS OKAFOR",
+     "text": "Still at the airport. Why?"
+    }
+   }
+  },
+  {
+   "id": "s19",
+   "scene": "stairwell",
+   "vo": "You count back up. Fourteen. You sit against the nursery door until dawn.",
+   "clock": "2:18",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "scene": "window",
+   "vo": "At 6:40 the snowplough lights reach the house. The stairs count fourteen again.",
+   "clock": "6:40",
+   "clockReason": "you stay against the nursery door until the snowplough comes at dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "scene": "bedroom",
+   "vo": "On the kitchen table, the monitor whispers one last thing. Thank you for keeping me in.",
+   "clock": "6:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "OPEN THE NURSERY?",
+  "vo": "Would you have opened the nursery door? Open it, or keep it shut?",
+  "a": {
+   "label": "OPEN IT",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "KEEP IT SHUT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what keeps spinning in machine six."
+ }
+}

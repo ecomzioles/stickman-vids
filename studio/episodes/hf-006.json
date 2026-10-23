@@ -1,0 +1,330 @@
+{
+ "series": {
+  "tag": "THE LAUNDRETTE",
+  "night": 6,
+  "unit": "MACHINE 6",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "complete",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "service",
+   "transitionPack": "glitch",
+   "character": "hoodie",
+   "bed": "pulse",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "At two the laundrette locks, with you still inside.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "At two the laundrette locks, with you still inside. The shutter is already halfway down.",
+   "clock": "1:58",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "window",
+   "vo": "You only came to dry one load. The sign in the window says open all night.",
+   "clock": "1:58",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "door",
+   "vo": "The shutter hits the floor at two exactly. A laminated card drops through the slot.",
+   "clock": "2:00",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w5"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never open machine six, even if it stops.",
+   "clock": "2:00",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER OPEN MACHINE 6"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "mirror",
+   "vo": "Rule two. Do not look at the mirror while the dryers run.",
+   "clock": "2:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "NO MIRROR WHILE DRYERS RUN"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "Rule three. If the strip lights die, stand still until they come back.",
+   "clock": "2:01",
+   "ruleChip": {
+    "n": 3,
+    "text": "LIGHTS OUT? STAND STILL"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "closet",
+   "vo": "Seven minutes later, machine six starts on its own. Nobody put anything in it.",
+   "clock": "2:08",
+   "clockReason": "you wait seven minutes on the bench for your dryer",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sitUp",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Through the glass, something dark is turning. Sleeves. A hood. A face pressed flat.",
+   "clock": "2:09",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "It stops, and knocks, from inside the drum. Like it wants the door opened.",
+   "clock": "2:12",
+   "clockReason": "the drum spins for three minutes before it stops",
+   "rehook": true,
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "whoever is trapped in machine six wants someone to swap places"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "whoever is trapped in machine six wants someone to swap places"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "close",
+     "cause": "whoever is trapped in machine six wants someone to swap places"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule one. Never open machine six. You back away until you hit the bench.",
+   "clock": "2:12",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "mirror",
+   "vo": "At 2:20 every dryer starts at once. In the mirror, something moves behind you.",
+   "clock": "2:20",
+   "clockReason": "your own dryer finishes its cycle eight minutes later",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w5"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule two. You keep your eyes on the floor tiles and count the cracks.",
+   "clock": "2:20",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "At 2:31 the strip lights die. The dryers stop. The dark smells of warm cotton.",
+   "clock": "2:31",
+   "clockReason": "the dryers run for eleven minutes",
+   "fx": [
+    {
+     "name": "blackout",
+     "at": "w6"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "Rule three. Stand still. Something brushes past your shoulder, folding as it goes.",
+   "clock": "2:31",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "door",
+   "vo": "Behind you, the shutter rattles. A voice says it is the owner, back to check on six.",
+   "clock": "2:32",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the real owner comes back every night to check machine six"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the real owner comes back every night to check machine six"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "switch",
+   "vo": "The lights flicker on. The shutter rises a foot, and a hand slides a new card in.",
+   "clock": "2:33",
+   "fx": [
+    {
+     "name": "lightOn",
+     "at": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "face",
+   "vo": "It says one line. Thank you for not opening it. Your laundry is in machine six.",
+   "clock": "2:33",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "closet",
+   "vo": "You look at the bag by your feet. It is empty. Behind the glass, your hoodie turns slowly.",
+   "clock": "2:34",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "kneel",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "scene": "street",
+   "vo": "You duck under the shutter and leave it there. Some laundry you do not need back.",
+   "clock": "2:35",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "OPEN MACHINE 6?",
+  "vo": "Would you open machine six to get your hoodie back? Open it, or leave it?",
+  "a": {
+   "label": "OPEN IT",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE IT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, a tape with your address shows you who lives in your loft."
+ }
+}

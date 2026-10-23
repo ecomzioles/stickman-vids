@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "episodeId": "example-n2",
+      "arcTag": "THE BUILDING",
+      "part": 2,
+      "at": 1792742000000,
+      "premise": "A tenant who lives alone in APT 12B receives rules by text from a contact saved as The Building, and must survive the night inside it.",
+      "entity": "The Building itself, something that lives in its walls",
+      "rules": [
+        "DO NOT LOOK AT THE LANDING"
+      ],
+      "locations": [
+        "door",
+        "mirror",
+        "phone.lock",
+        "stairwell",
+        "face",
+        "split",
+        "hallway"
+      ],
+      "title": "You chose the stairs",
+      "hook": "You chose the stairs.",
+      "hookPattern": "inversion",
+      "narration": "You chose the stairs. The door shuts behind you, and the light above flickers twice. Your phone lights up again. The building has one more thing to say. Rule one, and it is new. Never look at the landing between floors seven and eight. On the wall, the fog on a small mirror begins to write something, one letter at a time. Behind you, a door opens. Then a knock, from the other side. Knock. Knock. You do not breathe. You do not move at all. You wait for it to stop. Your phone buzzes. Run, or hide. Both options are on the screen. Only one is real. So, what do you do? Do you run, or hide? Follow for night three, at three oh seven.",
+      "kit": {
+        "grade": "midnight",
+        "captionAccent": "amber",
+        "captionEntrance": "pop",
+        "ruleCard": "stamp",
+        "locationSet": "apartment",
+        "transitionPack": "clean",
+        "character": "hoodie",
+        "bed": "drone",
+        "sting": "s1"
+      }
+    },
+    {
+      "episodeId": "example-n1",
+      "arcTag": "THE BUILDING",
+      "part": 1,
+      "at": 1792655600000,
+      "premise": "A tenant who lives alone in APT 12B receives rules by text from a contact saved as The Building, and must survive the night inside it.",
+      "entity": "The Building itself, something that lives in its walls",
+      "rules": [
+        "NEVER PRESS 13",
+        "DO NOT ANSWER KNOCKING",
+        "ONLY ONE EXIT IS REAL"
+      ],
+      "locations": [
+        "elevator",
+        "door",
+        "phone.lock",
+        "face",
+        "bedroom",
+        "split",
+        "phone.thread",
+        "hallway"
+      ],
+      "title": "Your phone is already glowing",
+      "hook": "Imagine you wake up at two fourteen in the morning, and your phone is already glowing.",
+      "hookPattern": "wrongDetail",
+      "narration": "Imagine you wake up at two fourteen in the morning, and your phone is already glowing. One new message. From a number that is saved as, the building. It says, welcome home. You live alone, and you have never been told about any rules. Rule one. Never press the button for floor thirteen. Your elevator only goes to twelve. But tonight, there is a thirteen. And it is glowing. Rule two. If someone knocks, do not answer. Not even if it knows your name. Then it happens. Knock. Knock. Knock. Then you hear it, through the door. It sounds exactly like your sister. Rule three arrives on your phone. The stairs are safe. The elevator is not. Or maybe it is the other way around. So, what do you do? Do you take the stairs, or the elevator? Follow for night two, at two forty one.",
+      "kit": {
+        "grade": "midnight",
+        "captionAccent": "amber",
+        "captionEntrance": "pop",
+        "ruleCard": "stamp",
+        "locationSet": "apartment",
+        "transitionPack": "clean",
+        "character": "hoodie",
+        "bed": "drone",
+        "sting": "s1"
+      }
+    }
+  ]
+}
