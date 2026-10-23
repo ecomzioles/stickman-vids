@@ -43,9 +43,10 @@ function cleanTitle(t: unknown, fallback: string): string {
   return s.split(' | ')[0].replace(/…$/, '').trim();
 }
 
-export function upcoming(c: Collections): Video[] {
+/** Everything not yet posted, in slot order. `playable` keeps only videos with a rendered preview. */
+export function upcoming(c: Collections, opts: { playable?: boolean } = {}): Video[] {
   return raw(c).vault
-    .filter(d => d.data?.status !== 'published' && d.data?.previewUrl)
+    .filter(d => d.data?.status !== 'published' && (!opts.playable || d.data?.previewUrl))
     .map(d => toVideo(d.id, d.data, 'vault'))
     .sort((a, b) => (a.slotAt ?? 9e15) - (b.slotAt ?? 9e15));
 }
@@ -145,6 +146,14 @@ export function nextCheckAt(now: number): number {
   if (t.getHours() < 8) t.setHours(8, 5);
   if (t.getHours() > 23) { t.setDate(t.getDate() + 1); t.setHours(8, 5); }
   return t.getTime() + offset;
+}
+
+export interface Autopilot { ready: number; rendering: number; needsVoice: number; held: number; lastSlot?: number; nextSlot?: number; total: number }
+export function autopilot(c: Collections): Autopilot {
+  const u = upcoming(c);
+  const ready = u.filter(v => v.status === 'scheduled' && v.previewUrl);
+  return { ready: ready.length, rendering: u.filter(v => v.status === 'rendering').length, needsVoice: u.filter(v => v.status === 'needs_voice').length,
+    held: u.filter(v => v.status === 'held').length, nextSlot: ready[0]?.slotAt, lastSlot: u[u.length - 1]?.slotAt, total: u.length };
 }
 
 export const styleLabel = (s?: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');

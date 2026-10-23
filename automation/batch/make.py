@@ -14,8 +14,8 @@ SL = slots(datetime.date(2026, 10, 27), 50)
 out = []
 for i, s in enumerate(stories):
     a, b = SL[2*i], SL[2*i+1]
-    c = SL[2*i+2] if 2*i+2 < len(SL) else b + datetime.timedelta(hours=16)
-    nxt = stories[i+1]['tease'] if i+1 < len(stories) else (FUTURE_TEASES[i+1-len(stories)] if i+1-len(stories) < len(FUTURE_TEASES) else "what the next night brings")
+    c = SL[2*i+2] if 2*i+2 < len(SL) else datetime.datetime(b.year, b.month, b.day, 13, 15) + datetime.timedelta(days=1)
+    nxt = stories[i+1]['tease'] if i+1 < len(stories) else ("what the studio has written next" if len(stories) >= 25 else FUTURE_TEASES[i+1-len(stories)])
     n1, n2 = f"hf-{11+2*i:03d}", f"hf-{12+2*i:03d}"
     def ser(night, part, arc, nslot):
         hh = nslot.hour % 12 or 12

@@ -20,14 +20,14 @@ export function ActionButton<A extends unknown[]>({ action, args, children, tone
   );
 }
 
-export function Player({ src, poster, title }: { src?: string; poster?: string; title: string }) {
+export function Player({ src, poster, title, emptyText }: { src?: string; poster?: string; title: string; emptyText?: string }) {
   const [err, setErr] = useState(false);
   return (
     <div className="player">
       {src && !err ? (
         <video src={src} poster={poster} controls playsInline preload="metadata" aria-label={`Video: ${title}`} onError={() => setErr(true)} />
       ) : (
-        <div className="player-empty">{err ? 'This video file could not be loaded.' : 'No video yet'}</div>
+        <div className="player-empty">{err ? 'This video file could not be loaded.' : emptyText ?? 'No video yet'}</div>
       )}
     </div>
   );

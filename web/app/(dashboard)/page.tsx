@@ -3,13 +3,15 @@ import { Player, ActionButton, Countdown } from '@/components/Client';
 import { VideoRow } from '@/components/Cards';
 import { postNow, refreshStats } from '@/app/actions';
 import { loadAll } from '@/lib/db';
-import { fmt, logLines, nextCheckAt, posted, requestFor, totals, upcoming, videoViews, episodeLabel, PLATFORM_LABEL } from '@/lib/model';
+import { autopilot, settings, fmt, logLines, nextCheckAt, posted, requestFor, totals, upcoming, videoViews, episodeLabel, PLATFORM_LABEL } from '@/lib/model';
 import { relative, when, time } from '@/lib/time';
 
 export default async function Overview() {
   const { data, fetchedAt: now } = await loadAll();
   const t = totals(data);
-  const next = upcoming(data).find((v) => v.status === 'scheduled');
+  const next = upcoming(data, { playable: true }).find((v) => v.status === 'scheduled');
+  const ap = autopilot(data);
+  const s = settings(data);
   const queue = upcoming(data).slice(0, 4);
   const done = posted(data);
   const best = Math.max(1, ...done.map(videoViews));
@@ -22,6 +24,19 @@ export default async function Overview() {
           <div className="kpi" key={p}><div className="kpi-label">{PLATFORM_LABEL[p]}</div><div className="kpi-value">{fmt(t.byPlatform[p].views)}</div><div className="kpi-sub">{fmt(t.byPlatform[p].likes)} likes · {fmt(t.byPlatform[p].comments)} comments</div></div>
         ))}
         <div className="kpi"><div className="kpi-label">Stats updated</div><div className="kpi-value small-value">{t.syncedAt ? relative(t.syncedAt, now) : 'Never'}</div><div className="kpi-sub"><ActionButton action={refreshStats} args={[]} tone="quiet">Refresh stats</ActionButton></div></div>
+      </section>
+
+      <section className="card autopilot">
+        <div className="card-head"><h2>Autopilot</h2><span className={`chip ${s.paused ? 'chip-held' : 'chip-scheduled'}`}>{s.paused ? 'Paused' : 'On'}</span></div>
+        <div className="ap-grid">
+          <div><div className="ap-num tabular">{ap.ready}</div><div className="muted small">ready and scheduled</div></div>
+          <div><div className="ap-num tabular">{ap.rendering}</div><div className="muted small">rendering now</div></div>
+          <div><div className="ap-num tabular">{ap.needsVoice}</div><div className="muted small">waiting for a voice</div></div>
+          <div><div className="ap-num tabular small-value">{ap.lastSlot ? when(ap.lastSlot, now) : '—'}</div><div className="muted small">queue runs until</div></div>
+        </div>
+        <p className="muted">{s.paused ? 'Nothing posts while paused.' : `Every video posts on its own at ${s.slots.join(', ')} UK. No approval needed. Hold any video you want to skip.`}</p>
+        {ap.needsVoice > 0 && <p className="ap-warn">{ap.needsVoice} videos can&apos;t be voiced until Composio has credits. <a href="https://dashboard.composio.dev/~/org/connect/team/budget?add-funds=true" target="_blank" rel="noreferrer">Add credits ↗</a> They are voiced and rendered automatically afterwards.</p>}
+        <div className="actions"><Link className="btn btn-default" href="/calendar">Open calendar</Link><Link className="btn btn-quiet" href="/settings">Posting times</Link></div>
       </section>
 
       <div className="grid-2">

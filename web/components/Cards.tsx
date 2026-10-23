@@ -9,7 +9,7 @@ export function Thumb({ v }: { v: Video }) {
 }
 
 export function StatusChip({ status }: { status: string }) {
-  const label: Record<string, string> = { scheduled: 'Scheduled', held: 'On hold', posted: 'Posted', published: 'Posted', posting: 'Posting', draft: 'Draft', failed: 'Failed' };
+  const label: Record<string, string> = { scheduled: 'Scheduled', held: 'On hold', posted: 'Posted', published: 'Posted', posting: 'Posting', draft: 'Draft', failed: 'Failed', rendering: 'Rendering', needs_voice: 'Needs voice' };
   return <span className={`chip chip-${status}`}>{label[status] ?? status}</span>;
 }
 

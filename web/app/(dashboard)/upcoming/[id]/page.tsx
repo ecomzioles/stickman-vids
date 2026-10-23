@@ -20,7 +20,7 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
     <div className="stack-lg">
       <Link href="/upcoming" className="back">← Upcoming</Link>
       <div className="detail">
-        <Player src={v.previewUrl} poster={v.posterUrl} title={v.title} />
+        <Player src={v.previewUrl} poster={v.posterUrl} title={v.title} emptyText={v.status === 'needs_voice' ? 'Waiting for its voice. It renders automatically once Composio has credits.' : v.status === 'rendering' ? 'Rendering now. It appears here within a few hours.' : undefined} />
         <div className="stack">
           <div><div className="eyebrow">{episodeLabel(v)}</div><h1 className="title">{v.title}</h1></div>
           <dl className="facts">
@@ -33,7 +33,7 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
           <div className="actions">
             {req
               ? <ActionButton action={cancelRequest} args={[req.id, id]} tone="default">Cancel post now</ActionButton>
-              : <ActionButton action={postNow} args={[id]} tone="primary" confirm={`Post "${v.title}" at the next check (${time(nextCheckAt(now))})?`}>Post now</ActionButton>}
+              : <ActionButton action={postNow} args={[id]} tone="primary" disabled={!v.previewUrl} title={v.previewUrl ? undefined : 'Available once it has been rendered'} confirm={`Post "${v.title}" at the next check (${time(nextCheckAt(now))})?`}>Post now</ActionButton>}
             {v.status === 'held'
               ? <ActionButton action={setHold} args={[id, false]}>Release hold</ActionButton>
               : <ActionButton action={setHold} args={[id, true]}>Hold</ActionButton>}

@@ -7,6 +7,7 @@ const ITEMS = [
   { href: '/', label: 'Overview' },
   { href: '/watch', label: 'Watch' },
   { href: '/upcoming', label: 'Upcoming' },
+  { href: '/calendar', label: 'Calendar' },
   { href: '/posted', label: 'Posted' },
   { href: '/comments', label: 'Comments' },
   { href: '/ideas', label: 'Ideas' },

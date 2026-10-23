@@ -220,15 +220,16 @@ Never post the same episode twice. Never post a build that failed QA or used the
 4. One `night.log` line summarising what was done (skip it if nothing was).
 
 ## Batch import (every check run, after the requests)
+Posting is fully automatic: slot runs post every `scheduled` vault item at its slotAt without asking anyone. Items still `rendering` or `needs_voice` are never posted; if one is still not ready 2 hours before its slot, set it (and its other part) to `held` and log it.
 The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with its slot times in `automation/batch/slots.json`
 (London local times). Progress is in the scratchpad `batch/render.log` (lines `<id> preview 0`).
-1. For each id with a finished `studio/out/<id>/post.mp4` and no `vault/<id>` doc: `npm run publish:prep -- episodes/<id>.json`,
+1. Every batch id already has a `vault/<id>` doc (status `needs_voice` → `rendering` → `scheduled`). For each id with status `rendering` and a finished `studio/out/<id>/post.mp4`: `npm run publish:prep -- episodes/<id>.json`,
    upload post.mp4 / preview.mp4 / poster.jpg to Supabase storage (step 3b, `post.mp4` = finalUrl), then write `vault/<id>`
-   (status "scheduled", slotAt = the slot in slots.json converted from London time to UTC ms, title/hook/synopsis from the episode,
+   (merge: status "scheduled", previewUrl/finalUrl/posterUrl, synopsis from the episode,
    instagram caption + thumb offset and youtubeMeta from publish.json, series, teaser). Upload at most 6 per run.
 2. A Part 1 whose Part 2 is not yet in the vault two hours before its slot → set it to status "held" and log why.
 3. Voices still missing (episodes without `out/<id>/voice/narration.wav`): try ONE `ELEVENLABS_TEXT_TO_SPEECH` with that episode's
    `out/<id>/voice/tts-request.json` arguments. If Composio answers "wallet is out of credits", log once per day
-   "Voices paused: Composio credits needed" and stop trying this run. On success import (`npm run voice:import`) and append
+   "Voices paused: Composio credits needed" and stop trying this run. On success import (`npm run voice:import`), set the vault status to `rendering`, and append
    the id to the render queue (`bash automation/batch/render.sh <ids>` with nohup).
 4. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).

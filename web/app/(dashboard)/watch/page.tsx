@@ -14,7 +14,7 @@ export default async function Watch({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const { data, fetchedAt: now } = await loadAll();
   const tab = sp.tab === 'posted' ? 'posted' : 'upcoming';
-  const list: Video[] = tab === 'posted' ? posted(data) : upcoming(data);
+  const list: Video[] = tab === 'posted' ? posted(data) : upcoming(data, { playable: true });
   const current = list.find((v) => v.id === sp.v) ?? list[0];
   const idx = current ? list.indexOf(current) : -1;
   const prev = idx > 0 ? list[idx - 1] : null, next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
@@ -26,7 +26,7 @@ export default async function Watch({ searchParams }: { searchParams: Promise<{ 
         <p className="muted">Pick a video from the list to play it here.</p>
       </div>
       <div className="tabs" role="tablist">
-        {TABS.map((t) => <Link key={t.key} href={`/watch?tab=${t.key}`} role="tab" aria-selected={tab === t.key} className="tab">{t.label} <span className="muted">{t.key === 'posted' ? posted(data).length : upcoming(data).length}</span></Link>)}
+        {TABS.map((t) => <Link key={t.key} href={`/watch?tab=${t.key}`} role="tab" aria-selected={tab === t.key} className="tab">{t.label} <span className="muted">{t.key === 'posted' ? posted(data).length : upcoming(data, { playable: true }).length}</span></Link>)}
       </div>
       {!current ? <div className="card"><p className="muted">No videos here yet.</p></div> : (
         <div className="watch">
