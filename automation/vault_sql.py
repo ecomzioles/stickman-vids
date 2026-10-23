@@ -6,8 +6,9 @@ st = os.path.join(root, 'studio')
 sl = dict(json.load(open('/tmp/claude-0/-home-user-stickman-vids/7c25bd26-9425-5459-aee4-cd5943a5a4ce/scratchpad/batch/slots.json')))
 order = sorted(sl, key=lambda k: sl[k])
 B = 'https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/public/videos/hf-u9Kq4mZ2vT7xR3pL/'
+PREVIEW_ONLY = '--preview-only' in sys.argv
 out = []
-for e in sys.argv[1:]:
+for e in [a for a in sys.argv[1:] if not a.startswith('--')]:
     p = json.load(open(f'{st}/out/{e}/publish.json')); ep = json.load(open(f'{st}/episodes/{e}.json')); part = ep['series']['part']
     i = order.index(e); nxt = order[i + 1] if i + 1 < len(order) else None
     t0 = datetime.datetime.fromisoformat(sl[e])
@@ -23,5 +24,6 @@ for e in sys.argv[1:]:
          "instagram": {"caption": cap, "share_to_feed": True, "thumbOffsetMs": p['instagram'].get('thumb_offset')},
          "youtubeMeta": {"title": y['title'], "description": desc, "tags": y['tags'], "categoryId": y['categoryId']},
          "seedComment": f"{ep['poll']['a']['label']} or {ep['poll']['b']['label']}? Pick one below. {line}"}
+    if PREVIEW_ONLY: d.pop('finalUrl'); d['fullFilePending'] = True
     out.append(f"select night.put('vault','{e}',$j${json.dumps(d, ensure_ascii=False)}$j$::jsonb,true);")
 print('\n'.join(out))
