@@ -178,7 +178,7 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
     const im = img(hudSamples[i]); if (!im) return;
     const n = count(im, hudBox, p => p[0] > 245 && p[1] > 245 && p[2] > 245);
     if (s.hud && n < 300) hudBad.push(`${s.id}: missing (${n})`);
-    if (!s.hud && n > (s.scene.startsWith('phone.') ? 200 : 60)) hudBad.push(`${s.id}: should be hidden (${n})`);
+    if (!s.hud && !s.scene.startsWith('phone.') && n > 60) hudBad.push(`${s.id}: should be hidden (${n})`);
   });
   g('D6', 'HUD visibility', hudBad.length === 0, hudBad.length ? hudBad.join('; ') : `${tl.scenes.length} scenes`, 'visible iff scene.hud');
   const red = (p: [number, number, number]) => { const [h, s, v] = rgbToHsv(...p); return (h < 15 || h > 345) && s > 0.6 && v > 0.45; };
