@@ -7,6 +7,17 @@ import { stage, type StageCtx } from '../core/stage.ts';
 import { ffmpeg, ffprobe } from '../core/bins.ts';
 import { compileTimeline, DEFAULT_CFG, type EpisodeInput, type Timeline } from '../timing/timeline.ts';
 import { DEFAULT_CHUNK_OPTS } from '../timing/captions.ts';
+
+/** Content hash of the given src/ folders (cache keys for stages whose output depends on that code). */
+export function codeHash(dirs: string[]): string {
+  const parts: string[] = [];
+  for (const d of dirs) {
+    const dir = path.join(ROOT, 'src', d);
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter(f => f.endsWith('.ts') || f.endsWith('.tsx')).sort()) parts.push(f, readFileSync(path.join(dir, f), 'utf8'));
+  }
+  return sha(...parts);
+}
 import type { TimedWord } from '../timing/align.ts';
 import { buildStemMixArgs } from '../audio/mix.ts';
 const hashNum = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -30,7 +41,8 @@ export async function timelineStage(ctx: StageCtx, ep: EpisodeInput, words: Time
   const cfg = loadConfig();
   const tcfg = { ...DEFAULT_CFG, fps: cfg.fps, sceneLeadSec: cfg.sceneLeadSec, minSceneFrames: cfg.limits.minSceneFrames, endHoldSec: cfg.endHoldSec, tailFrames: cfg.sceneTailFrames, chunk: { ...DEFAULT_CHUNK_OPTS, fps: cfg.fps, minFrames: cfg.limits.minCaptionFrames } };
   const out = path.join(ctx.outDir, 'timeline.json');
-  const h = sha(JSON.stringify(words), JSON.stringify(ep), JSON.stringify(tcfg), CODE_VERSION);
+  // the code that places cues and sounds is part of the key: a fix in src/timing or src/audio rebuilds the timeline
+  const h = sha(JSON.stringify(words), JSON.stringify(ep), JSON.stringify(tcfg), CODE_VERSION, codeHash(['timing', 'audio', 'pipeline']));
   await stage(ctx, 'timeline', h, [out, path.join(ctx.outDir, 'cues.txt')], async () => {
     let tl: Timeline;
     try { tl = compileTimeline(ep, words, tcfg, { width: cfg.width, height: cfg.height }); }
@@ -83,7 +95,7 @@ export async function audioStage(ctx: StageCtx, tl: Timeline, narrationWavIn: st
   }
   const sfxDir = path.join(ctx.outDir, 'sfx'), overrideDir = path.join(ROOT, 'public', 'sfx');
   const mixRaw = path.join(ctx.outDir, 'mix_raw.wav'), master = path.join(ctx.outDir, 'master.wav'), rep = path.join(ctx.outDir, 'audio.report.json');
-  const h = sha(JSON.stringify(tl.sfx), String(tl.totalFrames), await fileSha(narrationWav), overridesListing(overrideDir), String(cfg.audio.bedGain), CODE_VERSION);
+  const h = sha(JSON.stringify(tl.sfx), String(tl.totalFrames), await fileSha(narrationWav), overridesListing(overrideDir), String(cfg.audio.bedGain), CODE_VERSION, codeHash(['audio']));
   await stage(ctx, 'audio', h, [master, rep], async () => {
     // V2 sound: one Foley stem (seeded variants, rooms, door side) + the style kit's ambient bed
     const { renderStem, renderBed, duckEnvelope } = await import('../audio/foley.ts');
