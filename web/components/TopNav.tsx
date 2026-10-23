@@ -5,11 +5,14 @@ import { usePathname } from 'next/navigation';
 
 const ITEMS = [
   { href: '/', label: 'Overview' },
+  { href: '/generate', label: 'Generate' },
   { href: '/watch', label: 'Watch' },
   { href: '/upcoming', label: 'Upcoming' },
   { href: '/calendar', label: 'Calendar' },
   { href: '/posted', label: 'Posted' },
   { href: '/comments', label: 'Comments' },
+  { href: '/insights', label: 'Insights' },
+  { href: '/studio', label: 'Studio' },
   { href: '/ideas', label: 'Ideas' },
   { href: '/activity', label: 'Activity' },
   { href: '/settings', label: 'Settings' },

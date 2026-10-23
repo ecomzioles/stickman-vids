@@ -221,8 +221,26 @@ Never post the same episode twice. Never post a build that failed QA or used the
    - Every check run: `COMPOSIO_MANAGE_CONNECTIONS list tiktok`; when an account is ACTIVE, `TIKTOK_QUERY_CREATOR_INFO` and
      `night.put('settings','main', {"tiktok": {"status":"connected","account":"<display name>"}, "platforms": {"instagram":true,"youtube":true,"tiktok":true}}, true)`.
      From then on every slot post also goes to TikTok (step 4.6 / 0b: same post.mp4).
+   - `generate {idea, look, schedule}` (the dashboard's Generate page; do these first, they are the owner waiting):
+     set `stage` as you go (`writing` → `voicing` → `rendering`) with `night.put('requests','<id>',{"stage":...},true)`.
+     Write ONE standalone episode from the idea in `automation/batch/gen_<request id>.py` following the STORY RULES and s7.py/s8.py
+     (one scene list, look = `look` unless "auto"; series tag from the idea, part 1, arc "complete"; poll + a teaser for the next video
+     in the queue). Build it with lib.build to `studio/episodes/g-<short id>.json`, validate (`npx tsx scripts/build.ts --validate-only ...`,
+     fix until OK), voice it locally (automation/voice/kokoro_voice.py after the build writes tts-request.json), render it NOW in its own
+     background command (do not wait for the batch queue), then publish-prep + preview + upload like a batch render and write
+     `vault/g-<short id>` (status "scheduled" if `schedule`, else "held" so it waits as a draft; slotAt = the first free slot after the
+     last scheduled vault item when scheduling). Mark the request done with `result: {vaultId}`. Target: video ready within 20 min of pickup.
+   - `rewrite {vaultId, note}`: rewrite that episode's script following the note and the STORY RULES (both parts if it is a two-parter
+     and the note affects both), re-validate, delete its `studio/out/<id>` folder, re-run `automation/voice/produce.sh <id>` in the
+     background, set vault status "rendering"; the batch import uploads it again when done.
    - `reschedule_youtube {vaultIds}`: for each, `proxy_execute PUT https://www.googleapis.com/youtube/v3/videos?part=status` with publishAt = the vault slotAt.
-3. Comments EVERY check run: step 6b for every post (Instagram media ids and YouTube ids in `posts`). Reply to every new comment by someone
+2b. Missed posts: any vault item with status "scheduled" whose `slotAt` is more than 15 minutes in the past and is not on Instagram
+   yet → post it now exactly as step 0b (catch-up), and log "Posted late: <title>". Nothing that is scheduled is ever left unposted.
+2c. Studio status for the dashboard: write `night.put('health','main', {checkedAt, rendered, voiced, total, renderingNow, storageMB,
+   storageLimitMB: 1024, ytQuota: "ok"|"exhausted"|"unknown", ytQuotaAt, notes: [up to 3 short lines]}, false)`.
+   storageMB = `select round(sum((metadata->>'size')::bigint)/1048576.0) from storage.objects where bucket_id='videos'`;
+   renderingNow = the episode in the newest "start" line of the scratchpad batch/render.log without a matching "preview" line.
+3. Comments EVERY check run (skip the replies, but still store new comments, when `settings/main.autoReply` is false): step 6b for every post (Instagram media ids and YouTube ids in `posts`). Reply to every new comment by someone
    other than the channel (`mmbrainrot` / channel UC88L96f8BJKZm8wHMi6x_LQ), including replies under the channel's own comments. A comment with no
    text (sticker/GIF) still gets a short reply. Store each as `comments/<platform>_<id>` with status "auto_replied" and the reply.
 3b. Metrics (step 6) when the last metrics doc is older than 3 hours.
@@ -236,7 +254,8 @@ Posting is fully automatic: slot runs post every `scheduled` vault item at its s
 The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with its slot times in `automation/batch/slots.json`
 (London local times). Progress is in the scratchpad `batch/render.log` (lines `<id> preview 0`).
 1. Every batch id already has a `vault/<id>` doc (status `needs_voice` → `rendering` → `scheduled`). For each id with status `rendering` and a finished `studio/out/<id>/post.mp4`: `npm run publish:prep -- episodes/<id>.json`,
-   upload post.mp4 / preview.mp4 / poster.jpg to Supabase storage (step 3b, `post.mp4` = finalUrl), then write `vault/<id>`
+   upload preview.mp4 + poster.jpg to Supabase storage (step 3b) right away, and post.mp4 (= finalUrl) only once the slot is within
+   5 days (storage is 1 GB; full files of far-off videos wait on the studio machine). Then write `vault/<id>`
    (merge: status "scheduled", previewUrl/finalUrl/posterUrl, synopsis from the episode,
    instagram caption + thumb offset and youtubeMeta from publish.json, series, teaser). Upload at most 6 per run.
 2. A Part 1 whose Part 2 is not yet in the vault two hours before its slot → set it to status "held" and log why.
@@ -251,3 +270,10 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
    Then start a Bash command with run_in_background (timeout 7200000) that waits while `pgrep -f automation/batch/render.sh` finds it; this keeps
    the machine awake so the renders finish instead of dying when the session goes idle.
 5. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
+6. Scripts on the dashboard: after any episode file changes, run `python3 automation/web_scripts.py`, commit web/lib/scripts.json
+   and redeploy the dashboard (Vercel create_deployment, see the deploy notes) so the Script panel stays current.
+
+## Deploy notes (dashboard)
+`mcp__Vercel__create_deployment` with teamId `team_JYRONrsQ8GQePYV8DmOMfncX`, forceNew "1", requestBody
+`{name: "hushfloor-ledger", project: "prj_ZAztj7MlyG2h9S0wBZfL6SnAcE99", target: "production", gitSource: {type: "github", org: "ecomzioles",
+repo: "stickman-vids", ref: "claude/friendly-franklin-x3rojl", sha: "<pushed commit>"}}`, then poll get_deployment until READY.

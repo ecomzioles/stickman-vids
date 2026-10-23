@@ -160,3 +160,55 @@ export const styleLabel = (s?: string) => (s ? s.charAt(0).toUpperCase() + s.sli
 export const fmt = (n: number) => n.toLocaleString('en-GB');
 export function duration(sec?: number) { if (!sec) return ''; const m = Math.floor(sec / 60), s = Math.round(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
 export function episodeLabel(v: Video) { return [v.arc, v.night ? `Night ${v.night}` : null, v.part && v.arc ? `Part ${v.part}` : null].filter(Boolean).join(' · '); }
+
+/* ---------------------------------------------------------------- studio health, guard, insights, generate */
+
+export interface Health {
+  checkedAt?: number; rendered?: number; voiced?: number; total?: number; renderingNow?: string | null;
+  storageMB?: number; storageLimitMB?: number; ytQuota?: 'ok' | 'exhausted' | 'unknown'; ytQuotaAt?: number;
+  queue?: { id: string; state: string }[]; notes?: string[];
+}
+export function health(c: Collections): Health {
+  return (raw(c).health?.find(d => d.id === 'main')?.data ?? {}) as Health;
+}
+
+/** Scheduled videos whose slot passed more than 15 minutes ago without being posted. */
+export function overdue(c: Collections, now: number): Video[] {
+  return upcoming(c).filter(v => v.status === 'scheduled' && v.slotAt && v.slotAt < now - 15 * 60_000);
+}
+
+export interface GenRequest { id: string; idea: string; status: string; createdAt?: number; doneAt?: number; error?: string; vaultId?: string; look?: string; schedule?: boolean; stage?: string }
+export function generateRequests(c: Collections): GenRequest[] {
+  return requests(c).filter(r => r.type === 'generate').map(r => {
+    const x = r as unknown as Record<string, any>;
+    return { id: r.id, idea: x.idea ?? '', status: r.status, createdAt: r.createdAt, doneAt: r.doneAt, error: r.error, vaultId: x.result?.vaultId ?? x.vaultId, look: x.look, schedule: x.schedule, stage: x.stage };
+  });
+}
+
+export interface Insights {
+  byArc: { arc: string; views: number; videos: number }[];
+  bySlot: { slot: string; avg: number; videos: number }[];
+  top: Video[];
+  replies: { total: number; last24h: number; waiting: number };
+}
+export function insights(c: Collections, now: number): Insights {
+  const ps = posted(c);
+  const arcs = new Map<string, { views: number; videos: number }>();
+  for (const v of ps) { const k = v.arc || 'Standalone'; const a = arcs.get(k) ?? { views: 0, videos: 0 }; a.views += videoViews(v); a.videos++; arcs.set(k, a); }
+  const slots = new Map<string, { sum: number; n: number }>();
+  for (const v of ps) {
+    if (!v.postedAt) continue;
+    const hh = new Date(v.postedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+    const k = hh.slice(0, 2) + ':00';
+    const s = slots.get(k) ?? { sum: 0, n: 0 }; s.sum += videoViews(v); s.n++; slots.set(k, s);
+  }
+  const cm = comments(c);
+  return {
+    byArc: [...arcs].map(([arc, a]) => ({ arc, ...a })).sort((a, b) => b.views - a.views),
+    bySlot: [...slots].map(([slot, s]) => ({ slot, avg: Math.round(s.sum / s.n), videos: s.n })).sort((a, b) => a.slot.localeCompare(b.slot)),
+    top: [...ps].sort((a, b) => videoViews(b) - videoViews(a)).slice(0, 5),
+    replies: { total: cm.filter(x => x.reply).length, last24h: cm.filter(x => x.reply?.at && now - x.reply.at < 864e5).length, waiting: cm.filter(x => !x.reply && x.status !== 'skipped' && x.status !== 'needs_me').length },
+  };
+}
+
+export const autoReplyOn = (c: Collections) => (raw(c).settings.find(d => d.id === 'main')?.data?.autoReply ?? true) !== false;

@@ -85,3 +85,41 @@ export function IdeaForm({ action }: { action: (t: string) => Promise<ActionResu
     </form>
   );
 }
+
+const LOOK_OPTIONS: [string, string][] = [['auto', 'Let the studio choose'], ['pine', 'Pine night (forest)'], ['midnight', 'Midnight blue'], ['crimson', 'Crimson'], ['sodium', 'Sodium orange'], ['ice', 'Ice and snow'], ['toxic', 'Toxic green'], ['vhs', 'Old VHS tape'], ['noir', 'Black and white'], ['dawn', 'Grey dawn'], ['storm', 'Storm at sea']];
+
+export function GenerateForm({ action }: { action: (idea: string, look: string, schedule: boolean) => Promise<ActionResult> }) {
+  const [idea, setIdea] = useState('');
+  const [look, setLook] = useState('auto');
+  const [schedule, setSchedule] = useState(true);
+  const { run, pending } = useAction(action);
+  const router = useRouter();
+  return (
+    <form className="stack" onSubmit={async (e) => { e.preventDefault(); if (await run(idea, look, schedule)) { setIdea(''); router.refresh(); } }}>
+      <label className="field">Your idea
+        <textarea className="input textarea" value={idea} onChange={(e) => setIdea(e.target.value)} maxLength={600} rows={4}
+          placeholder="e.g. A night guard at a petrol station. Something ten feet tall keeps filling up an empty car at pump six." />
+      </label>
+      <div className="gen-opts">
+        <label className="field">Look
+          <select className="input" value={look} onChange={(e) => setLook(e.target.value)}>{LOOK_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        </label>
+        <label className="check"><input type="checkbox" checked={schedule} onChange={(e) => setSchedule(e.target.checked)} /> Post it in the next free slot</label>
+      </div>
+      <div className="row-between"><span className="hint">{idea.length}/600 · one place, one creature, three rules works best</span>
+        <button className="btn btn-primary" disabled={pending || idea.trim().length < 10}>{pending ? <span className="spinner" aria-hidden /> : null}Generate video</button></div>
+    </form>
+  );
+}
+
+export function RewriteForm({ vaultId, action }: { vaultId: string; action: (id: string, note: string) => Promise<ActionResult> }) {
+  const [note, setNote] = useState('');
+  const { run, pending } = useAction(action);
+  const router = useRouter();
+  return (
+    <form className="reply" onSubmit={async (e) => { e.preventDefault(); if (await run(vaultId, note)) { setNote(''); router.refresh(); } }}>
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What should change? e.g. make the ending scarier" aria-label="What to change" maxLength={500} />
+      <button className="btn btn-default" disabled={pending || !note.trim()}>{pending ? <span className="spinner" aria-hidden /> : null}Request rewrite</button>
+    </form>
+  );
+}

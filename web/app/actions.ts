@@ -175,6 +175,40 @@ export async function requestTikTokLink(): Promise<ActionResult> {
   });
 }
 
+/* ---------------------------------------------------------------- generate, rewrite, auto-reply */
+
+const LOOKS = ['auto', 'pine', 'midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'];
+
+export async function generateVideo(idea: unknown, look: unknown, schedule: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const body = text(idea, 'Idea', 600);
+    if (typeof look !== 'string' || !LOOKS.includes(look)) throw new ValidationError('Pick a look');
+    const { data } = await loadAll();
+    const open = (data as unknown as Record<string, { data: { type?: string; status?: string } }[]>).requests
+      .filter((r) => r.data.type === 'generate' && (r.data.status === 'pending' || r.data.status === 'running')).length;
+    if (open >= 3) throw new ValidationError('Three videos are already being made. Wait for one to finish.');
+    await writeDoc('requests', newId('gen'), { type: 'generate', idea: body, look, schedule: schedule === true, status: 'pending', stage: 'queued', createdAt: Date.now() }, false);
+    return `Got it. Writing starts at the next check, ${time(nextCheckAt(Date.now()))}; the video is ready about 20 minutes later.`;
+  });
+}
+
+export async function requestRewrite(vaultId: unknown, note: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(vaultId)) throw new ValidationError('Unknown video');
+    const body = text(note, 'What to change', 500);
+    await writeDoc('requests', newId('req'), { type: 'rewrite', vaultId, note: body, status: 'pending', createdAt: Date.now() }, false);
+    return `Rewrite queued. ${pickup().replace('It goes out', 'Work starts')}`;
+  });
+}
+
+export async function setAutoReply(on: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (typeof on !== 'boolean') throw new ValidationError('Invalid value');
+    await writeDoc('settings', 'main', { autoReply: on });
+    return on ? 'Auto-replies on. Every new comment gets an answer at each hourly check.' : 'Auto-replies off. Comments wait for you here.';
+  });
+}
+
 export async function logout(): Promise<void> {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);

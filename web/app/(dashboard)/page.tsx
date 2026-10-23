@@ -3,7 +3,7 @@ import { Player, ActionButton, Countdown } from '@/components/Client';
 import { VideoRow } from '@/components/Cards';
 import { postNow, refreshStats } from '@/app/actions';
 import { loadAll } from '@/lib/db';
-import { autopilot, settings, fmt, logLines, nextCheckAt, posted, requestFor, totals, upcoming, videoViews, episodeLabel, PLATFORM_LABEL } from '@/lib/model';
+import { overdue, autopilot, settings, fmt, logLines, nextCheckAt, posted, requestFor, totals, upcoming, videoViews, episodeLabel, PLATFORM_LABEL } from '@/lib/model';
 import { relative, when, time } from '@/lib/time';
 
 export default async function Overview() {
@@ -16,6 +16,7 @@ export default async function Overview() {
   const done = posted(data);
   const best = Math.max(1, ...done.map(videoViews));
   const nextReq = next ? requestFor(data, next.id) : null;
+  const late = overdue(data, now);
   return (
     <div className="stack-lg">
       <section className="kpis" aria-label="Totals">
@@ -31,12 +32,12 @@ export default async function Overview() {
         <div className="ap-grid">
           <div><div className="ap-num tabular">{ap.ready}</div><div className="muted small">ready and scheduled</div></div>
           <div><div className="ap-num tabular">{ap.rendering}</div><div className="muted small">rendering now</div></div>
-          <div><div className="ap-num tabular">{ap.needsVoice}</div><div className="muted small">waiting for a voice</div></div>
+          <div><div className="ap-num tabular">{ap.total}</div><div className="muted small">videos in the queue</div></div>
           <div><div className="ap-num tabular small-value">{ap.lastSlot ? when(ap.lastSlot, now) : '—'}</div><div className="muted small">queue runs until</div></div>
         </div>
         <p className="muted">{s.paused ? 'Nothing posts while paused.' : `Every video posts on its own at ${s.slots.join(', ')} UK. No approval needed. Hold any video you want to skip.`}</p>
-        {ap.needsVoice > 0 && <p className="ap-warn">{ap.needsVoice} videos can&apos;t be voiced until Composio has credits. <a href="https://dashboard.composio.dev/~/org/connect/team/budget?add-funds=true" target="_blank" rel="noreferrer">Add credits ↗</a> They are voiced and rendered automatically afterwards.</p>}
-        <div className="actions"><Link className="btn btn-default" href="/calendar">Open calendar</Link><Link className="btn btn-quiet" href="/settings">Posting times</Link></div>
+        {late.length > 0 && <p className="ap-warn">{late.length} video{late.length > 1 ? 's' : ''} missed {late.length > 1 ? 'their slots' : 'its slot'}. The next check posts {late.length > 1 ? 'them' : 'it'} automatically. <Link href="/studio">See missed posts</Link></p>}
+        <div className="actions"><Link className="btn btn-default" href="/calendar">Open calendar</Link><Link className="btn btn-default" href="/studio">Studio status</Link><Link className="btn btn-primary" href="/generate">Generate a video</Link><Link className="btn btn-quiet" href="/settings">Posting times</Link></div>
       </section>
 
       <div className="grid-2">
