@@ -132,8 +132,9 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   g('D1', 'no frozen frames', freezes.length === 0, freezes.length ? `frozen at ${freezes.map(f => f.toFixed(1)).join(', ')} s` : 'none', `no freeze > ${cfg.qa.freezeSeconds} s`, 'A scene has no motion; check its camera/animation');
   const bd = spawnSync(ffmpeg(), ['-hide_banner', '-nostats', '-i', final, '-vf', `blackdetect=d=${cfg.qa.blackSeconds}:pix_th=0.05`, '-map', '0:v', '-f', 'null', '-'], { encoding: 'utf8' });
   const blacks = [...(bd.stderr ?? '').matchAll(/black_start:([\d.]+)/g)].map(m => +m[1]).filter(t => {
-    const f = t * tl.fps; const s = tl.scenes.find(x => f >= x.from - 2 && f < x.from + x.dur);
-    return f < tl.teaser.from && s?.scene !== 'black';
+    // a dip/breath transition into a black beat starts a few frames before the beat itself
+    const f = t * tl.fps; const inBeat = tl.scenes.some(x => x.scene === 'black' && f >= x.from - 15 && f < x.from + x.dur);
+    return f < tl.teaser.from && !inBeat;
   });
   g('D2', 'no black frames', blacks.length === 0, blacks.length ? `black at ${blacks.map(b => b.toFixed(1)).join(', ')} s` : 'none', 'only in black beats', 'A scene failed to draw; render a still of it');
 
