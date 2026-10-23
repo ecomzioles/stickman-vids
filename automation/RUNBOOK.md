@@ -232,4 +232,7 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
    `out/<id>/voice/tts-request.json` arguments. If Composio answers "wallet is out of credits", log once per day
    "Voices paused: Composio credits needed" and stop trying this run. On success import (`npm run voice:import`), set the vault status to `rendering`, and append
    the id to the render queue (`bash automation/batch/render.sh <ids>` with nohup).
-4. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
+4. Renders die when the machine restarts. If no `scripts/build.ts` process is running (`ps -eo args | grep build.ts`) but some
+   vault items are `rendering` without `studio/out/<id>/post.mp4`, restart them in slot order:
+   `nohup bash automation/batch/render.sh <ids...> >/dev/null 2>&1 &` (it skips finished ones and logs to the scratchpad `batch/render.log`).
+5. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
