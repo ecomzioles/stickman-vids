@@ -84,6 +84,9 @@
    "ruleChip": {
     "n": 2,
     "text": "NO MIRROR WHILE DRYERS RUN"
+   },
+   "params": {
+    "text": "DON'T LOOK"
    }
   },
   {
@@ -182,7 +185,10 @@
      "name": "lightFlicker",
      "at": "w5"
     }
-   ]
+   ],
+   "params": {
+    "text": "BEHIND YOU"
+   }
   },
   {
    "id": "s12",

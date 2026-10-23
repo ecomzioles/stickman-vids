@@ -70,6 +70,9 @@
    "ruleChip": {
     "n": 2,
     "text": "NEVER PAUSE ON A FACE"
+   },
+   "params": {
+    "text": "DON'T PAUSE"
    }
   },
   {

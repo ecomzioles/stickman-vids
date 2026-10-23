@@ -24,13 +24,14 @@ If doctor fails, fix what it names (it prints the fix) and continue.
 ## 0b. Vault slot post (EVERY produce run, before anything else)
 1. `select id, data from night.docs where collection='vault' and data->>'status'='scheduled' order by data->>'slotAt'`.
 2. Due item = the earliest with `slotAt` <= now + 75 min that has no `platforms.instagram.url`. None → go to step 1 (top-up).
-3. Wait until its `slotAt` (London slot, e.g. 13:15) — sleep in short Monitor/until loops, never more than 75 min.
+3. YouTube uploads only work early in the UK morning (the shared daily quota is gone by about 09:00 UK), so vault videos reach YouTube in the morning run; never upload them from a slot run.
+   Wait until its `slotAt` (London slot, e.g. 13:15) — sleep in short Monitor/until loops, never more than 75 min.
 4. Instagram: in `COMPOSIO_REMOTE_WORKBENCH` download `data.finalUrl` (public Supabase storage URL) to `/home/user/<id>.mp4`,
    `upload_local_file` it → s3key, then `INSTAGRAM_POST_IG_USER_MEDIA` (REELS, caption `data.instagram.caption`, share_to_feed true,
    thumb_offset `data.instagram.thumbOffsetMs`) and `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` once (on a timeout check `INSTAGRAM_GET_IG_USER_MEDIA` first).
 5. YouTube is already scheduled (`data.platforms.youtube.publishAt`). Check it with
    `proxy_execute("GET", "https://www.googleapis.com/youtube/v3/videos", "youtube", query_params={"part": "status", "id": VIDEO_ID})`;
-   if it is still private after slotAt, set it public with `YOUTUBE_UPDATE_VIDEO {video_id, privacy_status: "public"}`. If it was never uploaded, upload now (step 4.4).
+   if it is still private after slotAt, set it public with `YOUTUBE_UPDATE_VIDEO {video_id, privacy_status: "public"}`. If it is not on YouTube yet, leave it: the next morning run uploads it and makes it public.
 6. Seed comment on both posts (`data.seedComment`), write `posts/<id>` (platforms, title, postedAt, videoUrl = data.previewUrl, posterUrl),
    merge `vault/<id>` `{"status": "published"}`, update `series/current` from `data.series`, log one line. Then steps 6, 6b and 7.
 7. Top-up: if fewer than 4 vault items are still "scheduled", produce ONE new episode with steps 1-3b, then pre-schedule it (below) instead of step 4.
@@ -78,7 +79,7 @@ with a new --seed; if that fails too, log the error, clear runningSince, stop). 
 5. Look at `out/<name>/contact.png` with the Read tool. If something is visibly broken (blank scene, text off-screen), fix and rebuild once.
 
 ## 3b. Preview for the dashboard (so the owner can watch every video)
-`npm run preview -- <name>` → `out/<name>/preview.mp4` (720p, ~2-5 MB) and `poster.jpg`. Mint two upload URLs in the workbench (as in 4.2),
+`npm run preview -- <name>` → `out/<name>/preview.mp4` (720p), `poster.jpg` and `post.mp4` (1080p, <50 MB, uploaded as `post.mp4` = the vault `finalUrl`). Mint two upload URLs in the workbench (as in 4.2),
 `curl -X PUT -H "Content-Type: video/mp4" --upload-file out/<name>/preview.mp4 "<url1>"` and the same for poster.jpg (image/jpeg), then in the workbench move both into Supabase storage:
 ```python
 ANON = "sb_publishable_uJiT32HwZg7uZ5ChP8ggfA_0dmO-W0c"; base = f"https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/videos/hf-u9Kq4mZ2vT7xR3pL/{NAME}/"
@@ -161,6 +162,13 @@ Never post the same episode twice. Never post a build that failed QA or used the
 
 
 ## YouTube morning run (fires at 00:02 Pacific, right after YouTube's daily upload quota resets, about 08:02 UK)
+0. VAULT FIRST: `select id, data from night.docs where collection='vault' and data->>'status' in ('scheduled','published') and data ? 'finalUrl' and (data->'platforms'->'youtube'->>'id') is null order by data->>'slotAt'`.
+   For each (oldest slot first): in the workbench download `data.finalUrl` to `/home/user/<id>.mp4`, `upload_local_file` → s3key,
+   `YOUTUBE_MULTIPART_UPLOAD_VIDEO` (title/description/tags/categoryId from `data.youtubeMeta`, `privacyStatus: "private"`), then
+   if `slotAt` is more than 15 min ahead schedule it: `proxy_execute("PUT", "https://www.googleapis.com/youtube/v3/videos", "youtube", query_params={"part": "status"}, body={"id": VIDEO_ID, "status": {"privacyStatus": "private", "publishAt": "<slotAt ISO UTC>", "selfDeclaredMadeForKids": False}})`,
+   otherwise (slot already passed) `YOUTUBE_UPDATE_VIDEO {video_id, privacy_status: "public"}` and also merge the youtube link into `posts/<id>`.
+   Merge `{"platforms": {"youtube": {id, url: "https://youtube.com/shorts/<id>", status: "scheduled"|"public", publishAt}}}` into `vault/<id>` (keep any instagram key).
+   A quota error → stop, log it, retry tomorrow. Then continue with the old queue below.
 1. Setup step 0 is NOT needed. Read `ytqueue` and `settings/main` with execute_sql. Nothing queued → log nothing, stop.
 2. For each queued item, oldest first:
    a. In `COMPOSIO_REMOTE_WORKBENCH`: join the parts into one local file and stage it:

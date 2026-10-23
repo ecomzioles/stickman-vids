@@ -24,15 +24,20 @@ export function count(im: Img, box: { x0: number; y0: number; x1: number; y1: nu
 /** Caption pixels: bright fill (white or accent) with a near-black stroke pixel within 8 px horizontally. */
 export function captionPixels(im: Img, box: { x0: number; y0: number; x1: number; y1: number }, fills: [number, number, number][]): { n: number; minX: number; maxX: number } {
   let n = 0, minX = 1e9, maxX = -1;
-  const xs: number[] = [];
+  const xs: number[] = [], pts: [number, number][] = [];
   for (let y = Math.max(0, Math.floor(box.y0)); y < Math.min(im.h, box.y1); y += 2) for (let x = Math.max(8, Math.floor(box.x0)); x < Math.min(im.w - 8, box.x1); x += 2) {
     const p = px(im, x, y);
     // tolerate fade-in/out: the pixel may be the fill colour scaled toward black
     if (!fills.some(f => { const k = (p[0] + p[1] + p[2]) / Math.max(1, f[0] + f[1] + f[2]); return k >= 0.45 && k <= 1.08 && near(p, [f[0] * k, f[1] * k, f[2] * k], 24); })) continue;
     let stroke = false;
     for (let k = 3; k <= 8 && !stroke; k++) { const a = px(im, x - k, y), b = px(im, x + k, y); if ((a[0] + a[1] + a[2]) < 60 || (b[0] + b[1] + b[2]) < 60) stroke = true; }
-    if (stroke) { n += 4; minX = Math.min(minX, x); maxX = Math.max(maxX, x); xs.push(x); }
+    if (stroke) { n += 4; minX = Math.min(minX, x); maxX = Math.max(maxX, x); xs.push(x); pts.push([x, y]); }
   }
+  // drop isolated specks (snow, dust, rain): a caption glyph spans 30+ px vertically, a flake about 14 px
+  const span = new Map<number, [number, number]>();
+  for (const [x, y] of pts) { const k = x >> 4, v = span.get(k); span.set(k, v ? [Math.min(v[0], y), Math.max(v[1], y)] : [y, y]); }
+  const dense = xs.filter(x => { const v = span.get(x >> 4)!; return v[1] - v[0] >= 28; });
+  if (dense.length) { xs.length = 0; xs.push(...dense); minX = Math.min(...xs); maxX = Math.max(...xs); }
   // robust bounds (2nd..98th percentile) so a thin pale prop crossing the band does not read as caption overflow
   if (xs.length > 50) { xs.sort((a, b) => a - b); minX = xs[Math.floor(xs.length * 0.02)]; maxX = xs[Math.floor(xs.length * 0.98)]; }
   return { n, minX, maxX };
