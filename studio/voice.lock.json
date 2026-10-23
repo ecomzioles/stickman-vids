@@ -2,7 +2,7 @@
   "version": 1,
   "mode": "composio",
   "voiceId": "nPczCjzI2devNBz1zQrb",
-  "voiceName": "Brian (deep, resonant American narrator)",
+  "voiceName": "Brian (Nights 1-10); from Night 11 the free local Kokoro narrator am_michael (automation/voice)",
   "modelId": "eleven_multilingual_v2",
   "settings": {
     "stability": 0.5,
@@ -29,12 +29,12 @@
       195
     ]
   },
+  "createdAt": "2026-10-22T11:41:00Z",
   "fingerprint": {
-    "f0Median": 98.2,
-    "f0P10": 78.8,
-    "f0P90": 148.1,
-    "wpm": 151.8,
-    "episode": "example-n1"
-  },
-  "createdAt": "2026-10-22T11:41:00Z"
+    "f0Median": 115.0,
+    "f0P10": 0,
+    "f0P90": 0,
+    "wpm": 155,
+    "episode": "hf-013 (Kokoro am_michael)"
+  }
 }
