@@ -12,7 +12,8 @@ A run is VAULT-FIRST: episodes are produced days ahead, the owner watches them o
 already holds them as scheduled uploads, and the slot run only posts the due one to Instagram (see "Vault slot post").
 A run makes new videos only to keep the vault topped up: when fewer than 3 items are still scheduled it makes the NEXT STORY as a
 two-parter: Part 1 (arc "continues", ends on a cliffhanger + poll) and Part 2 (arc "complete", resolves it), each at least 60 s
-(V2 envelope 100-150 s), both pre-scheduled into the next two free slots. Every new story uses a setting, theme, look (kit grade),
+(V2 envelope 100-150 s), both pre-scheduled into the next two free slots. If `ideas` has docs with status "new", build the story from the newest one and mark it `{"status":"used","usedBy":"<arc tag>"}`.
+Every new story uses a setting, theme, look (kit grade),
 bed and scene set not used by the last 5 arcs (check `ledger`): never another apartment/hotel/house story in a row, never a
 repeated twist (no "it was your handwriting", no "your name was already ticked"). Add new scene kinds to studio/src/scenes when
 a setting needs them. One narrator for the whole series: the voice in studio/voice.lock.json (Brian), never another voice.
@@ -32,7 +33,7 @@ If doctor fails, fix what it names (it prints the fix) and continue.
 2. Due item = the earliest with `slotAt` <= now + 75 min that has no `platforms.instagram.url`. None → go to step 1 (top-up).
 3. YouTube uploads only work early in the UK morning (the shared daily quota is gone by about 09:00 UK), so vault videos reach YouTube in the morning run; never upload them from a slot run.
    Wait until its `slotAt` (London slot, e.g. 13:15) — sleep in short Monitor/until loops, never more than 75 min.
-4. Instagram: in `COMPOSIO_REMOTE_WORKBENCH` download `data.finalUrl` (public Supabase storage URL) to `/home/user/<id>.mp4`,
+4. Instagram (and TikTok when `settings/main.tiktok.status` is "connected": `TIKTOK_UPLOAD_VIDEO` with the same s3key, `publish: true`): in `COMPOSIO_REMOTE_WORKBENCH` download `data.finalUrl` (public Supabase storage URL) to `/home/user/<id>.mp4`,
    `upload_local_file` it → s3key, then `INSTAGRAM_POST_IG_USER_MEDIA` (REELS, caption `data.instagram.caption`, share_to_feed true,
    thumb_offset `data.instagram.thumbOffsetMs`) and `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` once (on a timeout check `INSTAGRAM_GET_IG_USER_MEDIA` first).
 5. YouTube is already scheduled (`data.platforms.youtube.publishAt`). Check it with
@@ -208,6 +209,12 @@ Never post the same episode twice. Never post a build that failed QA or used the
    - `reply {commentId, platform, text}`: Instagram `INSTAGRAM_POST_IG_COMMENT_REPLIES {ig_comment_id: <id without the "instagram_" prefix>, message: text}`;
      YouTube `YOUTUBE_CREATE_COMMENT_REPLY`. Then merge `{"reply": {"text", "at", "id"}, "status": "replied"}` into `comments/<commentId>`.
    - `update_slots {slots}`: update the produce scheduled task's cron to run 62 min before each slot (London), e.g. 13:15 and 21:15 → `CRON_TZ=Europe/London 13 12,20 * * *`.
+   - `connect_tiktok`: `COMPOSIO_MANAGE_CONNECTIONS {toolkits:[{name:"tiktok", action:"add", alias:"hushfloor"}]}` (the official `tiktok` toolkit, NOT the
+     owner's empty `custom_tiktik`), then `night.put('settings','main', {"tiktok": {"status":"link","link":"<redirect_url>","linkAt":<ms>}}, true)`.
+     The dashboard shows a Connect TikTok button for 10 minutes.
+   - Every check run: `COMPOSIO_MANAGE_CONNECTIONS list tiktok`; when an account is ACTIVE, `TIKTOK_QUERY_CREATOR_INFO` and
+     `night.put('settings','main', {"tiktok": {"status":"connected","account":"<display name>"}, "platforms": {"instagram":true,"youtube":true,"tiktok":true}}, true)`.
+     From then on every slot post also goes to TikTok (step 4.6 / 0b: same post.mp4).
    - `reschedule_youtube {vaultIds}`: for each, `proxy_execute PUT https://www.googleapis.com/youtube/v3/videos?part=status` with publishAt = the vault slotAt.
 3. If the last metrics doc is older than 3 hours: step 6 (metrics), then 6b (comments: fetch, store new ones in `comments` with author/ts/episodeId, reply in the channel voice).
 4. One `night.log` line summarising what was done (skip it if nothing was).

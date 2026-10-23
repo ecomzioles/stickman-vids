@@ -22,6 +22,7 @@ export interface Video {
   style?: string;
   runtimeSec?: number;
   previewUrl?: string;
+  finalUrl?: string;
   posterUrl?: string;
   slotAt?: number;
   postedAt?: number;
@@ -75,6 +76,7 @@ function toVideo(id: string, d: any, kind: 'vault' | 'post'): Video {
     style: d?.style ?? d?.kit?.grade,
     runtimeSec: num(d?.runtimeSec ?? d?.durationSec) ?? undefined,
     previewUrl: d?.previewUrl ?? d?.videoUrl,
+    finalUrl: d?.finalUrl ?? d?.previewUrl ?? d?.videoUrl,
     posterUrl: d?.posterUrl ?? d?.stills?.[0]?.url,
     slotAt: num(d?.slotAt) ?? undefined,
     postedAt: num(d?.publishedAt ?? d?.postedAt) ?? undefined,
@@ -117,9 +119,18 @@ export function logLines(c: Collections, n = 60): LogLine[] {
   return raw(c).log.map(d => ({ id: d.id, ts: num(d.data?.ts) ?? 0, level: d.data?.level ?? 'info', msg: d.data?.msg ?? '' })).sort((a, b) => b.ts - a.ts).slice(0, n);
 }
 
-export function settings(c: Collections): { paused: boolean; slots: string[]; platforms: Record<PlatformKey, boolean> } {
+export interface TikTokState { status: 'connected' | 'link' | 'not_connected'; link?: string; linkAt?: number; account?: string }
+export function settings(c: Collections): { paused: boolean; slots: string[]; platforms: Record<PlatformKey, boolean>; tiktok: TikTokState } {
   const s = raw(c).settings.find(d => d.id === 'main')?.data ?? {};
-  return { paused: !!s.paused, slots: Array.isArray(s.slotsLocal) ? s.slotsLocal : ['13:15', '21:15'], platforms: { instagram: s.platforms?.instagram !== false, youtube: s.platforms?.youtube !== false } };
+  const t = s.tiktok ?? {};
+  const linkFresh = t.link && t.linkAt && Date.now() - t.linkAt < 10 * 60_000;
+  const tiktok: TikTokState = t.status === 'connected' ? { status: 'connected', account: t.account } : linkFresh ? { status: 'link', link: t.link, linkAt: t.linkAt } : { status: 'not_connected' };
+  return { paused: !!s.paused, slots: Array.isArray(s.slotsLocal) ? s.slotsLocal : ['13:15', '21:15'], platforms: { instagram: s.platforms?.instagram !== false, youtube: s.platforms?.youtube !== false }, tiktok };
+}
+
+export interface Idea { id: string; text: string; createdAt?: number; status: string; usedBy?: string }
+export function ideas(c: Collections): Idea[] {
+  return raw(c).ideas.map(d => ({ id: d.id, text: d.data?.text ?? '', createdAt: num(d.data?.createdAt) ?? undefined, status: d.data?.status ?? 'new', usedBy: d.data?.usedBy })).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
 }
 
 /** The hourly check run picks up requests at :05 past each hour, 08:05-23:05 London. */

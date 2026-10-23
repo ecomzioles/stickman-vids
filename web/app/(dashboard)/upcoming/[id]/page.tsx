@@ -39,6 +39,7 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
               : <ActionButton action={setHold} args={[id, true]}>Hold</ActionButton>}
             <ActionButton action={moveVideo} args={[id, -1]} disabled={i <= 0} title="Swap with the video before it">Move earlier</ActionButton>
             <ActionButton action={moveVideo} args={[id, 1]} disabled={i < 0 || i >= list.length - 1} title="Swap with the video after it">Move later</ActionButton>
+            {v.finalUrl && <a className="btn btn-quiet" href={v.finalUrl} target="_blank" rel="noreferrer" download>Download video</a>}
           </div>
           <p className="hint">Post now sends it to Instagram at the next hourly check, and to YouTube too when YouTube&apos;s daily upload limit allows. Hold stops it posting until you release it.</p>
           {v.synopsis && <section><h2 className="h2">Story</h2><p>{v.synopsis}</p></section>}

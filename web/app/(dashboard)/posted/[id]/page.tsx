@@ -19,6 +19,7 @@ export default async function PostedVideo({ params }: { params: Promise<{ id: st
         <Player src={v.previewUrl} poster={v.posterUrl} title={v.title} />
         <div className="stack">
           <div><div className="eyebrow">{episodeLabel(v)}</div><h1 className="title">{v.title}</h1><p className="muted">Posted {dateTime(v.postedAt)} · {duration(v.runtimeSec)}</p></div>
+          <div className="actions"><Link className="btn btn-default" href={`/watch?tab=posted&v=${v.id}`}>Watch in player</Link>{v.finalUrl && <a className="btn btn-quiet" href={v.finalUrl} target="_blank" rel="noreferrer" download>Download video</a>}</div>
           <div className="kpis kpis-2">
             <div className="kpi"><div className="kpi-label">Total views</div><div className="kpi-value">{fmt(videoViews(v))}</div></div>
             {(['instagram', 'youtube'] as const).map((p) => {

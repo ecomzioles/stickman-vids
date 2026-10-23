@@ -150,6 +150,31 @@ export async function setPlatform(platform: unknown, on: unknown): Promise<Actio
   });
 }
 
+/* ---------------------------------------------------------------- ideas + connections */
+
+export async function addIdea(idea: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const body = text(idea, 'Idea', 400);
+    await writeDoc('ideas', newId('idea'), { text: body, status: 'new', createdAt: Date.now() }, false);
+    return 'Saved. The next new story is built around the newest idea.';
+  });
+}
+
+export async function removeIdea(id: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (!isId(id)) throw new ValidationError('Unknown idea');
+    await removeDoc('ideas', id);
+    return 'Idea removed.';
+  });
+}
+
+export async function requestTikTokLink(): Promise<ActionResult> {
+  return run(async () => {
+    await writeDoc('requests', newId('req'), { type: 'connect_tiktok', status: 'pending', createdAt: Date.now() }, false);
+    return `Requested. A fresh TikTok sign-in link appears here at ${time(nextCheckAt(Date.now()))}; it works for 10 minutes.`;
+  });
+}
+
 export async function logout(): Promise<void> {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);

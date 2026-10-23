@@ -71,3 +71,17 @@ export function Countdown({ to, now }: { to: number; now: number }) {
   const ms = Math.max(0, to - now), h = Math.floor(ms / 3.6e6), m = Math.round((ms % 3.6e6) / 6e4);
   return <span className="tabular">{ms <= 0 ? 'now' : h ? `in ${h} h ${m} min` : `in ${m} min`}</span>;
 }
+
+export function IdeaForm({ action }: { action: (t: string) => Promise<ActionResult> }) {
+  const [value, setValue] = useState('');
+  const { run, pending } = useAction(action);
+  const router = useRouter();
+  return (
+    <form className="stack" onSubmit={async (e) => { e.preventDefault(); if (await run(value)) { setValue(''); router.refresh(); } }}>
+      <label className="field">New idea
+        <textarea className="input textarea" value={value} onChange={(e) => setValue(e.target.value)} maxLength={400} rows={3} placeholder="e.g. A night ferry where the rules are printed on the life jackets" />
+      </label>
+      <div className="row-between"><span className="hint">{value.length}/400</span><button className="btn btn-primary" disabled={pending || !value.trim()}>{pending ? <span className="spinner" aria-hidden /> : null}Save idea</button></div>
+    </form>
+  );
+}
