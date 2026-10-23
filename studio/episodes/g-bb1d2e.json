@@ -1,0 +1,447 @@
+{
+ "series": {
+  "tag": "THE LAST NIGHT",
+  "night": 81,
+  "unit": "TEN DOORS",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "complete",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "drone",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "Ten doors, and you have survived every one.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "Ten doors, and you have survived every one. Tonight they are all open, and all ten things are waiting.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w9"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "logbook",
+   "vo": "On the floor is a note in your own handwriting, from a night you do not remember writing it.",
+   "clock": "1:01",
+   "params": {
+    "date": "IN YOUR OWN HANDWRITING",
+    "lines": [
+     "THE LAST NIGHT",
+     "ONE DOOR AT A TIME.",
+     "KEEP EVERY OLD RULE.",
+     "WALK, NEVER RUN."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w6"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "door",
+   "vo": "Rule one. Go through the doors in order, one at a time.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "ONE DOOR AT A TIME"
+   },
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule two. Behind each door, keep the rule that saved you there.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "KEEP EVERY OLD RULE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule three. Whatever follows you, walk. Never run.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "WALK, NEVER RUN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "woods",
+   "vo": "Rule two, door one. Hollow Pines. The antlered thing knocks on the trees. Knock. Knock. You do not knock back.",
+   "clock": "1:04",
+   "payoff": [
+    2
+   ],
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the first creature tests whether you remember its rule"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the first creature tests whether you remember its rule"
+    }
+   ],
+   "params": {
+    "creature": "mid",
+    "form": "antlers",
+    "cabin": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "Door two. Toby's tall friend, pressed against the curtain. Goodnight, you say, and nothing else.",
+   "clock": "1:06",
+   "params": {
+    "shut": true,
+    "creature": true,
+    "creatureAt": "w3"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "woods",
+   "vo": "Door three. Blackwater. The crying in the trees. You hold your breath, and you do not follow it.",
+   "clock": "1:08",
+   "params": {
+    "creature": "far",
+    "eyesOnly": true,
+    "form": "hollow",
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "elevator",
+   "vo": "Door four. The lift stops at floor nine, and the doors slide open. You take the stairs.",
+   "clock": "1:10",
+   "params": {
+    "floor": "9",
+    "open": true
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "cabin",
+   "vo": "Door five. The hut in the snow, and a head at the window, waiting for you to sleep. You stare it down.",
+   "clock": "1:12",
+   "params": {
+    "peek": "face",
+    "peekAt": "w8",
+    "fire": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "street",
+   "vo": "Door six. Mile forty, and a white tow truck. You stay in the car.",
+   "clock": "1:14",
+   "params": {
+    "tall": true,
+    "headTurn": 40
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "closet",
+   "vo": "Door seven. The attic closet, open a crack. You close it without looking inside.",
+   "clock": "1:16",
+   "params": {
+    "open": true
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w10"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "mirror",
+   "vo": "Door eight. The steam on the mirror asks if it can come out. You write no.",
+   "clock": "1:18",
+   "params": {
+    "text": "NO"
+   }
+  },
+  {
+   "id": "s14",
+   "scene": "stairwell",
+   "vo": "Door nine. The cupboard under the stairs knocks three times. You knock twice, and it settles.",
+   "clock": "1:20",
+   "params": {
+    "flicker": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "hallway",
+   "vo": "Door ten. The seventh door on the landing knocks. Knock. Knock. You walk away from it.",
+   "clock": "1:22",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the last creature wants an answer"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the last creature wants an answer"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "hallway",
+   "vo": "Behind you, all ten of them have stepped out of their doors. And they are following you.",
+   "clock": "1:22",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w4"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s17",
+   "scene": "looming",
+   "vo": "They fill the corridor, ten feet tall, every one of them, close enough to touch.",
+   "clock": "1:23",
+   "params": {
+    "setting": "room",
+    "form": "hollow",
+    "leanAt": "w8",
+    "lean": 0.4
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "face",
+   "vo": "Rule three. Walk, never run. You walk, and they walk with you, step for step.",
+   "clock": "1:23",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "scene": "door",
+   "vo": "At the end of the corridor is an eleventh door. Your name is on it, in your own handwriting.",
+   "clock": "1:24",
+   "params": {
+    "light": "cone"
+   }
+  },
+  {
+   "id": "s20",
+   "scene": "door",
+   "vo": "Rule one. One door at a time. You open it.",
+   "clock": "1:25",
+   "payoff": [
+    1
+   ],
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w6"
+    }
+   ],
+   "params": {
+    "light": "cone"
+   }
+  },
+  {
+   "id": "s21",
+   "scene": "bedroom",
+   "vo": "And you wake in your own bed at half past six, with the sun coming in.",
+   "clock": "6:30",
+   "clockReason": "the night ends when you step through",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "scene": "window",
+   "vo": "On the glass, ten feet up, are ten long handprints. And in the middle, one small one. Yours.",
+   "clock": "6:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "DREAM OR REAL?",
+  "vo": "Was it a dream, or did they walk you home? Dream, or real?",
+  "a": {
+   "label": "DREAM",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "REAL",
+   "icon": "eye",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the studio has written next."
+ }
+}
