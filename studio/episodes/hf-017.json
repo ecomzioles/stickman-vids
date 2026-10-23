@@ -1,0 +1,300 @@
+{
+ "series": {
+  "tag": "THE WARD",
+  "night": 17,
+  "unit": "WARD 7",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "The call bell is ringing in bed nine.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "The call bell is ringing in bed nine. Ward 7 only has eight beds.",
+   "clock": "2:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are the agency nurse on your first night shift, alone on Ward 7 until six.",
+   "clock": "2:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The handover sheet has three lines in red pen, under the drug round.",
+   "clock": "2:01",
+   "params": {
+    "lines": [
+     "WARD 7 \u00b7 NIGHTS",
+     "IGNORE BED 9.",
+     "LIFT: NOT B."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. There is no bed nine. Never answer its bell.",
+   "clock": "2:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER ANSWER BED 9"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "elevator",
+   "vo": "Rule two. After two, the lift never goes to the basement.",
+   "clock": "2:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "NO LIFT TO THE BASEMENT"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "Rule three. Keep the ward lights at half. Never switch them fully off.",
+   "clock": "2:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "LIGHTS AT HALF, ALWAYS"
+   },
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "You check every bay. One to eight, all sleeping. Then the bell rings again, from the far wall.",
+   "clock": "2:09",
+   "clockReason": "checking all eight beds takes seven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Never answer bed nine. You turn your back on the far wall.",
+   "clock": "2:09",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "radio",
+   "vo": "At 2:16 your pager goes off. Ward 7, bed nine, patient asking for you by name.",
+   "clock": "2:16",
+   "clockReason": "the bell rings on and off for seven minutes",
+   "params": {
+    "voice": true,
+    "channel": "BLEEP"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "elevator",
+   "vo": "Then the lift arrives on its own. The doors open. The button for the basement is lit.",
+   "clock": "2:17",
+   "params": {
+    "lightOn": true,
+    "floor": "B",
+    "open": true
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule two. No lift to the basement. You press close doors and hold it down.",
+   "clock": "2:17",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "switch",
+   "vo": "At 2:30 the ward lights begin to dim by themselves. Ten percent at a time.",
+   "clock": "2:30",
+   "clockReason": "the lift goes away and the ward is quiet for thirteen minutes",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w6"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. Lights at half. You push the dimmer up and hold it with both hands.",
+   "clock": "2:30",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "Knock. Knock. From inside the linen cupboard at the end of the ward.",
+   "clock": "2:38",
+   "clockReason": "you hold the dimmer for eight minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "whatever lies in bed nine wants the nurse to come to the far wall"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "whatever lies in bed nine wants the nurse to come to the far wall"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "hallway",
+   "vo": "In the half light, you can see it now. A ninth bed, at the far wall, with the curtain pulled.",
+   "clock": "2:39",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "Behind the curtain, a voice you know very well says, nurse, I am cold.",
+   "clock": "2:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "black",
+   "vo": "It is your own voice.",
+   "clock": "2:40",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "OPEN THE CURTAIN?",
+  "vo": "Do you open the curtain on bed nine, or walk away? Open, or walk?",
+  "a": {
+   "label": "OPEN",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WALK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who is lying in bed nine."
+ }
+}

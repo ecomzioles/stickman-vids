@@ -1,0 +1,279 @@
+{
+ "series": {
+  "tag": "THE LODGE",
+  "night": 32,
+  "unit": "ROOM 11",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "red",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "tall",
+   "bed": "wind",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "You hid downstairs.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "stairwell",
+   "vo": "You hid downstairs. Above you, someone walks around room eleven in your slippers.",
+   "clock": "2:02",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "The owner appears in her dressing gown, a candle in her hand. She is not surprised.",
+   "clock": "2:03",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one, she whispers. Do not let it hear you speak. It learns voices.",
+   "clock": "2:03",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY SILENT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "logbook",
+   "vo": "Rule two. Before dawn, tear today's page out of the book.",
+   "clock": "2:04",
+   "ruleChip": {
+    "n": 2,
+    "text": "TEAR OUT TODAY'S PAGE"
+   },
+   "params": {
+    "lines": [
+     "24 FEB \u00b7 ROOM 11",
+     "25 FEB \u00b7 ROOM 11"
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule three. At breakfast, sit in your own chair, by the window. Get there first.",
+   "clock": "2:04",
+   "ruleChip": {
+    "n": 3,
+    "text": "TAKE YOUR CHAIR FIRST"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Knock. Knock. From the stairs. Your own voice asks if anyone is still awake.",
+   "clock": "2:30",
+   "clockReason": "you sit in the dark for twenty six minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the copy upstairs is trying to hear the real guest speak"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the copy upstairs is trying to hear the real guest speak"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Stay silent. You bite your sleeve until your jaw aches.",
+   "clock": "2:30",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "logbook",
+   "vo": "At 5:50 you creep to the desk. The book is open at today. Both lines in your hand.",
+   "clock": "5:50",
+   "clockReason": "the footsteps stop at three and you wait until almost six",
+   "params": {
+    "lines": [
+     "24 FEB \u00b7 ROOM 11",
+     "25 FEB \u00b7 ROOM 11",
+     "26 FEB \u00b7 ROOM 11"
+    ]
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. You tear the page out. Upstairs, something screams, high and thin, like wind.",
+   "clock": "5:51",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "At seven the sun hits the snow. You run to the breakfast room.",
+   "clock": "7:00",
+   "clockReason": "you hide in the boot room until breakfast",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "Rule three. Your chair by the window is empty. You sit down hard and grip the table.",
+   "clock": "7:01",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "The guests come down one by one. Six. Then a seventh, in your jumper, who stops dead in the doorway.",
+   "clock": "7:02",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "It looks at you. At your chair. Then it walks out of the front door into the snow.",
+   "clock": "7:03",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "logbook",
+   "vo": "The owner hands you the guest book to sign out. Every page for the last ten years is torn out.",
+   "clock": "7:30",
+   "clockReason": "breakfast passes in silence",
+   "params": {
+    "lines": [
+     "ALPENROSE LODGE",
+     "PAGES TORN OUT"
+    ]
+   }
+  }
+ ],
+ "poll": {
+  "question": "SIGN OUT?",
+  "vo": "Would you sign the guest book before you leave? Sign, or don't?",
+  "a": {
+   "label": "SIGN",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "DON'T",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what is behind storage unit thirteen."
+ }
+}

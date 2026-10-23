@@ -1,0 +1,321 @@
+{
+ "series": {
+  "tag": "THE LAST BUS",
+  "night": 16,
+  "unit": "ROUTE N13",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "You put your bag back.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "window",
+   "vo": "You put your bag back. Hard. Something cold sighs against your ear.",
+   "clock": "1:35",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "The twelve passengers turn their heads at the same moment. Their faces are still wet.",
+   "clock": "1:36",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "Your phone dies on a message from Mum. Stay on until the terminus. Do not get off early.",
+   "clock": "1:36",
+   "phone": {
+    "contact": {
+     "name": "Mum"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Stay on till the end",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Do NOT get off early",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "That is rule one now. Stay on until the end of the line.",
+   "clock": "1:37",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY ON TO THE END"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two, from the sticker by the doors. Never look at the passengers' reflections.",
+   "clock": "1:37",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T WATCH REFLECTIONS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "street",
+   "vo": "Rule three, scratched into the seat. Pay the driver when you get off. Always pay.",
+   "clock": "1:38",
+   "ruleChip": {
+    "n": 3,
+    "text": "ALWAYS PAY THE DRIVER"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "At 1:50 the bus passes your road. Your house. Your bedroom light is on.",
+   "clock": "1:50",
+   "clockReason": "the bus drives the long way round for twelve minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Stay on to the end. You let your own front door slide past the window.",
+   "clock": "1:50",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "In the dark glass, you can see the passengers. In the reflection, they are all looking at you.",
+   "clock": "1:52",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Never watch the reflections. You close your eyes and count the potholes.",
+   "clock": "1:52",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Something taps your shoulder from the empty seat. Tap. Tap.",
+   "clock": "1:53",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the passenger for the empty seat has got on after all"
+    },
+    {
+     "text": "TAP.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the passenger for the empty seat has got on after all"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "black",
+   "vo": "It does not speak. It just leans its wet head on your shoulder, like it is tired.",
+   "clock": "1:54"
+  },
+  {
+   "id": "s13",
+   "scene": "street",
+   "vo": "At 2:20 the bus stops at a depot you have never seen. Terminus. All change.",
+   "clock": "2:20",
+   "clockReason": "the bus drives for almost half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "doorSide",
+   "vo": "The passengers stand and file off into the dark. Not one of them pays.",
+   "clock": "2:21"
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "Rule three. Always pay the driver. You give him every coin in your pocket.",
+   "clock": "2:22",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "He counts it, nods, and says, that covers your fare home. Theirs was one way.",
+   "clock": "2:22",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "street",
+   "vo": "You wake on your own doorstep at dawn. Your bus pass says it expired in nineteen ninety.",
+   "clock": "6:30",
+   "clockReason": "you do not remember the four hours between the depot and dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "CATCH IT AGAIN?",
+  "vo": "Would you take the N13 home again tomorrow? Take it, or walk?",
+  "a": {
+   "label": "TAKE IT",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WALK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who keeps pressing the call bell on Ward 7."
+ }
+}

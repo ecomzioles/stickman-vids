@@ -1,0 +1,338 @@
+{
+ "series": {
+  "tag": "THE NIGHT FERRY",
+  "night": 14,
+  "unit": "CABIN 414",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "cyan",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "service",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "You shut the door.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You shut the door. It took all of your weight, and something on the other side pushed back.",
+   "clock": "2:33"
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Then a folded note slides under the door. Crew paper. Shaky handwriting.",
+   "clock": "2:34",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "bathroom",
+   "vo": "Rule one. Keep your cabin light on until we dock.",
+   "clock": "2:34",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP YOUR LIGHT ON"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "window",
+   "vo": "Rule two. Whatever you see out there, never step onto the deck.",
+   "clock": "2:35",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER STEP ON DECK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "Rule three. When we dock, leave by the car deck, never the passenger stairs.",
+   "clock": "2:35",
+   "ruleChip": {
+    "n": 3,
+    "text": "LEAVE BY THE CAR DECK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "At 2:50 the cabin light starts to flicker. The engines have gone quiet.",
+   "clock": "2:50",
+   "clockReason": "you sit under the light for a quarter of an hour",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w5"
+    }
+   ],
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Keep it on. You hold the switch down with your thumb, and it steadies.",
+   "clock": "2:50",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "window",
+   "vo": "At 3:05 you see them. The passengers, out on the open deck, at the rail, in the rain.",
+   "clock": "3:05",
+   "clockReason": "the ferry drifts in silence for fifteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "Below them, dozens of little boats wait on the black water, each one with an empty seat.",
+   "clock": "3:06",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s10",
+   "scene": "radio",
+   "vo": "The tannoy says the deck is now open to all passengers. Cabin four one four, you are welcome.",
+   "clock": "3:06",
+   "params": {
+    "voice": true,
+    "channel": "DECK 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule two. Never step on deck. You turn away from the porthole and sit on the floor.",
+   "clock": "3:07",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "At 3:20, gentle knocks. Knock. Knock. The woman from the boat, asking you to come and see.",
+   "clock": "3:20",
+   "clockReason": "the knocking stays away for thirteen minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the woman from the boat is collecting the last passenger who never waved"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the woman from the boat is collecting the last passenger who never waved"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "She knows your name now. She learned it from everyone who went up.",
+   "clock": "3:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "hallway",
+   "vo": "At 6:40 the ferry bumps against the dock. The corridor is empty. Every cabin is open.",
+   "clock": "6:40",
+   "clockReason": "the knocking stops at four and the ship is silent until dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s15",
+   "scene": "stairwell",
+   "vo": "The passenger stairs are covered in wet footprints. All going up. None coming down.",
+   "clock": "6:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "stairwell",
+   "vo": "Rule three. Leave by the car deck. You go down instead, and walk out into the cold.",
+   "clock": "6:42",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "street",
+   "vo": "On the quay, a ticket officer checks his list. Four hundred passengers boarded. One got off.",
+   "clock": "6:45",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "face",
+   "vo": "He looks at your ticket, and then at you, and asks why you are dry.",
+   "clock": "6:45",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "BOOK THE RETURN?",
+  "vo": "Would you take the return crossing tonight? Book it, or never?",
+  "a": {
+   "label": "BOOK",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out where the last bus goes after midnight."
+ }
+}

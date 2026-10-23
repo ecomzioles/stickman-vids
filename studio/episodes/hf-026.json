@@ -1,0 +1,308 @@
+{
+ "series": {
+  "tag": "THE CARETAKER",
+  "night": 26,
+  "unit": "SPORTS HALL",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "service",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You ran.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "You ran. The corridor is longer than it was. Much longer. The gates are not getting closer.",
+   "clock": "3:14",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "run",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the old caretaker. Stop running. The school is a pitch now. Play it out.",
+   "clock": "3:15",
+   "phone": {
+    "contact": {
+     "name": "Mr Pryce"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Stop running",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Play it out",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Play the game to the final whistle.",
+   "clock": "3:15",
+   "ruleChip": {
+    "n": 1,
+    "text": "PLAY TO THE FINAL WHISTLE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "hallway",
+   "vo": "Rule two. Never score. The team that scores keeps the scorer.",
+   "clock": "3:16",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER SCORE A GOAL"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "Rule three. When it ends, shake every hand, even the cold ones.",
+   "clock": "3:16",
+   "ruleChip": {
+    "n": 3,
+    "text": "SHAKE EVERY HAND"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Back at the hall, the door swings open. Knock. Knock. A boy bangs the ball on it, impatient.",
+   "clock": "3:18",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the team has waited a long time for a full side"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the team has waited a long time for a full side"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "Rule one. Play to the final whistle. You walk onto the court. The lines are painted in chalk.",
+   "clock": "3:19",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "For forty minutes you run. The children never get tired. They never breathe.",
+   "clock": "4:00",
+   "clockReason": "the match goes on for forty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "hallway",
+   "vo": "At 4:01 the ball rolls to your feet, in front of an open goal. Every face turns to you.",
+   "clock": "4:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Never score. You kick it wide, into the wall bars, on purpose.",
+   "clock": "4:01",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "radio",
+   "vo": "A whistle. The final one. The tannoy crackles. Full time. Nil all.",
+   "clock": "4:02",
+   "params": {
+    "voice": true,
+    "channel": "PA"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "Rule three. Shake every hand. Forty cold hands, one after another, small and damp.",
+   "clock": "4:03",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "The last one is the boy with the ball. He says, see you next term, ref.",
+   "clock": "4:04",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "street",
+   "vo": "At 6:30 the head teacher finds you asleep on the gym floor, and an old team photo by your head.",
+   "clock": "6:30",
+   "clockReason": "you do not remember the next two hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "Nineteen sixty eight. Forty children. And on the end of the row, a referee who looks exactly like you.",
+   "clock": "6:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "NEXT TERM?",
+  "vo": "Would you keep the job for next term? Keep it, or quit?",
+  "a": {
+   "label": "KEEP IT",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who answers the night helpline before you do."
+ }
+}

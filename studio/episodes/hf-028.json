@@ -1,0 +1,321 @@
+{
+ "series": {
+  "tag": "THE HELPLINE",
+  "night": 28,
+  "unit": "LINE 4",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "You stayed on the line.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "radio",
+   "vo": "You stayed on the line. Her breathing is very close now. Not in the phone. On the stairs.",
+   "clock": "2:41",
+   "params": {
+    "voice": true,
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A message from the shift manager. Never hang up on her. That is what happened in 1998.",
+   "clock": "2:42",
+   "phone": {
+    "contact": {
+     "name": "Shift manager"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Never hang up on her",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "That's what happened in 98",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep talking until sunrise. Silence lets her in.",
+   "clock": "2:42",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP TALKING TILL DAWN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "radio",
+   "vo": "Rule two. Ask her questions. Never let her ask yours.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 2,
+    "text": "YOU ASK THE QUESTIONS"
+   },
+   "params": {
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule three. At sunrise, open the blinds before you put the phone down.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 3,
+    "text": "BLINDS UP AT SUNRISE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule one. You keep talking. About the weather, the radio, anything. Your voice is going hoarse.",
+   "clock": "3:10",
+   "payoff": [
+    1
+   ],
+   "clockReason": "you talk without stopping for twenty seven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "She knocks on the office door now. Knock. Knock. She wants to ask you something.",
+   "clock": "3:11",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the caller wants one question answered so she can come in"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the caller wants one question answered so she can come in"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. You ask first. Where were you, that night in 1998?",
+   "clock": "3:11",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "radio",
+   "vo": "She goes quiet. Then she tells you. The river. The phone box. Line four, ringing and ringing.",
+   "clock": "3:12",
+   "params": {
+    "voice": true,
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "radio",
+   "vo": "Nobody picked up, she says. The volunteer let it ring out. She was busy.",
+   "clock": "3:13",
+   "params": {
+    "voice": true,
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "You keep her talking until five. She tells you about her dog, her flat, her mum.",
+   "clock": "5:00",
+   "clockReason": "you talk for almost two hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "At 6:52 the sky turns grey behind the blinds. She says, I can see it. I can see the sun.",
+   "clock": "6:52",
+   "clockReason": "the night ends nearly two hours later",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "window",
+   "vo": "Rule three. Blinds up at sunrise. You open them, and light floods the office.",
+   "clock": "6:53",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "The line clicks. Then a new voice, an old woman, sobbing. I was the volunteer. I let her ring out.",
+   "clock": "6:54",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "phone.lock",
+   "vo": "Line four is ringing again. This time it says, line four, from your flat.",
+   "clock": "6:55",
+   "phone": {
+    "notification": {
+     "from": "LINE 4",
+     "text": "Calling from: your flat"
+    }
+   }
+  }
+ ],
+ "poll": {
+  "question": "ANSWER IT?",
+  "vo": "Do you answer the call from your own flat? Answer, or let it ring?",
+  "a": {
+   "label": "ANSWER",
+   "icon": "phone",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LET IT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out where the last tube train goes after the final stop."
+ }
+}

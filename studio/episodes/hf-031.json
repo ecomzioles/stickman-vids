@@ -1,0 +1,268 @@
+{
+ "series": {
+  "tag": "THE LODGE",
+  "night": 31,
+  "unit": "ROOM 11",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "red",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "tall",
+   "bed": "wind",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "The guest book has already been signed for tomorrow.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "logbook",
+   "vo": "The guest book has already been signed for tomorrow. In your handwriting.",
+   "clock": "1:20",
+   "params": {
+    "lines": [
+     "ALPENROSE LODGE",
+     "24 FEB \u00b7 ROOM 11",
+     "THANK YOU FOR STAYING."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "window",
+   "vo": "You are snowed into a mountain lodge with six other guests, and the road is gone until spring.",
+   "clock": "1:20",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "The owner pinned the house rules by the fire before she went to bed.",
+   "clock": "1:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. After one, nobody signs the guest book. Not even to fix a mistake.",
+   "clock": "1:21",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER SIGN THE BOOK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule two. If someone knocks from outside in the snow, they are not a guest.",
+   "clock": "1:22",
+   "ruleChip": {
+    "n": 2,
+    "text": "SNOW KNOCKS ARE NOT GUESTS"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "hallway",
+   "vo": "Rule three. Count the guests at breakfast. If there are more of you, say nothing.",
+   "clock": "1:22",
+   "ruleChip": {
+    "n": 3,
+    "text": "EXTRA GUEST? SAY NOTHING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "logbook",
+   "vo": "At 1:30 a pen rolls across the desk and stops against your hand. The book falls open.",
+   "clock": "1:30",
+   "clockReason": "you sit by the fire for eight minutes",
+   "params": {
+    "lines": [
+     "24 FEB \u00b7 ROOM 11",
+     "25 FEB \u00b7 ROOM 11"
+    ],
+    "writeAt": "w8"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You put the pen down without writing. The page writes a line on its own.",
+   "clock": "1:30",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "At 1:45 knocking on the front door. Knock. Knock. A climber's voice, begging to be let in.",
+   "clock": "1:45",
+   "clockReason": "the lodge is quiet for a quarter of an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the mountain sends voices to the door when the book is open"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the mountain sends voices to the door when the book is open"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "Through the frosted glass you see him. Ice in his beard. His boots do not touch the snow.",
+   "clock": "1:46",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule two. Snow knocks are not guests. You draw the curtains and back away.",
+   "clock": "1:46",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "stairwell",
+   "vo": "At two, footsteps upstairs. Seven doors open and close. There are only six guests.",
+   "clock": "2:00",
+   "clockReason": "the knocking fades after fourteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "hallway",
+   "vo": "Room eleven's door is open. Your room. Someone is unpacking your bag.",
+   "clock": "2:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "The lights go out, and a voice from your room says, who is that, at my door?",
+   "clock": "2:02",
+   "fx": [
+    {
+     "name": "blackout",
+     "at": "w2"
+    }
+   ],
+   "pauseSec": 0.6
+  }
+ ],
+ "poll": {
+  "question": "KNOCK ON 11?",
+  "vo": "Do you knock on your own door, or hide downstairs? Knock, or hide?",
+  "a": {
+   "label": "KNOCK",
+   "icon": "fist",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HIDE",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who signed the guest book tomorrow."
+ }
+}

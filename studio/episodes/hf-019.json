@@ -1,0 +1,343 @@
+{
+ "series": {
+  "tag": "THE FOG",
+  "night": 19,
+  "unit": "PITCH 23",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "The fog came in at one.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "window",
+   "vo": "The fog came in at one. The caravan park has a rule for that.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are staying in a borrowed caravan on pitch twenty three, at the end of the cliff road.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.lock",
+   "vo": "A text from the warden pings in. Fog warning. Read the card on the fridge.",
+   "clock": "1:01",
+   "phone": {
+    "notification": {
+     "from": "PARK WARDEN",
+     "text": "Fog warning. Read the fridge card."
+    }
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. In the fog, never open the caravan door, whoever knocks.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER OPEN IN FOG"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule two. Keep the radio on channel nine, and answer only the warden.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "ANSWER ONLY THE WARDEN"
+   },
+   "params": {
+    "channel": "CH 9",
+    "static": 0.5
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule three. Do not look for the other caravans. In the fog, there are more of them.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "DON'T COUNT CARAVANS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "For eight minutes you watch the fog swallow the lamp posts, one by one.",
+   "clock": "1:10",
+   "clockReason": "you stand at the window for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Then knocking on the caravan door. Knock. Knock. A child's voice asks for its mum.",
+   "clock": "1:11",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "something in the fog uses lost voices to get doors opened"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "something in the fog uses lost voices to get doors opened"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. Never open in fog. You put your back against the door and hold your breath.",
+   "clock": "1:11",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "radio",
+   "vo": "At 1:20 the radio hisses. Pitch twenty three, this is the warden. Open up, I need to check on you.",
+   "clock": "1:20",
+   "clockReason": "the knocking stops for nine minutes",
+   "params": {
+    "voice": true,
+    "channel": "CH 9"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "radio",
+   "vo": "Then a second voice on channel nine. Also the warden. Do not open. That is not me.",
+   "clock": "1:21",
+   "params": {
+    "voice": true,
+    "channel": "CH 9"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule two. Answer only the warden. But there are two of him.",
+   "clock": "1:21",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "window",
+   "vo": "At 1:35 the fog thins for a moment. You see the field. You see the caravans.",
+   "clock": "1:35",
+   "clockReason": "you sit in the dark for fourteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "Rule three. Do not count them. You count them anyway. Twenty three. Twenty four. Twenty five.",
+   "clock": "1:36",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "window",
+   "vo": "There should be twelve. There are forty, and every window has a face pressed to it.",
+   "clock": "1:36",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "door",
+   "vo": "Then knocking on your door again. Your own voice, asking to be let in.",
+   "clock": "1:37",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "behind",
+     "cause": "the copy of you from the extra caravan wants its place back"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w7",
+     "side": "behind",
+     "cause": "the copy of you from the extra caravan wants its place back"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "the copy of you from the extra caravan wants its place back"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "black",
+   "vo": "And someone inside your caravan, behind you, answers, coming.",
+   "clock": "1:38",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "TURN AROUND?",
+  "vo": "Do you turn around, or keep holding the door? Turn, or hold?",
+  "a": {
+   "label": "TURN",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HOLD",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out why the warden counts heads at dawn."
+ }
+}

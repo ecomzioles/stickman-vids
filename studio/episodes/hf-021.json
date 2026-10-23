@@ -1,0 +1,279 @@
+{
+ "series": {
+  "tag": "THE MOTEL",
+  "night": 21,
+  "unit": "ROOM 6",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "The connecting door to room seven is locked from your side.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "The connecting door to room seven is locked from your side. Something keeps unlocking it.",
+   "clock": "1:30",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are halfway through a long drive, in room six of the Starlite Motel, on a road with no towns.",
+   "clock": "1:30",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The guest book on the desk has a rules page, typed, taped inside the cover.",
+   "clock": "1:31",
+   "params": {
+    "lines": [
+     "STARLITE MOTEL",
+     "ROOM 7 IS EMPTY.",
+     "DON'T USE THE MIRROR."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w6"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Room seven is always empty. Keep the connecting door locked.",
+   "clock": "1:31",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP DOOR 7 LOCKED"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "mirror",
+   "vo": "Rule two. After two, do not use the bathroom mirror.",
+   "clock": "1:32",
+   "ruleChip": {
+    "n": 2,
+    "text": "NO MIRROR AFTER 2 AM"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "phone.lock",
+   "vo": "Rule three. If reception rings, let it ring out. Reception closes at midnight.",
+   "clock": "1:32",
+   "ruleChip": {
+    "n": 3,
+    "text": "RECEPTION IS CLOSED"
+   },
+   "phone": {
+    "notification": {
+     "from": "STARLITE MOTEL",
+     "text": "Reception calling..."
+    }
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "At 1:40 the bolt on the connecting door slides back. Click. You slide it closed again.",
+   "clock": "1:40",
+   "clockReason": "you lie awake for eight minutes"
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Keep it locked. You wedge a chair under the handle.",
+   "clock": "1:40",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Then knocking from room seven. Knock. Knock. A man's voice asks if you have any change.",
+   "clock": "1:47",
+   "clockReason": "the bolt stays shut for seven minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the guest in the empty room wants the connecting door opened"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the guest in the empty room wants the connecting door opened"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "phone.lock",
+   "vo": "At two the motel phone rings. Reception. You let it ring out. It rings again.",
+   "clock": "2:00",
+   "clockReason": "the knocking stops after thirteen minutes",
+   "phone": {
+    "notification": {
+     "from": "RECEPTION",
+     "text": "Incoming call"
+    }
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule three. Reception is closed. You unplug the phone. It rings again anyway.",
+   "clock": "2:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "bathroom",
+   "vo": "At 2:15 you need the bathroom. You keep your eyes on the tiles, away from the mirror.",
+   "clock": "2:15",
+   "clockReason": "the phone rings for a quarter of an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "mirror",
+   "vo": "Rule two. No mirror. But in the corner of your eye, your reflection is not moving with you.",
+   "clock": "2:16",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "text": "LET HIM IN"
+   }
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "Knock. Knock. Knock. From inside the mirror now. The glass shivers.",
+   "clock": "2:17",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the reflection is working with whatever is in room seven"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the reflection is working with whatever is in room seven"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the reflection is working with whatever is in room seven"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "door",
+   "vo": "Back in the room, the chair has been moved. The connecting door is open an inch.",
+   "clock": "2:18",
+   "params": {
+    "ajar": 0.15,
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s16",
+   "scene": "black",
+   "vo": "And the man in room seven says, thank you for the change.",
+   "clock": "2:18",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "SHUT OR LOOK?",
+  "vo": "Do you shut the door, or look into room seven? Shut, or look?",
+  "a": {
+   "label": "SHUT",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LOOK",
+   "icon": "eye",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what is on the other side of the connecting door."
+ }
+}

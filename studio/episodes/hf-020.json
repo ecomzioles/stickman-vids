@@ -1,0 +1,309 @@
+{
+ "series": {
+  "tag": "THE FOG",
+  "night": 20,
+  "unit": "PITCH 23",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You kept holding the door.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You kept holding the door. Behind you, footsteps cross the caravan floor, slow and bare.",
+   "clock": "1:38"
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "A hand rests on the door handle next to yours. Same size. Same chipped nail.",
+   "clock": "1:39",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "radio",
+   "vo": "The real warden comes through, very quiet. Listen. Rule one. Never let your copy touch the lock.",
+   "clock": "1:39",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP IT OFF THE LOCK"
+   },
+   "params": {
+    "voice": true,
+    "channel": "CH 9"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "radio",
+   "vo": "Rule two. Turn the gas ring on. They hate warmth.",
+   "clock": "1:40",
+   "ruleChip": {
+    "n": 2,
+    "text": "LIGHT THE GAS RING"
+   },
+   "params": {
+    "voice": true,
+    "channel": "CH 9"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule three. At dawn, step outside and give the warden your name. Out loud.",
+   "clock": "1:40",
+   "ruleChip": {
+    "n": 3,
+    "text": "SAY YOUR NAME AT DAWN"
+   },
+   "params": {
+    "voice": true,
+    "channel": "CH 9"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule one. Keep it off the lock. You cover the lock with your whole hand and press.",
+   "clock": "1:41",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "bedroom",
+   "vo": "Rule two. You reach the cooker and twist the gas ring. Blue flame. Something behind you hisses.",
+   "clock": "1:42",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "window",
+   "vo": "Outside, the extra caravans begin to steam, like they are full of cold breath.",
+   "clock": "1:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. Knock. Forty doors, all knocking at once across the field.",
+   "clock": "2:10",
+   "clockReason": "the copy of you backs away from the heat for twenty seven minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "every copy in the fog is trying to get back into a real caravan"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "every copy in the fog is trying to get back into a real caravan"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "every copy in the fog is trying to get back into a real caravan"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "You sit by the gas ring until your face burns. The copy sits in the dark corner, watching.",
+   "clock": "2:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "At 6:45 the fog lifts. Twelve caravans. Twelve. The field is wet and empty.",
+   "clock": "6:45",
+   "clockReason": "you keep the flame lit until the fog lifts at dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "The warden walks the rows with a clipboard, knocking once on every door.",
+   "clock": "6:46",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. Say your name at dawn. You step out and say it, loudly, into the cold.",
+   "clock": "6:46",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "He ticks it off. Then he asks your name again, because somebody already said it.",
+   "clock": "6:47",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "window",
+   "vo": "Behind you, in your caravan window, you wave at yourself.",
+   "clock": "6:47",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WHICH IS YOU?",
+  "vo": "Would you go back inside, or leave it the caravan? Inside, or leave?",
+  "a": {
+   "label": "INSIDE",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE",
+   "icon": "car",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who checks into the room next to yours at the motel."
+ }
+}

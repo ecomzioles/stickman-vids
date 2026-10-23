@@ -1,0 +1,333 @@
+{
+ "series": {
+  "tag": "THE BELL",
+  "night": 12,
+  "unit": "ST EBBA'S",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "type",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "tall",
+   "bed": "wind",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "You said thirteen.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "spiral",
+   "vo": "You said thirteen. The bell did not ring, and the whole tower held its breath with you.",
+   "clock": "3:33",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "gallery",
+   "vo": "Down in the lane, the vicarage light stays on. The other twelve houses stay dark.",
+   "clock": "3:33",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "A new line appears in the verger's book, the ink still wet. Rule one. Thirteen is the last toll.",
+   "clock": "3:34",
+   "ruleChip": {
+    "n": 1,
+    "text": "THIRTEEN IS THE LAST TOLL"
+   },
+   "params": {
+    "lines": [
+     "COUNT EVERY TOLL.",
+     "NEVER LOOK UP.",
+     "13 IS THE LAST."
+    ],
+    "revealFrom": 2,
+    "writeAt": "w9"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule two. Whatever climbs the stairs after thirteen, give it the rope.",
+   "clock": "3:34",
+   "ruleChip": {
+    "n": 2,
+    "text": "GIVE IT THE ROPE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. At dawn, open the church door, and not one minute before.",
+   "clock": "3:35",
+   "ruleChip": {
+    "n": 3,
+    "text": "OPEN THE DOOR AT DAWN"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "spiral",
+   "vo": "Five minutes later, slow wet footsteps climb the stone stairs. Step. Step.",
+   "clock": "3:40",
+   "clockReason": "the tower is silent for five minutes",
+   "knock": [
+    {
+     "text": "STEP.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "the thing the bell keeps out is climbing to take the rope"
+    },
+    {
+     "text": "STEP.",
+     "at": "w9",
+     "side": "behind",
+     "cause": "the thing the bell keeps out is climbing to take the rope"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "A tall shape stops three steps below you. It holds out a hand like frayed rope.",
+   "clock": "3:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "spiral",
+   "vo": "Rule two. Give it the rope. You put it in that hand, and it climbs past you into the dark.",
+   "clock": "3:41",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "black",
+   "vo": "Then the bell starts again, faster than any person could ever pull it.",
+   "clock": "3:42"
+  },
+  {
+   "id": "s10",
+   "scene": "gallery",
+   "vo": "In the lane, the dark houses light up again, one with every toll.",
+   "clock": "3:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "It is not taking the houses. It is giving them back. Twelve tolls. Twelve lights.",
+   "clock": "3:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "gallery",
+   "vo": "The thirteenth toll lands, and the vicarage light, your light, goes out.",
+   "clock": "3:44",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule one. Thirteen is the last toll. The bell stops, and the tower goes silent.",
+   "clock": "3:44",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "At 4:20 someone knocks on the church door. Knock. Knock. Mrs Hale, asking if you are alright.",
+   "clock": "4:20",
+   "clockReason": "you wait in the cold tower for over half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the villagers come to find the new verger, as they did for the last one"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the villagers come to find the new verger, as they did for the last one"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s15",
+   "scene": "window",
+   "vo": "You wait until the sky over the lane turns grey, the way the book said.",
+   "clock": "6:55",
+   "clockReason": "you stay in the tower until the first grey light",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "door",
+   "vo": "Rule three. Open the door at dawn. The whole village is outside, holding candles.",
+   "clock": "6:56",
+   "payoff": [
+    3
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "face",
+   "vo": "Mrs Hale smiles. The old verger said thirteen too, she says. Then she hands you his coat.",
+   "clock": "6:56",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "scene": "street",
+   "vo": "Behind them, where the vicarage stood, there is only a gap in the lane, and fog.",
+   "clock": "6:57",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "RING IT AGAIN?",
+  "vo": "Would you stay and ring it tomorrow night? Stay, or leave?",
+  "a": {
+   "label": "STAY",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out why the night ferry calls your cabin number."
+ }
+}

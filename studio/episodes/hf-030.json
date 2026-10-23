@@ -1,0 +1,298 @@
+{
+ "series": {
+  "tag": "THE LAST TRAIN",
+  "night": 30,
+  "unit": "PLATFORM 0",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "cyan",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "apartment",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "hum",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You pulled your hand back.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "face",
+   "vo": "You pulled your hand back. The yellow ticket drifts to the floor, and the driver sighs.",
+   "clock": "1:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "One bar of signal. A text from an unknown number. Ride to the end. Then walk back in the tunnel.",
+   "clock": "1:12",
+   "phone": {
+    "contact": {
+     "name": "Unknown"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Ride to the end",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Walk back through the tunnel",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Ride it to the end of the line, whatever stop you are offered.",
+   "clock": "1:12",
+   "ruleChip": {
+    "n": 1,
+    "text": "RIDE TO THE END"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "window",
+   "vo": "Rule two. In the tunnel, walk against the wind, never with it.",
+   "clock": "1:13",
+   "ruleChip": {
+    "n": 2,
+    "text": "WALK INTO THE WIND"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule three. Do not step on the yellow tickets. They are how it counts you.",
+   "clock": "1:13",
+   "ruleChip": {
+    "n": 3,
+    "text": "DON'T STEP ON TICKETS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "The train stops at platforms you have never heard of. Each one emptier, each one older.",
+   "clock": "1:30",
+   "clockReason": "the train stops at stations for seventeen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Ride to the end. You let every door open and close without you.",
+   "clock": "1:30",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "doorSide",
+   "vo": "At 1:44 the doors open on bare rock. End of the line. The train empties into the dark.",
+   "clock": "1:44",
+   "clockReason": "the last stretch takes fourteen minutes"
+  },
+  {
+   "id": "s9",
+   "scene": "stairwell",
+   "vo": "You step down into the tunnel. Cold wind blows towards the dark end, pulling at you.",
+   "clock": "1:45",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Walk into the wind. You turn the other way and lean into it.",
+   "clock": "1:45",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "The tunnel floor is covered in yellow tickets. Thousands. Some of them still twitch.",
+   "clock": "2:00",
+   "clockReason": "you walk for a quarter of an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. Do not step on the tickets. You walk on the rails, arms out, like a tightrope.",
+   "clock": "2:01",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "door",
+   "vo": "Behind you, footsteps. Knock. Knock. A brass clipper tapping on the rail.",
+   "clock": "2:20",
+   "clockReason": "you balance on the rail for nineteen minutes",
+   "knock": [
+    {
+     "text": "CLICK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the driver is following to count the one who got away"
+    },
+    {
+     "text": "CLICK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the driver is following to count the one who got away"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "street",
+   "vo": "At 5:40 you climb out of a service hatch onto your own street. Dawn. The air is warm.",
+   "clock": "5:40",
+   "clockReason": "the walk back takes over three hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "In your coat pocket is a yellow ticket you never took. Single. Hallow Lane. Valid tonight.",
+   "clock": "5:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "USE THE TICKET?",
+  "vo": "Tonight, do you use the ticket, or burn it? Use it, or burn it?",
+  "a": {
+   "label": "USE IT",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "BURN IT",
+   "icon": "light",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what the ski lodge guest book says about you."
+ }
+}

@@ -1,0 +1,301 @@
+{
+ "series": {
+  "tag": "THE HELPLINE",
+  "night": 27,
+  "unit": "LINE 4",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "Line four rings at 2:12.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.lock",
+   "vo": "Line four rings at 2:12. Line four was disconnected in 1998.",
+   "clock": "2:12",
+   "phone": {
+    "notification": {
+     "from": "LINE 4",
+     "text": "Incoming call"
+    }
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You volunteer on the night helpline, alone in a room above a closed charity shop.",
+   "clock": "2:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The shift folder has a page about line four, in old typewriter print.",
+   "clock": "2:13",
+   "params": {
+    "lines": [
+     "NIGHTLINE \u00b7 LINE 4",
+     "LET IT RING 3 TIMES.",
+     "NEVER GIVE YOUR NAME."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Let line four ring three times, then answer it. Never more, never less.",
+   "clock": "2:13",
+   "ruleChip": {
+    "n": 1,
+    "text": "ANSWER ON THE 3RD RING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule two. Never tell the caller your name, even your first one.",
+   "clock": "2:14",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER GIVE YOUR NAME"
+   },
+   "params": {
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule three. If the caller says they can see you, close the blinds.",
+   "clock": "2:14",
+   "ruleChip": {
+    "n": 3,
+    "text": "IF IT SEES YOU, BLINDS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "phone.lock",
+   "vo": "It rings again. One. Two. Three. Rule one. You answer.",
+   "clock": "2:15",
+   "payoff": [
+    1
+   ],
+   "phone": {
+    "notification": {
+     "from": "LINE 4",
+     "text": "Incoming call"
+    }
+   }
+  },
+  {
+   "id": "s8",
+   "scene": "radio",
+   "vo": "A woman, very calm. She says she just wants someone to talk to, until the sun comes up.",
+   "clock": "2:15",
+   "params": {
+    "voice": true,
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "She asks your name, so she can say it. Rule two. You tell her you are just the volunteer.",
+   "clock": "2:16",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "radio",
+   "vo": "At 2:30 she says it is cold where she is. Wet. She can hear the river.",
+   "clock": "2:30",
+   "clockReason": "you talk to her for a quarter of an hour",
+   "params": {
+    "voice": true,
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "Then she says, you have a blue mug. And your window is the only one lit on this street.",
+   "clock": "2:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. She can see you. You get up and pull every blind down.",
+   "clock": "2:31",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "door",
+   "vo": "Knock. Knock. On the shop door downstairs. In your ear, on the line, the same knock.",
+   "clock": "2:40",
+   "clockReason": "the line goes silent for nine minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the caller on line four has come to the helpline in person"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the caller on line four has come to the helpline in person"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "radio",
+   "vo": "She says, I am downstairs. You said you would stay with me till the sun came up.",
+   "clock": "2:41",
+   "params": {
+    "voice": true,
+    "channel": "LINE 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "black",
+   "vo": "Then the phone on your desk rings too, and the screen says, line four, from inside the building.",
+   "clock": "2:41",
+   "pauseSec": 0.6
+  }
+ ],
+ "poll": {
+  "question": "STAY ON THE LINE?",
+  "vo": "Do you stay on the line with her, or hang up? Stay, or hang up?",
+  "a": {
+   "label": "STAY",
+   "icon": "phone",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HANG UP",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is calling line four every night."
+ }
+}

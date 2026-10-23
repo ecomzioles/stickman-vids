@@ -1,0 +1,317 @@
+{
+ "series": {
+  "tag": "THE WARD",
+  "night": 18,
+  "unit": "WARD 7",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You walked away.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "You walked away. Behind you, the curtain on bed nine begins to slide open on its own.",
+   "clock": "2:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the night sister downstairs. Whatever you do, do not let it see your badge.",
+   "clock": "2:41",
+   "phone": {
+    "contact": {
+     "name": "Night Sister"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Hide your ID badge",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "It reads names",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Hide your badge. You turn it around on its lanyard.",
+   "clock": "2:41",
+   "ruleChip": {
+    "n": 1,
+    "text": "HIDE YOUR NAME BADGE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "bathroom",
+   "vo": "Rule two, the sister adds. Wash your hands every time it touches you.",
+   "clock": "2:42",
+   "ruleChip": {
+    "n": 2,
+    "text": "WASH WHERE IT TOUCHES"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule three. At six, hand over to the day nurse, and tell her there are only eight beds.",
+   "clock": "2:42",
+   "ruleChip": {
+    "n": 3,
+    "text": "HAND OVER: 8 BEDS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Footsteps behind you. Bare feet on lino. Slow, then quicker.",
+   "clock": "2:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Then a hand on your shoulder, cold and damp. Tap. Tap. It wants you to turn around.",
+   "clock": "2:44",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the patient in bed nine is trying to read the nurse's badge"
+    },
+    {
+     "text": "TAP.",
+     "at": "w4",
+     "side": "close",
+     "cause": "the patient in bed nine is trying to read the nurse's badge"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Hide your badge. You press it flat against your chest and do not turn.",
+   "clock": "2:44",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "bathroom",
+   "vo": "Rule two. You scrub your shoulder at the sink until it burns. The mirror shows two of you.",
+   "clock": "2:46",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "At 3:30 the eight patients sit up in their beds at once and point at the far wall.",
+   "clock": "3:30",
+   "clockReason": "the ward is silent for over forty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Bed nine is empty again. The sheet is warm, and shaped like someone your height.",
+   "clock": "3:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "elevator",
+   "vo": "At 5:58 the lift opens. The day nurse steps out with two coffees, smiling.",
+   "clock": "5:58",
+   "clockReason": "you sit at the nurses' station until almost six",
+   "params": {
+    "lightOn": true,
+    "open": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "She asks how many patients you had tonight. Your mouth wants to say nine.",
+   "clock": "5:59",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "hallway",
+   "vo": "Rule three. You say eight beds, all stable. She writes it down. Eight.",
+   "clock": "5:59",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "You turn your badge back around. The name on it is not yours any more.",
+   "clock": "6:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "street",
+   "vo": "Outside, the bus stop sign has a new name too. Somebody else is wearing yours upstairs.",
+   "clock": "6:05",
+   "clockReason": "you walk out of the hospital five minutes later",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "GO BACK UP?",
+  "vo": "Would you go back to Ward 7 for your name? Go back, or go home?",
+  "a": {
+   "label": "GO BACK",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HOME",
+   "icon": "bed",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what walks between the caravans in the fog."
+ }
+}

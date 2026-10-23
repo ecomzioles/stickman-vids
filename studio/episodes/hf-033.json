@@ -1,0 +1,277 @@
+{
+ "series": {
+  "tag": "UNIT 13",
+  "night": 33,
+  "unit": "STORE-ALL",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "paper",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "service",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "drone",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "Unit thirteen is knocking.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "Unit thirteen is knocking. You have the only key, and it is still in your pocket.",
+   "clock": "1:40",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "whatever is stored in unit thirteen knows the night manager is outside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "whatever is stored in unit thirteen knows the night manager is outside"
+    }
+   ],
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You are the night manager at a storage yard. Two hundred metal doors and one office.",
+   "clock": "1:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The handover sheet says only three things.",
+   "clock": "1:41",
+   "params": {
+    "lines": [
+     "STORE-ALL \u00b7 NIGHTS",
+     "13 IS PAID UP.",
+     "DON'T SELL IT."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w2"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Unit thirteen is paid up. Never open it, whatever you hear.",
+   "clock": "1:41",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER OPEN UNIT 13"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "phone.lock",
+   "vo": "Rule two. If someone calls to pay for thirteen, take the money and say thank you.",
+   "clock": "1:42",
+   "ruleChip": {
+    "n": 2,
+    "text": "TAKE THE PAYMENT"
+   },
+   "phone": {
+    "notification": {
+     "from": "STORE-ALL",
+     "text": "Payment line"
+    }
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "Rule three. Keep the yard lights on all night. The switch sticks. Hold it.",
+   "clock": "1:42",
+   "ruleChip": {
+    "n": 3,
+    "text": "KEEP THE YARD LIT"
+   },
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "At 1:50 you walk the rows. Thirteen is warm. You can feel it through your glove.",
+   "clock": "1:50",
+   "clockReason": "you sit in the office for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You do not open it. You keep walking, faster.",
+   "clock": "1:50",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "phone.lock",
+   "vo": "At 1:58 the office phone rings. A man's voice. I want to pay for thirteen. Ten more years.",
+   "clock": "1:58",
+   "clockReason": "the round takes eight minutes",
+   "phone": {
+    "notification": {
+     "from": "UNKNOWN",
+     "text": "Incoming call"
+    }
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Take the payment. You take his card number. The card expired in 1987.",
+   "clock": "1:58",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "switch",
+   "vo": "Just before two, the yard lights flicker. The switch is sliding down on its own.",
+   "clock": "1:59",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w4"
+    }
+   ],
+   "params": {
+    "arm": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. Keep the yard lit. You hold it up with both thumbs. It pushes back.",
+   "clock": "1:59",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "door",
+   "vo": "Knock. Knock. Knock. Then a voice inside unit thirteen. My son, it says. Is my son working tonight?",
+   "clock": "1:59",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the man paying for unit thirteen has been storing someone inside it"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the man paying for unit thirteen has been storing someone inside it"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the man paying for unit thirteen has been storing someone inside it"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "The phone rings again. The same man. He says, is my son there? He is in unit thirteen.",
+   "clock": "1:59",
+   "pauseSec": 0.6
+  }
+ ],
+ "poll": {
+  "question": "OPEN UNIT 13?",
+  "vo": "Do you open unit thirteen, or keep it locked? Open, or lock?",
+  "a": {
+   "label": "OPEN",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LOCK",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who has been paying for unit thirteen."
+ }
+}

@@ -1,0 +1,312 @@
+{
+ "series": {
+  "tag": "THE MUSEUM",
+  "night": 23,
+  "unit": "CAMERA 9",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "paper",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "service",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "drone",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "Camera nine shows a room that is not there.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.photo",
+   "vo": "Camera nine shows a room that is not there. A small gallery, one chair, facing the lens.",
+   "clock": "1:00",
+   "params": {
+    "photo": "CAM 09"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You are the night guard at the Calder Museum, alone with forty cameras and a walkie talkie.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The day guard left a page in the night log. Three rules, underlined twice.",
+   "clock": "1:01",
+   "params": {
+    "lines": [
+     "CALDER MUSEUM \u00b7 NIGHTS",
+     "CAM 9 IS NOT A ROOM.",
+     "ASK FOR THE PASSWORD."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Camera nine is not a room. Never go looking for it.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "CAMERA 9 IS NOT A ROOM"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule two. If the walkie calls you, ask for the password. Moth.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "ALWAYS ASK THE PASSWORD"
+   },
+   "params": {
+    "channel": "CH 2"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "hallway",
+   "vo": "Rule three. Walk the full route every hour. Never cut through room four.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER CUT THROUGH ROOM 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "phone.photo",
+   "vo": "At ten past one, the chair on camera nine is facing away. Someone is sitting in it.",
+   "clock": "1:10",
+   "clockReason": "the first hour is quiet until ten past",
+   "params": {
+    "photo": "CAM 09"
+   }
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Never go looking. You switch that screen off and turn your chair around.",
+   "clock": "1:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "radio",
+   "vo": "At quarter past, the walkie crackles. It's Dave from days. I forgot my keys. Let me in?",
+   "clock": "1:15",
+   "clockReason": "the monitors hum for five minutes",
+   "params": {
+    "voice": true,
+    "channel": "CH 2"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. You ask for the password. The walkie goes quiet. Then it laughs.",
+   "clock": "1:15",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "At two you start your round. The corridor lights come on ahead of you, one at a time.",
+   "clock": "2:00",
+   "clockReason": "you stay at the desk until your two o'clock round",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "Halfway round, knocking from inside a display case. Knock. Knock. Glass, not wood.",
+   "clock": "2:04",
+   "clockReason": "the first half of the route takes four minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "something in the collection is testing whether the guard will open a case"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "something in the collection is testing whether the guard will open a case"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "hallway",
+   "vo": "Room four is right there. A short cut back to the desk. Thirty seconds instead of ten minutes.",
+   "clock": "2:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "Rule three. Never cut through room four. You take the long way round, running.",
+   "clock": "2:05",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "phone.photo",
+   "vo": "Back at the desk, camera nine is on again. The room is not empty any more. It is your desk.",
+   "clock": "2:16",
+   "clockReason": "the long way round takes eleven minutes",
+   "params": {
+    "photo": "CAM 09"
+   }
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "On the screen, you are sitting in the chair. And someone is standing right behind you.",
+   "clock": "2:16",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "black",
+   "vo": "You can feel it breathing on your neck.",
+   "clock": "2:17",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "LOOK OR WATCH?",
+  "vo": "Do you look behind you, or keep watching the screen? Look, or watch?",
+  "a": {
+   "label": "LOOK",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WATCH",
+   "icon": "light",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what the museum keeps behind glass."
+ }
+}

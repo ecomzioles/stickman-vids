@@ -1,0 +1,309 @@
+{
+ "series": {
+  "tag": "THE MUSEUM",
+  "night": 24,
+  "unit": "CAMERA 9",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "paper",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "service",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "drone",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "You kept watching the screen.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.photo",
+   "vo": "You kept watching the screen. On it, the figure behind you leans down to read your badge.",
+   "clock": "2:17",
+   "params": {
+    "photo": "CAM 09"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "radio",
+   "vo": "The walkie crackles. A tired voice. This is Dave. The real one. Listen to me.",
+   "clock": "2:18",
+   "params": {
+    "voice": true,
+    "channel": "CH 2"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep every monitor on. It can only move where nobody is watching.",
+   "clock": "2:18",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP EVERY SCREEN ON"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "radio",
+   "vo": "Rule two. Do not touch any glass tonight. Not a case, not a door.",
+   "clock": "2:19",
+   "ruleChip": {
+    "n": 2,
+    "text": "TOUCH NO GLASS"
+   },
+   "params": {
+    "voice": true,
+    "channel": "CH 2"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "logbook",
+   "vo": "Rule three. At five, sign out in the log, in pen, never in pencil.",
+   "clock": "2:19",
+   "ruleChip": {
+    "n": 3,
+    "text": "SIGN OUT IN PEN"
+   },
+   "params": {
+    "lines": [
+     "CAM 9 IS NOT A ROOM.",
+     "TOUCH NO GLASS.",
+     "SIGN OUT IN PEN."
+    ],
+    "revealFrom": 2,
+    "writeAt": "w6"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "phone.photo",
+   "vo": "At 2:30 camera twelve goes black. Then fourteen. Then nine comes back, closer to the lens.",
+   "clock": "2:30",
+   "clockReason": "you watch all forty screens for eleven minutes",
+   "params": {
+    "photo": "CAM 12"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Keep every screen on. You slap the monitor until twelve flickers back to life.",
+   "clock": "2:30",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "At 2:44 the glass office door rattles. Tap. Tap. A pale hand, flat on the other side.",
+   "clock": "2:44",
+   "clockReason": "the screens hold for fourteen minutes",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the thing from camera nine needs the guard to touch the glass from his side"
+    },
+    {
+     "text": "TAP.",
+     "at": "w4",
+     "side": "close",
+     "cause": "the thing from camera nine needs the guard to touch the glass from his side"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. Touch no glass. You pull your sleeves over your hands and back away.",
+   "clock": "2:45",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "radio",
+   "vo": "Dave again, further away now. I touched the glass, he says. That is how it got me.",
+   "clock": "3:10",
+   "clockReason": "the hand stays on the door for twenty five minutes",
+   "params": {
+    "voice": true,
+    "channel": "CH 2"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "phone.photo",
+   "vo": "On camera nine you see him. A man in a guard's uniform, behind glass, on a plinth.",
+   "clock": "3:11",
+   "params": {
+    "photo": "CAM 09"
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "logbook",
+   "vo": "At 4:59 you open the log. The pencil is warm. The pen is in your pocket.",
+   "clock": "4:59",
+   "clockReason": "you sit completely still until five",
+   "params": {
+    "lines": [
+     "SIGN OUT IN PEN."
+    ],
+    "writeAt": "end"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. Sign out in pen. You write your name hard enough to tear the page.",
+   "clock": "5:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "hallway",
+   "vo": "At 7:30 the day staff arrive. Nobody called Dave has ever worked here, they tell you.",
+   "clock": "7:30",
+   "clockReason": "the day staff arrive two and a half hours later",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "window",
+   "vo": "In room four there is a new exhibit. A night guard, behind glass. The label says, donated last night.",
+   "clock": "7:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "His name badge is turned to face the wall.",
+   "clock": "7:32",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "TAKE THE JOB?",
+  "vo": "They offer you the job for good. Take it, or quit?",
+  "a": {
+   "label": "TAKE IT",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out why the school caretaker locks the gym at three."
+ }
+}

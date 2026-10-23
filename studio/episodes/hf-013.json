@@ -1,0 +1,332 @@
+{
+ "series": {
+  "tag": "THE NIGHT FERRY",
+  "night": 13,
+  "unit": "CABIN 414",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "cyan",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "service",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "The tannoy just called your cabin number.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "The tannoy just called your cabin number. You are on the night ferry, alone in cabin four one four.",
+   "clock": "1:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "door",
+   "vo": "A laminated card hangs inside your cabin door. Three rules, printed in red.",
+   "clock": "1:40"
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. After two in the morning, passengers stay in their cabins.",
+   "clock": "1:41",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY IN AFTER 2 AM"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "radio",
+   "vo": "Rule two. After two, ignore any announcement that uses your cabin number.",
+   "clock": "1:41",
+   "ruleChip": {
+    "n": 2,
+    "text": "IGNORE YOUR CABIN CALL"
+   },
+   "params": {
+    "static": 0.4,
+    "channel": "DECK 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule three. If a small boat comes alongside, do not wave back.",
+   "clock": "1:42",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER WAVE AT A BOAT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "radio",
+   "vo": "At 2:01 the tannoy crackles. Cabin four one four, please come to the purser's desk.",
+   "clock": "2:01",
+   "clockReason": "you lie awake for nineteen minutes listening to the engines",
+   "params": {
+    "voice": true,
+    "channel": "DECK 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule two. You ignore it, and pull the blanket right over your head.",
+   "clock": "2:01",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "At 2:08 someone knocks on your cabin door. Knock. Knock. A crew voice says, purser.",
+   "clock": "2:08",
+   "clockReason": "the announcement repeats for seven minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the voice on the tannoy wants passengers out in the corridor after two"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the voice on the tannoy wants passengers out in the corridor after two"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. Stay in after two. You say nothing, and the footsteps move on.",
+   "clock": "2:08",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "At 2:20 a light bobs outside the porthole. A rowing boat, keeping pace with the ferry.",
+   "clock": "2:20",
+   "clockReason": "the corridor goes quiet for twelve minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "In it, a woman in a soaked coat lifts her hand, and waves at you.",
+   "clock": "2:20",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. Do not wave back. You press both hands flat against your legs.",
+   "clock": "2:21",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "hallway",
+   "vo": "At half two, every cabin door on your corridor opens at once. People step out in their nightclothes.",
+   "clock": "2:30",
+   "clockReason": "you stay frozen at the porthole for nine minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "hallway",
+   "vo": "They walk towards the stairs in silence. Some of them are still waving at nothing.",
+   "clock": "2:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "door",
+   "vo": "Then knocking on your door again, faster now. Knock. Knock. Knock.",
+   "clock": "2:32",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "the passengers who waved back are fetching the ones who did not"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w9",
+     "side": "behind",
+     "cause": "the passengers who waved back are fetching the ones who did not"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "behind",
+     "cause": "the passengers who waved back are fetching the ones who did not"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "radio",
+   "vo": "The tannoy speaks one last time, in your own voice. Cabin four one four is now empty.",
+   "clock": "2:33",
+   "params": {
+    "voice": true,
+    "channel": "DECK 4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "black",
+   "vo": "And the knocking stops, because the door behind you is already open.",
+   "clock": "2:33",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "SHUT OR RUN?",
+  "vo": "Do you shut the door, or run for the deck? Shut, or run?",
+  "a": {
+   "label": "SHUT",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "RUN",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out where the waving passengers went."
+ }
+}

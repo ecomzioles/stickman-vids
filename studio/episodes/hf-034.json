@@ -1,0 +1,284 @@
+{
+ "series": {
+  "tag": "UNIT 13",
+  "night": 34,
+  "unit": "STORE-ALL",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "paper",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "service",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "drone",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "You kept it locked.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You kept it locked. The voice inside goes quiet, then starts to cry.",
+   "clock": "2:00",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the owner of the yard. Do not let the father in. He has a key too.",
+   "clock": "2:00",
+   "phone": {
+    "contact": {
+     "name": "Yard owner"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Don't let the father in",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "He has a key too",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Do not let the father into the yard.",
+   "clock": "2:00",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP THE FATHER OUT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "hallway",
+   "vo": "Rule two. The son is safe inside thirteen. The father is what he is hiding from.",
+   "clock": "2:00",
+   "ruleChip": {
+    "n": 2,
+    "text": "THE SON STAYS INSIDE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "street",
+   "vo": "Rule three. At dawn, slide a key under the door of thirteen. His key.",
+   "clock": "2:00",
+   "ruleChip": {
+    "n": 3,
+    "text": "GIVE THE SON A KEY"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "street",
+   "vo": "At 2:20 headlights at the gate. An old car. A man in a long coat gets out with a ring of keys.",
+   "clock": "2:20",
+   "clockReason": "the crying stops for twenty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Keep the father out. You chain the gate and kill the barrier power.",
+   "clock": "2:20",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "He walks along the fence, rattling it. Knock. Knock. On every unit door. Calling his son.",
+   "clock": "2:40",
+   "clockReason": "he circles the yard for twenty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "the father is searching for the unit where his son hid"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w9",
+     "side": "behind",
+     "cause": "the father is searching for the unit where his son hid"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "behind",
+     "cause": "the father is searching for the unit where his son hid"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "hallway",
+   "vo": "Thirteen is silent now. Rule two. The son stays inside. You stand in front of the door.",
+   "clock": "2:41",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "The man stops at the fence and looks straight at you. He says, you have his eyes.",
+   "clock": "2:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "At 6:15 the car is gone. The fence is twisted. The frost on the yard is untouched.",
+   "clock": "6:15",
+   "clockReason": "the man leaves when the sky turns grey",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "logbook",
+   "vo": "In the office drawer is one more key, labelled in faded biro. Thirteen. Spare.",
+   "clock": "6:16",
+   "params": {
+    "lines": [
+     "13 \u00b7 SPARE"
+    ]
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "street",
+   "vo": "Rule three. You slide it under the door of thirteen. From inside, a lock turns.",
+   "clock": "6:18",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "The door rolls up. Inside is an empty unit, and a child's photo pinned to the wall. It is you.",
+   "clock": "6:19",
+   "params": {
+    "ajar": 0.6
+   }
+  }
+ ],
+ "poll": {
+  "question": "CALL YOUR DAD?",
+  "vo": "Would you call your dad and ask about it? Call, or never?",
+  "a": {
+   "label": "CALL",
+   "icon": "phone",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the museum guard sees on camera nine."
+ }
+}

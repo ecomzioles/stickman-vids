@@ -1,0 +1,285 @@
+{
+ "series": {
+  "tag": "THE CARETAKER",
+  "night": 25,
+  "unit": "SPORTS HALL",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "service",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "Rule one: lock the sports hall at three, from outside.",
+  "pattern": "ruleFirst"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "Rule one: lock the sports hall at three, from outside. You are the new school caretaker, and it is 2:55.",
+   "clock": "2:55",
+   "ruleChip": {
+    "n": 1,
+    "text": "LOCK THE HALL AT THREE"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "The school is empty, dark and smells of floor polish. Your keys are the only sound.",
+   "clock": "2:55",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The old caretaker's notebook has two more rules, in capitals.",
+   "clock": "2:56",
+   "params": {
+    "lines": [
+     "BLACKWOOD HIGH",
+     "LOCK HALL AT 3.",
+     "NO WHISTLES.",
+     "DON'T PICK A TEAM."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule two. If you hear a whistle, never blow one back.",
+   "clock": "2:56",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER BLOW A WHISTLE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule three. If someone asks you to pick a team, say you are the referee.",
+   "clock": "2:57",
+   "ruleChip": {
+    "n": 3,
+    "text": "SAY YOU'RE THE REFEREE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "At three exactly you turn the key in the sports hall door. Rule one. Locked.",
+   "clock": "3:00",
+   "payoff": [
+    1
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Then, from inside the locked hall, a ball bounces. Once. Twice. Then knocking. Knock. Knock.",
+   "clock": "3:01",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the children still in the hall want the caretaker to let them finish the game"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the children still in the hall want the caretaker to let them finish the game"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Through the little window, the hall is full of children in old gym kit, standing very still.",
+   "clock": "3:02",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "radio",
+   "vo": "A whistle blows from inside, long and shrill, and the school tannoy repeats it.",
+   "clock": "3:03",
+   "params": {
+    "voice": true,
+    "channel": "PA"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Your own whistle is on its cord around your neck. Rule two. You tuck it inside your coat.",
+   "clock": "3:03",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "stairwell",
+   "vo": "At ten past, the stairwell lights come on. Small wet footprints lead up from the hall.",
+   "clock": "3:10",
+   "clockReason": "the whistling goes on for seven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "At the top, a boy in a muddy shirt holds out a ball. We need one more, he says. Pick a team.",
+   "clock": "3:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. You say you are the referee. The boy smiles, like that is even better.",
+   "clock": "3:12",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "Behind you, the sports hall door unlocks itself. Click. Knock. Knock. They are waiting.",
+   "clock": "3:13",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the game cannot start without a referee"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "behind",
+     "cause": "the game cannot start without a referee"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "black",
+   "vo": "And from the hall, forty voices chant your name, like a team sheet.",
+   "clock": "3:14",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "REFEREE IT?",
+  "vo": "Do you referee their game, or run for the gates? Referee, or run?",
+  "a": {
+   "label": "REFEREE",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "RUN",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who is still playing in the sports hall."
+ }
+}

@@ -1,0 +1,343 @@
+{
+ "series": {
+  "tag": "THE BELL",
+  "night": 11,
+  "unit": "ST EBBA'S",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "type",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "tall",
+   "bed": "wind",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "The bell rang at three.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "spiral",
+   "vo": "The bell rang at three. Nobody was holding the rope, and you were alone in the tower.",
+   "clock": "3:00",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w2"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "street",
+   "vo": "You are the new verger at Saint Ebba's, in a village of thirteen houses and one lane.",
+   "clock": "3:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The old verger left a book in the vestry. His rules are on the first page, in brown ink.",
+   "clock": "3:01",
+   "params": {
+    "lines": [
+     "ST EBBA'S \u00b7 VERGER",
+     "COUNT EVERY TOLL.",
+     "NEVER LOOK UP."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w8"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. When the bell tolls, count every toll out loud.",
+   "clock": "3:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "COUNT EVERY TOLL ALOUD"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "spiral",
+   "vo": "Rule two. Never look up at the bell while it is moving.",
+   "clock": "3:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER LOOK UP AT IT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "gallery",
+   "vo": "Rule three. If a house goes dark during the tolling, stay in the tower until dawn.",
+   "clock": "3:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "A HOUSE GOES DARK? STAY"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "spiral",
+   "vo": "For seven minutes the rope creaks above you. Then the bell swings again, all on its own.",
+   "clock": "3:09",
+   "clockReason": "you sit on the tower steps for seven minutes",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w12"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You count out loud. One. Two. Three. Your voice cracks on four.",
+   "clock": "3:09",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "gallery",
+   "vo": "From the belfry you can see the lane. With every toll, one house light goes out.",
+   "clock": "3:10",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Seven tolls. Seven dark windows. Your counting is doing something to the village.",
+   "clock": "3:10",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Then a knock on the tower door below. Knock. Knock. Patient, like it has all night.",
+   "clock": "3:11",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the dark houses have sent someone to make the verger stop counting"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the dark houses have sent someone to make the verger stop counting"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "A woman's voice says she is Mrs Hale from number four. Her lights have gone. Can she come in?",
+   "clock": "3:12",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. A house went dark, so you stay in the tower. You do not answer her.",
+   "clock": "3:12",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "spiral",
+   "vo": "At half past three the rope starts moving again, slow and heavy, right beside your face.",
+   "clock": "3:30",
+   "clockReason": "the bell stays silent for eighteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "spiral",
+   "vo": "Rule two. Never look up. You stare at your boots as something cold drips on your neck.",
+   "clock": "3:31",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "gallery",
+   "vo": "Twelve houses are dark now. One light is left in the whole village. Yours, at the vicarage.",
+   "clock": "3:32",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "black",
+   "vo": "The bell swings back for the thirteenth toll.",
+   "clock": "3:32",
+   "pauseSec": 0.8
+  },
+  {
+   "id": "s18",
+   "scene": "face",
+   "vo": "And from the top of the tower, a voice you know whispers, keep counting.",
+   "clock": "3:33",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "SAY THIRTEEN?",
+  "vo": "Do you say thirteen, or stop counting? Count, or stop?",
+  "a": {
+   "label": "COUNT",
+   "icon": "light",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STOP",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what the thirteenth toll is for."
+ }
+}

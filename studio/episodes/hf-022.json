@@ -1,0 +1,308 @@
+{
+ "series": {
+  "tag": "THE MOTEL",
+  "night": 22,
+  "unit": "ROOM 6",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You shut it, and the inch of dark between the doors exhales.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You shut it, and the inch of dark between the doors exhales.",
+   "clock": "2:18"
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Your car keys are not on the bedside table. They are on the carpet of room seven.",
+   "clock": "2:19",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "A message from an unknown number. I was in room six last year. Do what I did.",
+   "clock": "2:20",
+   "phone": {
+    "contact": {
+     "name": "Unknown"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "I was in room 6 last year",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Do what I did",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never step into room seven, even for your keys.",
+   "clock": "2:20",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER ENTER ROOM 7"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "bathroom",
+   "vo": "Rule two. Cover the mirror with a towel. Then it can only listen.",
+   "clock": "2:21",
+   "ruleChip": {
+    "n": 2,
+    "text": "COVER THE MIRROR"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule three. At dawn, walk to reception. Do not drive.",
+   "clock": "2:21",
+   "ruleChip": {
+    "n": 3,
+    "text": "WALK, DON'T DRIVE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "bathroom",
+   "vo": "Rule two. You throw a towel over the mirror. Something under it laughs, very softly.",
+   "clock": "2:22",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Knock. Knock. From room seven. The man says, your keys, friend. I will pass them through.",
+   "clock": "2:40",
+   "clockReason": "the motel goes silent for eighteen minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the man in room seven is using the car keys as bait"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the man in room seven is using the car keys as bait"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. Never enter room seven. You leave the keys where they are.",
+   "clock": "2:40",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "At 3:10 your car starts in the car park. The headlights come on. Nobody is in it.",
+   "clock": "3:10",
+   "clockReason": "you sit on the bed for half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "The car rolls out onto the empty road, and drives away with your suitcase in the back.",
+   "clock": "3:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "phone.thread",
+   "vo": "The unknown number again. That's what it wanted. The car is the room it takes you in.",
+   "clock": "3:12",
+   "phone": {
+    "contact": {
+     "name": "Unknown"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "It wanted the car",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Now it's gone",
+      "at": "w7"
+     }
+    ]
+   },
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "window",
+   "vo": "At 6:30 the sky goes pink. You walk across the car park in your socks.",
+   "clock": "6:30",
+   "clockReason": "you wait for three hours until dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "street",
+   "vo": "Rule three. Walk, don't drive. Reception is a mile up the road. You walk it.",
+   "clock": "6:35",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "The woman at the desk smiles. Room six? You checked out last night, she says. You drove off.",
+   "clock": "6:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "CALL THE POLICE?",
+  "vo": "Would you report the car stolen, or let it go? Report, or let go?",
+  "a": {
+   "label": "REPORT",
+   "icon": "phone",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LET GO",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the museum guard sees on camera nine."
+ }
+}

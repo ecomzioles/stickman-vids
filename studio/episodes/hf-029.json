@@ -1,0 +1,291 @@
+{
+ "series": {
+  "tag": "THE LAST TRAIN",
+  "night": 29,
+  "unit": "PLATFORM 0",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "cyan",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "apartment",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "hum",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "The last train missed the final stop.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "window",
+   "vo": "The last train missed the final stop. The driver is still announcing stations.",
+   "clock": "0:52",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You fell asleep on the last tube home. You are the only person in the carriage.",
+   "clock": "0:52",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "radio",
+   "vo": "The driver says, next stop, Hallow Lane. There is no Hallow Lane on the map above the doors.",
+   "clock": "0:53",
+   "params": {
+    "voice": true,
+    "channel": "CAB"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Under the map there is a sticker. Rule one. Do not get off at any station not on the map.",
+   "clock": "0:53",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY OFF UNMAPPED STOPS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two. If the lights go out in the tunnel, keep your eyes on the floor.",
+   "clock": "0:54",
+   "ruleChip": {
+    "n": 2,
+    "text": "EYES DOWN IN THE DARK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule three. If the driver asks for tickets, show him yours. Never take his.",
+   "clock": "0:54",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER TAKE HIS TICKET"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "doorSide",
+   "vo": "The doors open at Hallow Lane. A tiled platform, gas lamps, and a crowd in long coats.",
+   "clock": "0:58",
+   "clockReason": "the train runs four minutes through an unlit tunnel",
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Not on the map. You stay in your seat as the crowd boards in silence.",
+   "clock": "0:58",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "black",
+   "vo": "In the next tunnel, every light in the carriage goes out.",
+   "clock": "1:02",
+   "fx": [
+    {
+     "name": "blackout",
+     "at": "w3"
+    }
+   ],
+   "clockReason": "the train waits at Hallow Lane for four minutes"
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Eyes down. Shoes shuffle closer and closer. Wet hems drip on the floor beside you.",
+   "clock": "1:02",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Knock. Knock. Someone raps on the window from outside, in the tunnel.",
+   "clock": "1:03",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the passengers who missed the old last train want to board"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the passengers who missed the old last train want to board"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "The lights come back. Everyone in long coats is facing you. Their tickets say 1940.",
+   "clock": "1:04",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "hallway",
+   "vo": "At 1:10 the driver walks through the carriage, punching tickets with a little brass clipper.",
+   "clock": "1:10",
+   "clockReason": "the train runs on for six minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "Rule three. You show yours. He frowns, and holds out a yellow ticket. Take this one, he says.",
+   "clock": "1:11",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "Your hand is already reaching for it.",
+   "clock": "1:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "TAKE THE TICKET?",
+  "vo": "Do you take his ticket, or pull your hand back? Take it, or pull back?",
+  "a": {
+   "label": "TAKE IT",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "PULL BACK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what lives at the station after the final stop."
+ }
+}

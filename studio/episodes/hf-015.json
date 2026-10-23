@@ -1,0 +1,316 @@
+{
+ "series": {
+  "tag": "THE LAST BUS",
+  "night": 15,
+  "unit": "ROUTE N13",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "The night bus stopped where there is no stop.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "The night bus stopped where there is no stop. Just a hedge, a lamppost, and a man in a wet suit.",
+   "clock": "1:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "window",
+   "vo": "You are the only passenger on the last bus home, upstairs, phone on four percent.",
+   "clock": "1:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "Your mum texts. Did you get the last bus? You tell her yes, nearly home.",
+   "clock": "1:13",
+   "phone": {
+    "contact": {
+     "name": "Mum"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Did you get the last bus?",
+      "at": "w3"
+     },
+     {
+      "dir": "out",
+      "text": "Yes nearly home x",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Then you see the sticker by the stairs. Rule one. After one, never sit upstairs alone.",
+   "clock": "1:13",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER SIT UPSTAIRS ALONE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two. Do not ring the bell for a stop that is not on the map.",
+   "clock": "1:14",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T RING FOR A NO-STOP"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule three. Never let anyone take the seat next to you.",
+   "clock": "1:14",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO ONE SITS BESIDE YOU"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "stairwell",
+   "vo": "Rule one. You go down the stairs, gripping the rail as the bus sways.",
+   "clock": "1:15",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "window",
+   "vo": "Downstairs, the man in the wet suit is sitting at the back. He was not on the bus a minute ago.",
+   "clock": "1:16",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "street",
+   "vo": "At 1:24 the bus slows for another no-stop. A whole crowd waits under the lamppost, in the rain.",
+   "clock": "1:24",
+   "clockReason": "the bus drives for eight minutes through dark lanes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. You keep your hands off the bell. Someone behind you presses it anyway.",
+   "clock": "1:24",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "doorSide",
+   "vo": "The doors hiss open. Nobody gets off. Twelve wet people climb on, one at a time.",
+   "clock": "1:25"
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "They fill every seat except one. The one beside you.",
+   "clock": "1:26",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. Nobody sits beside you. You put your bag on the seat and stare at your knees.",
+   "clock": "1:26",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "Then a tap on the window by your head. Tap. Tap. From outside, while the bus is moving.",
+   "clock": "1:33",
+   "clockReason": "the bus drives on in silence for seven minutes",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w2",
+     "side": "close",
+     "cause": "whatever missed the bus wants the empty seat"
+    },
+    {
+     "text": "TAP.",
+     "at": "w3",
+     "side": "close",
+     "cause": "whatever missed the bus wants the empty seat"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "phone.lock",
+   "vo": "Your phone buzzes on one percent. Mum. Where are you? The bus company says the N13 was cancelled.",
+   "clock": "1:34",
+   "phone": {
+    "notification": {
+     "from": "MUM",
+     "text": "The N13 was cancelled tonight?"
+    }
+   }
+  },
+  {
+   "id": "s16",
+   "scene": "face",
+   "vo": "The driver's eyes find yours in the mirror. He says, that seat is taken, love.",
+   "clock": "1:35",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "scene": "black",
+   "vo": "And your bag slides off the seat on its own.",
+   "clock": "1:35",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "MOVE THE BAG?",
+  "vo": "Do you put your bag back, or let it sit down? Bag, or let it?",
+  "a": {
+   "label": "BAG",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LET IT",
+   "icon": "person",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who the empty seat beside you is for."
+ }
+}

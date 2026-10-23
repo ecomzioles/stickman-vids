@@ -13,10 +13,10 @@ cli(async (a) => {
   const dir = path.join(ROOT, 'out', name), src = path.join(dir, 'final.mp4');
   if (!existsSync(src)) fail('E_ASSET_MISSING', 'publish', `${src} not found`, 'Build the episode first');
   const out = path.join(dir, 'preview.mp4'), poster = path.join(dir, 'poster.jpg');
-  execFileSync(ffmpeg(), ['-v', 'error', '-y', '-i', src, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out]);
+  execFileSync(ffmpeg(), ['-v', 'error', '-y', '-i', src, '-vf', 'scale=540:960:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out]);
   // post.mp4: full 1080x1920 for Instagram slot posts, kept under the 50 MB storage limit
   const post = path.join(dir, 'post.mp4');
-  execFileSync(ffmpeg(), ['-v', 'error', '-y', '-i', src, '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-maxrate', '3M', '-bufsize', '6M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', post]);
+  execFileSync(ffmpeg(), ['-v', 'error', '-y', '-i', src, '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-maxrate', '1.6M', '-bufsize', '3.2M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', post]);
   execFileSync(ffmpeg(), ['-v', 'error', '-y', '-ss', '1.5', '-i', src, '-frames:v', '1', '-vf', 'scale=360:640', '-q:v', '4', poster]);
   process.stdout.write(JSON.stringify({ preview: path.relative(process.cwd(), out), mb: +(statSync(out).size / 1e6).toFixed(1), poster: path.relative(process.cwd(), poster), previewUrl: publicUrl(name, 'preview.mp4'), posterUrl: publicUrl(name, 'poster.jpg'), post: path.relative(process.cwd(), post), postMb: +(statSync(post).size / 1e6).toFixed(1), finalUrl: publicUrl(name, 'post.mp4') }) + '\n');
 });
