@@ -186,12 +186,24 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       // default: land each KNOCK on the spoken word "knock" when the narration says it
       const spokenList = blocks[sceneById.get(sc.id)!.i].parsed.spoken;
       const knockIdx = spokenList.map((w, i) => (/^knock/.test(w) ? i : -1)).filter(i => i >= 0);
+      // desired frames first, then a real knock rhythm: at least 0.45 s apart, and the whole group slides earlier
+      // rather than bunching up against the end of the scene
+      const gap = Math.round(0.45 * fps);
+      const want = s.knock.map((k, hi) => {
+        const hit = typeof k === 'string' ? { text: k, at: undefined } : k;
+        if (hit.at) return resolve(sc.id, hit.at);
+        if (knockIdx[hi] !== undefined) return sc.wordFrames[knockIdx[hi]];
+        return -1;
+      });
+      for (let hi = 0; hi < want.length; hi++) {
+        if (want[hi] < 0) want[hi] = hi === 0 ? resolve(sc.id, 'w0') : want[hi - 1] + Math.round(0.62 * fps);
+        if (hi > 0) want[hi] = Math.max(want[hi], want[hi - 1] + gap);
+      }
+      const over = want.length ? want[want.length - 1] - (last - 1) : 0;
+      if (over > 0) for (let hi = 0; hi < want.length; hi++) want[hi] = Math.max(sc.from, want[hi] - over);
       s.knock.forEach((k, hi) => {
         const hit = typeof k === 'string' ? { text: k, at: undefined } : k;
-        let f: number;
-        if (hit.at) f = resolve(sc.id, hit.at);
-        else if (knockIdx[hi] !== undefined) f = sc.wordFrames[knockIdx[hi]];
-        else f = hi === 0 ? resolve(sc.id, 'w0') : prevFrame + Math.round(0.62 * fps);
+        let f = want[hi];
         f = Math.min(Math.max(f, prevFrame + 4), last - 1);
         prevFrame = f;
         cues.push({ kind: 'knock', sceneId: sc.id, frame: f, args: { text: hit.text, index: hi } });

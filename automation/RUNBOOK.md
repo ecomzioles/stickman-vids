@@ -22,6 +22,8 @@ STORY RULES (the owner found earlier stories confusing; follow these, see automa
 - The same three rules in BOTH parts, set out early by one clear source (a note, a log, a text). Part 2 re-reads them, then pays each one off.
 - Every scare follows from a rule (the rule is tested, the protagonist obeys it, it works). No new characters or rules appear from nowhere.
 - Part 2 resolves the night logically (dawn, help arrives, it leaves) and ends with one quiet, chilling image, not a new mystery.
+- Sound words: write the beat as "Knock. Knock." where the knocks happen. The build mutes the narrator on those words and the real
+  knock sound plays in the gap, so the viewer hears knocks, not the narrator saying them.
 - Calm, flowing narration: full sentences of 10-22 words, plain words, no strings of fragments. Say the creature is ten feet tall once per part.
 If the run message says "YOUTUBE MORNING RUN", skip to "YouTube morning run". If it says "CHECK RUN", do only "Check run".
 If it says "DRY RUN", do steps 0-3 only and log "Dry run OK: <title>".

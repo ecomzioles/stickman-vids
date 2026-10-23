@@ -53,8 +53,34 @@ function overridesListing(dir: string): string {
   return readdirSync(dir).filter(f => f.endsWith('.wav')).map(f => `${f}:${statSync(path.join(dir, f)).size}`).join(',');
 }
 
-export async function audioStage(ctx: StageCtx, tl: Timeline, narrationWav: string): Promise<{ master: string; loudness: { i: number; tp: number; lra: number } }> {
+/** Spoken sound words ("Knock. Knock.", "Tap.") that a real sound effect plays on top of: the narrator does not say them,
+ *  the effect does. Returns [start, end] seconds to silence in the narration. */
+export function soundWordMutes(words: { w: string; start: number; end: number }[], sfx: { cue: string; frame: number }[], fps: number): [number, number][] {
+  const SOUND_WORD = /^(knock|tap|bang|thud|crunch|creak|thump)$/;
+  const hits = sfx.filter(e => ['knock', 'glassTap', 'ironStep', 'thump', 'stomp'].includes(e.cue)).map(e => e.frame / fps);
+  const out: [number, number][] = [];
+  for (const w of words) {
+    if (!SOUND_WORD.test(w.w.toLowerCase())) continue;
+    if (!hits.some(t => t > w.start - 0.35 && t < w.end + 0.35)) continue;
+    out.push([Math.max(0, w.start - 0.03), w.end + 0.08]);
+  }
+  return out;
+}
+
+export async function audioStage(ctx: StageCtx, tl: Timeline, narrationWavIn: string): Promise<{ master: string; loudness: { i: number; tp: number; lra: number } }> {
   const cfg = loadConfig();
+  // the narrator never voices a sound the mix already plays: mute spoken "knock knock" under the real knocks
+  let narrationWav = narrationWavIn;
+  const wordsFile = path.join(path.dirname(narrationWavIn), 'words.json');
+  if (existsSync(wordsFile)) {
+    const mutes = soundWordMutes(JSON.parse(readFileSync(wordsFile, 'utf8')), tl.sfx as { cue: string; frame: number }[], tl.fps);
+    if (mutes.length) {
+      narrationWav = path.join(path.dirname(narrationWavIn), 'narration.muted.wav');
+      const expr = mutes.map(([a, b]) => `between(t,${a.toFixed(3)},${b.toFixed(3)})`).join('+');
+      await run(ffmpeg(), ['-v', 'error', '-y', '-i', narrationWavIn, '-af', `volume=enable='${expr}':volume=0`, narrationWav], { stage: 'audio' });
+      ctx.log('audio', 'info', `muted ${mutes.length} spoken sound word(s) under their sound effects`);
+    }
+  }
   const sfxDir = path.join(ctx.outDir, 'sfx'), overrideDir = path.join(ROOT, 'public', 'sfx');
   const mixRaw = path.join(ctx.outDir, 'mix_raw.wav'), master = path.join(ctx.outDir, 'master.wav'), rep = path.join(ctx.outDir, 'audio.report.json');
   const h = sha(JSON.stringify(tl.sfx), String(tl.totalFrames), await fileSha(narrationWav), overridesListing(overrideDir), String(cfg.audio.bedGain), CODE_VERSION);

@@ -77,6 +77,9 @@ export function buildChunks(all: TokTiming[], o: ChunkOpts, sceneEndFrame: Recor
     to = Math.min(to, sceneEndFrame[cur.sceneId] ?? to);
     cur.toFrame = Math.max(to, cur.fromFrame + o.minFrames);
     if (next && cur.toFrame > next.fromFrame) cur.toFrame = Math.max(next.fromFrame, cur.fromFrame + 1);
+    // the minimum display time must never carry a caption past its own scene (QA C5)
+    const end = sceneEndFrame[cur.sceneId];
+    if (end !== undefined && cur.toFrame > end) cur.toFrame = Math.max(cur.fromFrame + 1, end);
   }
   return chunks;
 }
