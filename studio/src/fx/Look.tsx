@@ -33,13 +33,15 @@ const Scanlines: React.FC<{ opacity: number; gap?: number }> = ({ opacity, gap =
 );
 
 const Stamp: React.FC<{ children: React.ReactNode; color: string }> = ({ children, color }) => (
-  <div style={{ position: 'absolute', right: 0.15 * W, top: 196, fontFamily: FONT.mono, fontWeight: 600, fontSize: 30, letterSpacing: '0.14em', color, textShadow: '0 0 10px rgba(0,0,0,0.9), 0 2px 4px #000', display: 'flex', alignItems: 'center', gap: 14 }}>{children}</div>
+  <div style={{ position: 'absolute', right: 0.12 * W, top: 262, fontFamily: FONT.mono, fontWeight: 600, fontSize: 30, letterSpacing: '0.14em', color, textShadow: '0 0 10px rgba(0,0,0,0.9), 0 2px 4px #000', display: 'flex', alignItems: 'center', gap: 14 }}>{children}</div>
 );
 
 /** The look's own atmosphere, above the graded scene and below every UI layer. */
 export const LookOverlay: React.FC<{ look: Look; tl: Timeline }> = ({ look, tl }) => {
   const frame = useCurrentFrame();
-  const inEnd = frame >= tl.poll.from;
+  const curScene = tl.scenes.find(s => frame >= s.from && frame < s.from + s.dur);
+  // no camera stamp over a phone screen or the poll/teaser end
+  const inEnd = frame >= tl.poll.from || !!curScene?.scene.startsWith('phone.');
   switch (look.overlay) {
     case 'dust': return null;
     case 'emergency': {

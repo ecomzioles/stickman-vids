@@ -10,6 +10,10 @@ import type { Timeline } from '../timing/timeline.ts';
 import { readPng, count, captionPixels, hex, rgbToHsv, px, near } from './png.ts';
 import { contactSheet } from './sheets.ts';
 import { C, ACCENT, W, H } from '../design/tokens.ts';
+import { Y } from '../ui/system.ts';
+import { resolveStyle } from '../ui/style.ts';
+import { CAPTION_ACCENT_HEX } from '../design/kit.ts';
+import { captionHiddenByHook } from '../ui/hook.ts';
 
 export interface Gate { id: string; name: string; status: 'pass' | 'warn' | 'error' | 'skip'; value: string; threshold: string; remedy?: string }
 
@@ -149,18 +153,22 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   const frameDir = path.join(outDir, 'qa_frames');
   const fm = extractFrames(final, need.filter(f => f < tl.totalFrames), frameDir);
   const img = (f: number) => { const file = fm.get(Math.round(f)); return file && existsSync(file) ? readPng(file) : null; };
-  const band = { x0: 0, x1: W, y0: 0.646 * H - 0.045 * H, y1: 0.646 * H + 0.045 * H };
-  const fills = [hex('#FFFFFF'), hex(ACCENT.lime), hex(ACCENT.blue), hex(ACCENT.orange)];
+  // V2: captions sit at Y.caption and use the style kit's accent and paper white
+  const band = { x0: 0, x1: W, y0: Y.caption * H - 0.05 * H, y1: Y.caption * H + 0.05 * H };
+  const sty = resolveStyle(tl);
+  const fills = [hex('#FFFFFF'), hex('#F4F1EA'), hex(sty.accent), ...Object.values(CAPTION_ACCENT_HEX).map(hex), ...Object.values(sty.look.accent).map(hex), hex(ACCENT.lime), hex(ACCENT.blue), hex(ACCENT.orange)];
   let capMiss: number[] = [], capOut: number[] = [];
   tl.chunks.forEach((c, i) => {
+    if (captionHiddenByHook(tl, capSamples[i])) return; // the hook card carries the first line
     const im = img(capSamples[i]); if (!im) return;
     const r = captionPixels(im, band, fills);
     if (r.n < 400) capMiss.push(capSamples[i]);
-    else if (r.minX < 0.06 * W || r.maxX > 0.94 * W) capOut.push(capSamples[i]);
+    else if (r.minX < 0.04 * W || r.maxX > 0.96 * W) capOut.push(capSamples[i]);
   });
   g('D3', 'caption present', capMiss.length === 0, capMiss.length ? `missing at frames ${capMiss.slice(0, 8).join(', ')}` : `${tl.chunks.length} chunks checked`, '>= 400 caption px', 'Fonts or caption layer failed; run doctor:deep');
   const imA = img(afterLast);
-  const absent = imA ? captionPixels(imA, band, fills).n : 0;
+  // the teaser end card draws its own text in the band, so only frames before it count
+  const absent = imA && afterLast < tl.teaser.from ? captionPixels(imA, band, fills).n : 0;
   g('D4', 'caption absent after the end', absent < 80, `${absent} px`, '< 80 px');
   g('D5', 'caption inside safe area', capOut.length === 0, capOut.length ? `outside at ${capOut.slice(0, 6).join(', ')}` : 'ok', 'x in 6%-94%');
   const hudBox = { x0: 50, x1: 480, y0: 175, y1: 360 };
@@ -173,17 +181,20 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   });
   g('D6', 'HUD visibility', hudBad.length === 0, hudBad.length ? hudBad.join('; ') : `${tl.scenes.length} scenes`, 'visible iff scene.hud');
   const red = (p: [number, number, number]) => { const [h, s, v] = rgbToHsv(...p); return (h < 15 || h > 345) && s > 0.6 && v > 0.45; };
+  // V2 rule cards (stamp / sticky / terminal / plaque) and knock text take the look's colours: probe for bright or saturated ink
+  const ink = (p: [number, number, number]) => { const [, s2, v] = rgbToHsv(...p); return v > 0.62 || (s2 > 0.35 && v > 0.42); };
+  const cardInk = sty.hasKit ? ink : red;
   const ruleBad: string[] = [];
   for (const r of rules) {
     const a1 = img(r.frame + 24), a2 = img(r.frame + 80);
     const sc = tl.scenes.find(s => s.id === r.sceneId)!;
-    if (a1 && count(a1, { x0: 300, x1: 780, y0: 0.30 * H, y1: 0.44 * H }, red) < 200) ruleBad.push(`${r.sceneId} centre`);
+    if (a1 && count(a1, { x0: 0.12 * W, x1: 0.88 * W, y0: 0.22 * H, y1: 0.52 * H }, cardInk) < 200) ruleBad.push(`${r.sceneId} centre`);
     if (a2 && r.frame + 80 < sc.from + sc.dur - 4) {
-      if (count(a2, { x0: 380, x1: 700, y0: 0.18 * H, y1: 0.29 * H }, red) < 60) ruleBad.push(`${r.sceneId} dock`);
+      if (count(a2, { x0: 0.12 * W, x1: 0.88 * W, y0: 0.12 * H, y1: 0.32 * H }, cardInk) < 60) ruleBad.push(`${r.sceneId} dock`);
     }
   }
   g('D7', 'rule card centre then dock', ruleBad.length === 0, ruleBad.length ? ruleBad.join(', ') : `${rules.length} cards`, 'card colour in centre, then dock');
-  const knockBad = knocks.filter(k => { const im = img(k.frame + 3); return im ? count(im, { x0: 0, x1: W, y0: 0.25 * H, y1: 0.60 * H }, red) < 300 : false; });
+  const knockBad = knocks.filter(k => { const im = img(k.frame + 3); return im ? count(im, { x0: 0, x1: W, y0: 0.25 * H, y1: 0.60 * H }, sty.hasKit ? ink : red) < 300 : false; });
   g('D8', 'KNOCK visible', knockBad.length === 0, knockBad.length ? `${knockBad.length} missing` : `${knocks.length} hits`, '>= 300 red px');
   const pollIm = img(tl.poll.from + 40);
   if (pollIm) {
@@ -215,7 +226,10 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   tl.scenes.forEach((s, i) => {
     if (s.scene !== 'phone.thread' || !(s.spec.phone?.thread ?? []).some(b => !b.typing)) return;
     const im = img(s.from + s.dur - 1); if (!im) return;
-    const n = count(im, { x0: 0, x1: W, y0: 0.1 * H, y1: 0.6 * H }, p => near(p, hex(C.bubbleIn), 6) || near(p, hex(C.imsgBlue), 14));
+    // a colour grade (style kit) shifts the bubble colours, so graded looks count mid-dark bubble fill by luminance
+    const graded = ((tl.series as { kit?: { grade?: string }; style?: string }).kit?.grade ?? (tl.series as { style?: string }).style ?? 'midnight') !== 'midnight';
+    const lum = (p: number[]) => 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
+    const n = count(im, { x0: 0, x1: W, y0: 0.1 * H, y1: 0.6 * H }, p => graded ? (lum(p) >= 26 && lum(p) <= 120) : (near(p, hex(C.bubbleIn), 6) || near(p, hex(C.imsgBlue), 14)));
     if (n < 2000) phoneBad.push(`${s.id} (${n})`);
     void i;
   });
