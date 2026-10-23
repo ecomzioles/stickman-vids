@@ -37,7 +37,18 @@ export function captionPixels(im: Img, box: { x0: number; y0: number; x1: number
   const span = new Map<number, [number, number]>();
   for (const [x, y] of pts) { const k = x >> 4, v = span.get(k); span.set(k, v ? [Math.min(v[0], y), Math.max(v[1], y)] : [y, y]); }
   const dense = xs.filter(x => { const v = span.get(x >> 4)!; return v[1] - v[0] >= 28; });
-  if (dense.length) { xs.length = 0; xs.push(...dense); minX = Math.min(...xs); maxX = Math.max(...xs); }
+  if (dense.length) {
+    // captions are centred: keep only the run of columns (gaps under 64 px) nearest the frame centre, so a prop
+    // crossing the band elsewhere (an arm, a door edge) does not read as overflow
+    const keys = [...new Set(dense.map(x => x >> 4))].sort((p, q) => p - q);
+    const runs: number[][] = [];
+    for (const k of keys) { const r = runs[runs.length - 1]; if (r && k - r[r.length - 1] <= 4) r.push(k); else runs.push([k]); }
+    const mid = (im.w / 2) >> 4;
+    const dist = (r: number[]) => (mid < r[0] ? r[0] - mid : mid > r[r.length - 1] ? mid - r[r.length - 1] : 0);
+    const best = runs.reduce((a2, r) => (dist(r) < dist(a2) ? r : a2), runs[0]);
+    const lo = best[0], hi = best[best.length - 1];
+    xs.length = 0; xs.push(...dense.filter(x => (x >> 4) >= lo && (x >> 4) <= hi)); minX = Math.min(...xs); maxX = Math.max(...xs);
+  }
   // robust bounds (2nd..98th percentile) so a thin pale prop crossing the band does not read as caption overflow
   if (xs.length > 50) { xs.sort((a, b) => a - b); minX = xs[Math.floor(xs.length * 0.02)]; maxX = xs[Math.floor(xs.length * 0.98)]; }
   return { n, minX, maxX };
