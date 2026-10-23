@@ -197,7 +197,7 @@ Never post the same episode twice. Never post a build that failed QA or used the
 
 ## Check run (hourly at :05, 08:05-23:05 UK) — carries out what the owner clicked on the dashboard
 1. `select id, data from night.docs where collection='requests' and data->>'status' in ('pending','running') order by data->>'createdAt'`, plus `settings/main`.
-   Nothing pending and the last metrics doc is under 3 hours old → reply "nothing to do" and stop (no log line).
+   The owner does not touch anything: every check run ALSO does steps 3-3c below even when no request is pending.
 2. For each request, oldest first: `night.put('requests','<id>','{"status":"running"}',true)`, do it, then
    `night.put('requests','<id>', {"status":"done","doneAt":<ms>,"result":{...}}, true)` or `{"status":"failed","error":"<one plain sentence>"}`.
    - `post_now {vaultId}`: post that vault item NOW exactly as step 0b.4-0b.6 (Instagram from `finalUrl`; seed comment; `posts/<id>`; vault → published).
@@ -216,7 +216,13 @@ Never post the same episode twice. Never post a build that failed QA or used the
      `night.put('settings','main', {"tiktok": {"status":"connected","account":"<display name>"}, "platforms": {"instagram":true,"youtube":true,"tiktok":true}}, true)`.
      From then on every slot post also goes to TikTok (step 4.6 / 0b: same post.mp4).
    - `reschedule_youtube {vaultIds}`: for each, `proxy_execute PUT https://www.googleapis.com/youtube/v3/videos?part=status` with publishAt = the vault slotAt.
-3. If the last metrics doc is older than 3 hours: step 6 (metrics), then 6b (comments: fetch, store new ones in `comments` with author/ts/episodeId, reply in the channel voice).
+3. Comments EVERY check run: step 6b for every post (Instagram media ids and YouTube ids in `posts`). Reply to every new comment by someone
+   other than the channel (`mmbrainrot` / channel UC88L96f8BJKZm8wHMi6x_LQ), including replies under the channel's own comments. A comment with no
+   text (sticker/GIF) still gets a short reply. Store each as `comments/<platform>_<id>` with status "auto_replied" and the reply.
+3b. Metrics (step 6) when the last metrics doc is older than 3 hours.
+3c. YouTube catch-up: any `posts`/vault item already published on Instagram but with no YouTube id → try the upload now (download finalUrl,
+   upload_local_file, `YOUTUBE_MULTIPART_UPLOAD_VIDEO` public, youtubeMeta), merge the link into `posts/<id>` and `vault/<id>`. A quota error →
+   leave it for the next run (log once per day).
 4. One `night.log` line summarising what was done (skip it if nothing was).
 
 ## Batch import (every check run, after the requests)
@@ -235,4 +241,6 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
 4. Renders die when the machine restarts. If no `scripts/build.ts` process is running (`ps -eo args | grep build.ts`) but some
    vault items are `rendering` without `studio/out/<id>/post.mp4`, restart them in slot order:
    `nohup bash automation/batch/render.sh <ids...> >/dev/null 2>&1 &` (it skips finished ones and logs to the scratchpad `batch/render.log`).
+   Then start a Bash command with run_in_background (timeout 7200000) that waits while `pgrep -f automation/batch/render.sh` finds it; this keeps
+   the machine awake so the renders finish instead of dying when the session goes idle.
 5. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
