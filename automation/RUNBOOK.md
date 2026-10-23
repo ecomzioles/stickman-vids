@@ -271,6 +271,8 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
    `nohup bash automation/batch/render.sh <ids...> >/dev/null 2>&1 &` (it skips finished ones and logs to the scratchpad `batch/render.log`).
    Then start a Bash command with run_in_background (timeout 7200000) that waits while `pgrep -f automation/batch/render.sh` finds it; this keeps
    the machine awake so the renders finish instead of dying when the session goes idle.
+4b. Items with `fullFilePending: true` (scheduled, preview only): once the slot is within 5 days, upload `studio/out/<id>/post.mp4`
+   as post.mp4, set `finalUrl`, and remove `fullFilePending`. Never let a slot arrive without a finalUrl.
 5. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
 6. Scripts on the dashboard: after any episode file changes, run `python3 automation/web_scripts.py`, commit web/lib/scripts.json
    and redeploy the dashboard (Vercel create_deployment, see the deploy notes) so the Script panel stays current.
