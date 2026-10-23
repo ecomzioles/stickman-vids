@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { Player, ReplyForm } from '@/components/Client';
 import { replyToComment } from '@/app/actions';
 import { loadAll } from '@/lib/db';
@@ -10,7 +10,7 @@ export default async function PostedVideo({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const { data, fetchedAt: now } = await loadAll();
   const v = findVideo(data, id);
-  if (!v) notFound();
+  if (!v) redirect('/posted');
   const cs = comments(data).filter((c) => c.episodeId === id);
   return (
     <div className="stack-lg">

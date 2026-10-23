@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { ActionButton, Countdown, Player } from '@/components/Client';
 import { StatusChip } from '@/components/Cards';
 import { cancelRequest, moveVideo, postNow, setHold } from '@/app/actions';
@@ -11,8 +11,8 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const { data, fetchedAt: now } = await loadAll();
   const v = findVideo(data, id);
-  if (!v) notFound();
-  if (v.status === 'posted') return <p>This video is already posted. <Link href={`/posted/${id}`}>See it in Posted</Link>.</p>;
+  if (!v) redirect('/upcoming');
+  if (v.status === 'posted') redirect(`/posted/${id}`);
   const req = requestFor(data, id);
   const list = upcoming(data).filter((x) => x.status === 'scheduled');
   const i = list.findIndex((x) => x.id === id);
