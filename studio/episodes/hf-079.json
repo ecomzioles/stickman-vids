@@ -1,0 +1,270 @@
+{
+ "series": {
+  "tag": "THE TREEHOUSE",
+  "night": 79,
+  "unit": "THE GARDEN",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "forest",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "Leo dared you to sleep in the treehouse.",
+  "pattern": "ruleFirst"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "woods",
+   "vo": "Leo dared you to sleep in the treehouse. The old one at the bottom of the garden, right where the woods begin.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "logbook",
+   "vo": "Inside, by torchlight, you find rules carved into the wall by your dad, when he was your age.",
+   "clock": "1:00",
+   "params": {
+    "date": "CARVED IN THE WALL",
+    "lines": [
+     "PULL UP THE LADDER.",
+     "SING IF IT SHAKES.",
+     "NO HANDS OUT AFTER 1."
+    ],
+    "revealFrom": 0,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "woods",
+   "vo": "Rule one. Pull the rope ladder up when it gets dark.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "PULL UP THE LADDER"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule two. If it shakes the tree, sing the treehouse song until it stops.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "SING IF IT SHAKES"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "woods",
+   "vo": "Rule three. Never reach out of the window after one o'clock.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO HANDS OUT AFTER ONE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "woods",
+   "vo": "Rule one. Leo laughs at you, but you pull the rope ladder up anyway, and coil it on the floor.",
+   "clock": "1:03",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w12"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "woods",
+   "vo": "At twenty past one, Leo goes very quiet. Down in the garden, two pale eyes are looking up, ten feet off the ground.",
+   "clock": "1:20",
+   "clockReason": "you tell stories for seventeen minutes",
+   "params": {
+    "creature": "mid",
+    "eyesOnly": true,
+    "creatureAt": "w12",
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "woods",
+   "vo": "Then the tree starts to shake. Knock. Knock. Something is knocking on the trunk, and the whole treehouse sways.",
+   "clock": "1:30",
+   "clockReason": "the eyes watch you for ten minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w7",
+     "side": "close",
+     "cause": "it wants the children to climb down"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "close",
+     "cause": "it wants the children to climb down"
+    }
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w8"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. You grab Leo's hand and sing, both of you, voices shaking. The shaking slows, and stops.",
+   "clock": "1:30",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "woods",
+   "vo": "At quarter to two, a voice from below. It's Mum. Come in now, it's late. Throw down the ladder, and give me your hand.",
+   "clock": "1:45",
+   "clockReason": "the garden is still for fifteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Leo is already at the window, leaning out, reaching down toward her.",
+   "clock": "1:46",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "black",
+   "vo": "Rule three. Never reach out after one. You grab the back of Leo's pyjamas, but his hand is already outside.",
+   "clock": "1:47",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "PULL OR LET GO?",
+  "vo": "Do you pull Leo back in, or let him reach for Mum? Pull, or let go?",
+  "a": {
+   "label": "PULL",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LET GO",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who is calling from under the tree."
+ }
+}

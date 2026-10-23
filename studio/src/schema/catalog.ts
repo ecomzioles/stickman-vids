@@ -46,7 +46,7 @@ export const FACES = ['neutral', 'calm', 'worried', 'shock', 'asleep', 'scream',
 
 export const ICONS = ['phone', 'door', 'person', 'fist', 'stairs', 'elevator', 'key', 'light', 'eye', 'car', 'mirror', 'bed', 'moon', 'hand', 'closet', 'run', 'hide'] as const;
 export const FX_NAMES = ['lightOn', 'lightOff', 'lightCascade', 'shake', 'doorOpen', 'handDraw', 'dipToBlack', 'flashRed', 'fogIn', 'bloom', 'sepia', 'coldWhite', 'flash', 'vignettePulse', 'glitch', 'lightFlicker', 'zoomPunch', 'blackout', 'rain', 'dust', 'crossfade', 'lightning'] as const;
-export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'glassTap', 'stomp', 'growl', 'branch'] as const;
+export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'glassTap', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil'] as const;
 export const CAM_NAMES = ['static', 'slowPush', 'pushIn', 'pullOut', 'panLeft', 'panRight', 'creep'] as const;
 
 const b = z.boolean().optional();
@@ -79,7 +79,7 @@ export const SCENE_PARAMS: Record<SceneKind, z.ZodTypeAny> = {
   radio: z.object({ voice: b, static: n01, channel: z.string().max(8).optional(), lampOn: b }).strict(),
   logbook: z.object({ lines: z.array(z.string().min(1).max(26)).min(1).max(4), revealFrom: z.number().int().min(0).max(4).optional(), date: z.string().max(40).optional(), writeAt: z.string().optional(), lampOn: b }).strict(),
   gallery: z.object({ ship: b, shipLights: z.number().int().min(1).max(14).optional(), approach: b, turning: b, stern: z.string().max(16).optional(), sternAt: z.string().optional(), lampOn: b, slowing: b }).strict(),
-  woods: z.object({ creature: z.enum(['none', 'far', 'mid', 'near']).optional(), creatureX: n01, creatureAt: z.string().optional(), eyesOnly: b, cabin: b, cabinDark: b, fire: b, torch: b, form: z.enum(['antlers', 'smooth', 'hollow']).optional(), lean: n01, leanAt: z.string().optional(), tilt: z.number().min(-40).max(40).optional(), reachAt: z.string().optional(), mouthAt: z.string().optional() }).strict(),
+  woods: z.object({ walk: b, walkDir: z.enum(['left', 'right']).optional(), creature: z.enum(['none', 'far', 'mid', 'near']).optional(), creatureX: n01, creatureAt: z.string().optional(), eyesOnly: b, cabin: b, cabinDark: b, fire: b, torch: b, form: z.enum(['antlers', 'smooth', 'hollow']).optional(), lean: n01, leanAt: z.string().optional(), tilt: z.number().min(-40).max(40).optional(), reachAt: z.string().optional(), mouthAt: z.string().optional() }).strict(),
   cabin: z.object({ peek: z.enum(['none', 'legs', 'face', 'hand']).optional(), peekAt: z.string().optional(), fire: b, fireOutAt: z.string().optional(), form: z.enum(['antlers', 'smooth', 'hollow']).optional(), tilt: z.number().min(-40).max(40).optional(), mouthAt: z.string().optional() }).strict(),
   looming: z.object({ setting: z.enum(['forest', 'room', 'road']).optional(), form: z.enum(['antlers', 'smooth', 'hollow']).optional(), lean: n01, leanAt: z.string().optional(), reachAt: z.string().optional(), mouthAt: z.string().optional(), ruler: b, tilt: z.number().min(-40).max(40).optional(), creatureAt: z.string().optional() }).strict(),
   tracks: z.object({ snow: b, count: z.number().int().min(2).max(6).optional(), fresh: b }).strict(),

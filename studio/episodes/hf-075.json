@@ -1,0 +1,290 @@
+{
+ "series": {
+  "tag": "THE LONG WAY HOME",
+  "night": 75,
+  "unit": "LARCH PARK",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "pine",
+  "kit": {
+   "grade": "pine",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "clean",
+   "character": "hair",
+   "bed": "wind",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "Someone is walking in step with you.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "woods",
+   "vo": "Someone is walking in step with you. Every time your foot lands, theirs lands too, just behind the trees.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "street",
+   "vo": "You left the party late, and the quickest way home is through Larch Park, along the old lamp lit path.",
+   "clock": "1:00",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "There is an old notice on the park gate. You have walked past it a hundred times. Tonight you read it.",
+   "clock": "1:01",
+   "params": {
+    "date": "LARCH PARK \u00b7 GATE NOTICE",
+    "lines": [
+     "AFTER DARK:",
+     "STAY ON THE LIT PATH.",
+     "KEEP WALKING.",
+     "DON'T LOOK BACK."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "woods",
+   "vo": "Rule one. After dark, stay on the lit path.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY ON THE LIT PATH"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "woods",
+   "vo": "Rule two. If footsteps match yours, keep walking. Never stop.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "KEEP WALKING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule three. Do not look back until you are through the far gate.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "DON'T LOOK BACK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "woods",
+   "vo": "At five past one, halfway across, you see it between the trees, walking alongside you, taller than the lamp posts.",
+   "clock": "1:05",
+   "clockReason": "you walk for three minutes",
+   "params": {
+    "creature": "far",
+    "walk": true,
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. You keep walking. It keeps pace, step for step.",
+   "clock": "1:05",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "phone.thread",
+   "vo": "Your phone buzzes. Your friend Mia. Did you get home? Take the road, not the park. People see things in there.",
+   "clock": "1:07",
+   "phone": {
+    "contact": {
+     "name": "Mia"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Did u get home?",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Take the road not the park!!",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "woods",
+   "vo": "At ten past one, the path ahead goes dark. Three lamps out in a row. The only way round is across the grass.",
+   "clock": "1:10",
+   "clockReason": "you walk for three more minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule one. Stay on the lit path. So you wait under the last lamp, heart thumping, while it waits too.",
+   "clock": "1:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "woods",
+   "vo": "Then the knocking, on a lamp post behind you. Knock. Knock. Like someone asking you to turn round.",
+   "clock": "1:15",
+   "clockReason": "you wait under the lamp for five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w7",
+     "side": "behind",
+     "cause": "it wants you to look back"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "it wants you to look back"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Rule three says never look back. But someone behind you just said your name, in your mum's voice.",
+   "clock": "1:16",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "LOOK OR WALK?",
+  "vo": "Do you look back, or keep your eyes on the path? Look, or walk?",
+  "a": {
+   "label": "LOOK",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WALK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what is calling you from behind."
+ }
+}

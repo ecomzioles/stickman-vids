@@ -1,0 +1,254 @@
+{
+ "series": {
+  "tag": "LAST DELIVERY",
+  "night": 67,
+  "unit": "HOB'S FARM",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "The last parcel goes to Hob's Farm.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "The last parcel goes to Hob's Farm. It is one in the morning, and the delivery note has three rules printed in red.",
+   "clock": "1:00",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "street",
+   "vo": "You are a night courier, and Hob's Farm is twenty miles from anywhere, at the end of a long mud track.",
+   "clock": "1:00",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "Rule one. Leave the parcel on the step. Never hand it over to anyone.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER HAND IT OVER"
+   },
+   "phone": {
+    "contact": {
+     "name": "Dispatch"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Hob's Farm: read the note",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Do NOT hand it over",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "door",
+   "vo": "Rule two. If someone answers from inside, never give your name.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER GIVE YOUR NAME"
+   },
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "woods",
+   "vo": "Rule three. Walk back to the van. Never run. Running makes it chase you.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "WALK, NEVER RUN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "You set the parcel down, and before you can turn, someone knocks from inside the door. Knock. Knock.",
+   "clock": "1:05",
+   "clockReason": "you find the farm three minutes later",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w13",
+     "side": "behind",
+     "cause": "whoever is inside wants the courier to hand the parcel over"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "behind",
+     "cause": "whoever is inside wants the courier to hand the parcel over"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "A voice through the letterbox. Thank you, thank you. Could you pass it through to me, love? My back is bad.",
+   "clock": "1:05",
+   "params": {
+    "light": "slit",
+    "shadows": true
+   }
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You say sorry, company policy, and leave the parcel exactly where it is.",
+   "clock": "1:06",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "What's your name, love, the voice asks. So I can thank you properly.",
+   "clock": "1:06",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. You don't answer. The letterbox snaps shut, hard.",
+   "clock": "1:07",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "woods",
+   "vo": "You turn back toward the van, and there it is, between you and the headlights. Ten feet tall, with antlers scraping the branches.",
+   "clock": "1:08",
+   "params": {
+    "creature": "mid",
+    "creatureAt": "w8",
+    "form": "antlers"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Your legs want to run. Every part of you wants to run.",
+   "clock": "1:08",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Rule three. Never run. But to reach the van, you will have to walk right past it.",
+   "clock": "1:09",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "WALK OR RUN?",
+  "vo": "Do you walk past it to the van, or run for the trees? Walk, or run?",
+  "a": {
+   "label": "WALK",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "RUN",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what is standing between you and the van."
+ }
+}

@@ -3,7 +3,7 @@
   "tag": "THE GHOST TRAIN",
   "night": 60,
   "unit": "PIER END",
-  "nextTime": "1:15 PM",
+  "nextTime": "9:15 PM",
   "part": 2,
   "arc": "complete",
   "style": "toxic",
@@ -248,6 +248,6 @@
   }
  },
  "teaser": {
-  "vo": "Tomorrow at one fifteen, you find out what the studio has written next."
+  "vo": "Tonight at nine fifteen, you find out what waits by the road at mile forty."
  }
 }

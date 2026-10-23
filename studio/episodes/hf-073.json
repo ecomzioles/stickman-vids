@@ -1,0 +1,293 @@
+{
+ "series": {
+  "tag": "THE ICE HUT",
+  "night": 73,
+  "unit": "LAKE VARRA",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "terminal",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "The ice under your hut is singing.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "cabin",
+   "vo": "The ice under your hut is singing. A long, low note, like a finger on a wine glass, and it gets louder after dark.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "tracks",
+   "vo": "You are ice fishing alone on Lake Varra, in your uncle's little wooden hut, a mile out from the shore.",
+   "clock": "1:00",
+   "params": {
+    "snow": true,
+    "count": 3
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "Before you came, uncle Ray texted three rules. Rule one. After dark, keep the fishing hole covered.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "COVER THE HOLE"
+   },
+   "phone": {
+    "contact": {
+     "name": "Uncle Ray"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Cover the hole after dark",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Read all 3 rules",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "cabin",
+   "vo": "Rule two. If the ice knocks from below, stand still in the middle of the hut.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "STAND STILL IN THE MIDDLE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Rule three. Do not leave the hut until the ice stops singing. Not for anything.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "STAY TILL IT STOPS SINGING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "cabin",
+   "vo": "Rule one. The lid is off the hole, and black water stares up at you. You slide the heavy board back, and the singing goes quiet.",
+   "clock": "1:03",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "woods",
+   "vo": "At twenty past one, through the little window, you see lights out on the ice. Two of them, pale, ten feet off the ground.",
+   "clock": "1:20",
+   "clockReason": "the singing comes back after seventeen minutes",
+   "params": {
+    "creature": "far",
+    "eyesOnly": true,
+    "creatureAt": "w14",
+    "form": "hollow"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "cabin",
+   "vo": "Then the knocking starts, right under the floor. Knock. Knock. Something under the ice is tapping its way toward the hole.",
+   "clock": "1:40",
+   "clockReason": "the lights watch the hut for twenty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "close",
+     "cause": "it is searching for the open hole to climb through"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "close",
+     "cause": "it is searching for the open hole to climb through"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. You step into the middle of the hut and stand perfectly still, while it knocks all around your feet.",
+   "clock": "1:40",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "cabin",
+   "vo": "At ten past two, the knocking stops. The ice sings again, louder now, and the stove flickers low.",
+   "clock": "2:10",
+   "clockReason": "it knocks under the hut for half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "phone.thread",
+   "vo": "Your phone buzzes. Uncle Ray. I'm at the truck on the shore. The ice is cracking. Come out now. Hurry.",
+   "clock": "2:11",
+   "phone": {
+    "contact": {
+     "name": "Uncle Ray"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "At the truck on the shore",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Ice is cracking. Come NOW",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "cabin",
+   "vo": "Outside the window, two long legs walk past, slowly, toward the shore. Toward the truck.",
+   "clock": "2:12",
+   "params": {
+    "peek": "legs",
+    "peekAt": "w1"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Rule three says never leave until the singing stops. But if the ice really is cracking, staying means going under.",
+   "clock": "2:13",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "STAY OR RUN?",
+  "vo": "Do you stay in the hut, or run for the shore? Stay, or run?",
+  "a": {
+   "label": "STAY",
+   "icon": "hide",
+   "color": "blue"
+  },
+  "b": {
+   "label": "RUN",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what is walking toward the shore."
+ }
+}

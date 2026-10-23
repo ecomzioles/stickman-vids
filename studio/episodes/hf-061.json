@@ -1,0 +1,329 @@
+{
+ "series": {
+  "tag": "MILE FORTY",
+  "night": 61,
+  "unit": "ROUTE 9",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "Your car died at mile forty.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "Your car died at mile forty. Across the road, something very tall is standing just outside the streetlight.",
+   "clock": "1:10",
+   "params": {
+    "tall": true,
+    "headTurn": 20
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "You call the breakdown line. A tired woman says the truck is two hours away, then texts you three safety rules.",
+   "clock": "1:10",
+   "phone": {
+    "contact": {
+     "name": "RoadAid"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Truck on its way, about 2 hrs",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Please read the rules below",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep your headlights on. It will not step into the light.",
+   "clock": "1:11",
+   "ruleChip": {
+    "n": 1,
+    "text": "HEADLIGHTS ON"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "street",
+   "vo": "Rule two. Lock the doors, and do not open a window for anyone. Not even the police.",
+   "clock": "1:11",
+   "ruleChip": {
+    "n": 2,
+    "text": "OPEN FOR NOBODY"
+   },
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "phone.lock",
+   "vo": "Rule three. Our trucks flash orange lights. Never get out for white ones.",
+   "clock": "1:12",
+   "ruleChip": {
+    "n": 3,
+    "text": "ORANGE LIGHTS ONLY"
+   },
+   "phone": {
+    "notification": {
+     "from": "RoadAid",
+     "text": "Our trucks flash ORANGE"
+    }
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "street",
+   "vo": "At half past one, it is closer. It stands at the very edge of the light, taller than the lamp post sign, tilting its head at you.",
+   "clock": "1:30",
+   "clockReason": "you wait in the car for eighteen minutes",
+   "params": {
+    "tall": true,
+    "headTurn": 60
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. The battery is weak, but you keep the headlights on, and it does not take one step closer.",
+   "clock": "1:31",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "street",
+   "vo": "At five to two, something taps on the driver's window, very gently. Knock. Knock. There is nobody standing there.",
+   "clock": "1:55",
+   "clockReason": "it stands at the edge of the light for twenty four minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "close",
+     "cause": "it wants the window rolled down"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "close",
+     "cause": "it wants the window rolled down"
+    }
+   ],
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Then a voice outside, calm and official. Police, it says. Roll your window down for me, please.",
+   "clock": "1:56",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. You do not open it. You keep your eyes on the dashboard and your hands on the wheel.",
+   "clock": "1:56",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "woods",
+   "vo": "At twenty past two, the headlights flicker. Out in the trees, something walks along beside the road, keeping pace with the light.",
+   "clock": "2:20",
+   "clockReason": "the voice gives up after twenty minutes",
+   "params": {
+    "creature": "mid",
+    "walk": true,
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "At twenty to three, a tow truck comes over the hill and stops behind you. Its roof lights are bright. And white.",
+   "clock": "2:40",
+   "clockReason": "the woods are quiet for twenty minutes",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "The driver walks up and knocks on your window. Knock. Knock. Come on, hop in, he says. It's freezing out here.",
+   "clock": "2:41",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "close",
+     "cause": "the thing in the truck wants you out of the car"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w9",
+     "side": "close",
+     "cause": "the thing in the truck wants you out of the car"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Rule three says never get out for white lights. But your headlights are fading, and soon there will be no light at all.",
+   "clock": "2:41",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "GET IN OR WAIT?",
+  "vo": "Do you get in the white truck, or wait in the dark? Get in, or wait?",
+  "a": {
+   "label": "GET IN",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WAIT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who is driving the white tow truck."
+ }
+}

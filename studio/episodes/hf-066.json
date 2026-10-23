@@ -1,0 +1,265 @@
+{
+ "series": {
+  "tag": "THE REFLECTION",
+  "night": 66,
+  "unit": "AUNT RUTH'S",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "home",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "You did not turn around.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "face",
+   "vo": "You did not turn around. You watch its reflection, and walk backwards, one slow step at a time.",
+   "clock": "2:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "bathroom",
+   "vo": "Rule one. Keep the mirror covered after dark.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 1,
+    "text": "COVER THE MIRROR"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "mirror",
+   "vo": "Rule two. If it asks, write no, and leave.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 2,
+    "text": "WRITE NO, THEN LEAVE"
+   },
+   "params": {
+    "text": "NO"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule three. Never turn around. Walk out backwards.",
+   "clock": "2:44",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER TURN AROUND"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "In the glass, it grows closer with every step you take. Then it moves aside to let you pass, its smooth face turning to follow you.",
+   "clock": "2:44",
+   "params": {
+    "creature": true,
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule three. You back through the doorway into the hall, and only then do you let yourself breathe.",
+   "clock": "2:45",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "At twenty past three, you notice every mirror in the house is uncovered. The hall mirror. The wardrobe. Even the little one by the door.",
+   "clock": "3:20",
+   "clockReason": "you sit in the hall for half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "bathroom",
+   "vo": "Rule one. You go from room to room in the dark, covering each one with a sheet, never looking into the glass.",
+   "clock": "3:21",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "At ten to four, a knock from inside the wardrobe. Knock. Knock. And frost spreads across its mirror in the shape of a question.",
+   "clock": "3:50",
+   "clockReason": "the house is still for half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "it is asking again from another mirror"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "behind",
+     "cause": "it is asking again from another mirror"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "mirror",
+   "vo": "Rule two. You write no on the cold glass, and leave the room. Behind you, very softly, something sighs.",
+   "clock": "3:51",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "text": "NO"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "phone.thread",
+   "vo": "In the morning, a text from aunt Ruth. Home at noon. Thank you for keeping it in. It gets lonely.",
+   "clock": "7:10",
+   "clockReason": "you sleep on the sofa with every light on",
+   "phone": {
+    "contact": {
+     "name": "Aunt Ruth"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Home at noon x",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Thank you for keeping it in",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Keeping what in, you type. She doesn't answer.",
+   "clock": "7:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "mirror",
+   "vo": "Under the towel, on the bathroom mirror, one new word has dried into the glass. Tomorrow.",
+   "clock": "7:12",
+   "params": {
+    "text": "TOMORROW"
+   }
+  }
+ ],
+ "poll": {
+  "question": "HOUSE SIT AGAIN?",
+  "vo": "Aunt Ruth asks you to house sit again next month. Yes, or no?",
+  "a": {
+   "label": "YES",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NO",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who signs for the parcels at Hob's Farm."
+ }
+}

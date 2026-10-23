@@ -1,0 +1,320 @@
+{
+ "series": {
+  "tag": "THE LONG WAY HOME",
+  "night": 76,
+  "unit": "LARCH PARK",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "pine",
+  "kit": {
+   "grade": "pine",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "clean",
+   "character": "hair",
+   "bed": "wind",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You did not look back.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "woods",
+   "vo": "You did not look back. You stared at the dark path ahead, and the voice behind you went quiet.",
+   "clock": "1:16",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "logbook",
+   "vo": "You think of the notice on the gate, word for word.",
+   "clock": "1:17",
+   "params": {
+    "date": "LARCH PARK \u00b7 GATE NOTICE",
+    "lines": [
+     "STAY ON THE LIT PATH.",
+     "KEEP WALKING.",
+     "DON'T LOOK BACK."
+    ],
+    "writeAt": "w3"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "woods",
+   "vo": "Rule one. Stay on the lit path.",
+   "clock": "1:17",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY ON THE LIT PATH"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "woods",
+   "vo": "Rule two. If its steps match yours, keep walking.",
+   "clock": "1:18",
+   "ruleChip": {
+    "n": 2,
+    "text": "KEEP WALKING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Rule three. Never look back before the far gate.",
+   "clock": "1:18",
+   "ruleChip": {
+    "n": 3,
+    "text": "DON'T LOOK BACK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "woods",
+   "vo": "At twenty five past one, the dark lamps flicker and come back on, one by one, as if someone is lighting the way.",
+   "clock": "1:25",
+   "clockReason": "you stand still for seven minutes",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "woods",
+   "vo": "Rule one. You walk from lamp to lamp, staying in the light, as fast as you can without running.",
+   "clock": "1:26",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "woods",
+   "vo": "Off the path, it walks with you, close now, long arms swinging. It is ten feet tall, and its face is smooth and blank.",
+   "clock": "1:30",
+   "clockReason": "you walk for four minutes",
+   "params": {
+    "creature": "mid",
+    "walk": true,
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. Your steps match its steps. You do not stop, not once.",
+   "clock": "1:30",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "woods",
+   "vo": "Near the far gate, it knocks on the last lamp post as you pass. Knock. Knock. Then it whispers. Look at me.",
+   "clock": "1:40",
+   "clockReason": "you walk for ten minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "behind",
+     "cause": "it is making one last try to turn you round"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "behind",
+     "cause": "it is making one last try to turn you round"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "street",
+   "vo": "You walk through the far gate onto the street, under the bright orange street lights.",
+   "clock": "1:41",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. Now you are through. You turn around, at last.",
+   "clock": "1:41",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "street",
+   "vo": "Inside the park, at the gate, it stands perfectly still, watching you. It cannot leave the park.",
+   "clock": "1:42",
+   "params": {
+    "tall": true,
+    "headTurn": 10
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "phone.thread",
+   "vo": "At home, you text Mia that you made it. She replies straight away. Good. My brother never did.",
+   "clock": "1:50",
+   "clockReason": "you run the last streets home",
+   "phone": {
+    "contact": {
+     "name": "Mia"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Good.",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "My brother never did",
+      "at": "w7"
+     }
+    ]
+   }
+  }
+ ],
+ "poll": {
+  "question": "PARK OR ROAD?",
+  "vo": "Next time, do you take the park, or the long road home? Park, or road?",
+  "a": {
+   "label": "PARK",
+   "icon": "moon",
+   "color": "blue"
+  },
+  "b": {
+   "label": "ROAD",
+   "icon": "car",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what rocks the caravans on the cliff."
+ }
+}

@@ -1,0 +1,293 @@
+{
+ "series": {
+  "tag": "THE ICE HUT",
+  "night": 74,
+  "unit": "LAKE VARRA",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "terminal",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "You stayed in the hut.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "cabin",
+   "vo": "You stayed in the hut. The ice groans and shifts beneath you, but it holds, and the singing carries on.",
+   "clock": "2:13",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "Rule one. After dark, keep the fishing hole covered, whatever happens.",
+   "clock": "2:14",
+   "ruleChip": {
+    "n": 1,
+    "text": "COVER THE HOLE"
+   },
+   "phone": {
+    "contact": {
+     "name": "Uncle Ray"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Cover the hole",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Stay till it stops singing",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "cabin",
+   "vo": "Rule two. When it knocks, stand still in the middle.",
+   "clock": "2:14",
+   "ruleChip": {
+    "n": 2,
+    "text": "STAND STILL IN THE MIDDLE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule three. Stay until the ice stops singing.",
+   "clock": "2:15",
+   "ruleChip": {
+    "n": 3,
+    "text": "STAY TILL IT STOPS SINGING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "phone.thread",
+   "vo": "At twenty past two, another text. Uncle Ray again. Sorry, been asleep at home. What texts? Do not go out there.",
+   "clock": "2:20",
+   "clockReason": "you wait by the stove for five minutes",
+   "phone": {
+    "contact": {
+     "name": "Uncle Ray"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Sorry, was asleep at home",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "DON'T go out there",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "So the first message was not him. Something wanted you out on the open ice.",
+   "clock": "2:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "cabin",
+   "vo": "At ten to three, the board over the hole lifts, just a little, and drops. Knock. Knock. From below.",
+   "clock": "2:50",
+   "clockReason": "the singing rises for half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "close",
+     "cause": "it is trying to push up through the covered hole"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w15",
+     "side": "close",
+     "cause": "it is trying to push up through the covered hole"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "cabin",
+   "vo": "Rule one. You drag your heavy toolbox onto the board, and the board stays shut.",
+   "clock": "2:51",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. The hole is in the very middle of the hut, so you stand on the toolbox, perfectly still, and the knocking slides away.",
+   "clock": "2:52",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "woods",
+   "vo": "At twenty to six, the singing fades, note by note, until the whole lake is silent.",
+   "clock": "5:40",
+   "clockReason": "you stand there for nearly three hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule three. Silent. Only then do you open the door.",
+   "clock": "5:41",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "tracks",
+   "vo": "In the snow on the ice, huge prints, as long as your arm, walk from a dark crack in the lake to your door, and stop.",
+   "clock": "5:42",
+   "params": {
+    "snow": true,
+    "count": 6,
+    "fresh": true
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Your uncle picks you up at seven. He looks at the tracks for a long time. It's never come that close before, he says.",
+   "clock": "7:00",
+   "clockReason": "you wait for your uncle",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "FISH AGAIN?",
+  "vo": "Would you go back to the ice hut next winter? Yes, or never?",
+  "a": {
+   "label": "YES",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what walks beside you through Larch Park."
+ }
+}

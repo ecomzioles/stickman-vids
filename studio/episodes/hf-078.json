@@ -1,0 +1,262 @@
+{
+ "series": {
+  "tag": "THE CARAVAN",
+  "night": 78,
+  "unit": "PITCH 13",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "amber",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "rain",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You did not answer.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.lock",
+   "vo": "You did not answer. The ringing stops. Then the caravan rocks again, harder this time.",
+   "clock": "2:06",
+   "phone": {
+    "notification": {
+     "from": "Site phone",
+     "text": "Missed call: WARDEN"
+    }
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "door",
+   "vo": "Rule one. Keep the steps up.",
+   "clock": "2:07",
+   "ruleChip": {
+    "n": 1,
+    "text": "FOLD THE STEPS UP"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "bedroom",
+   "vo": "Rule two. When it rocks, lie flat.",
+   "clock": "2:07",
+   "ruleChip": {
+    "n": 2,
+    "text": "LIE FLAT WHEN IT ROCKS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "phone.lock",
+   "vo": "Rule three. Never answer the site phone after two.",
+   "clock": "2:08",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO PHONE AFTER TWO"
+   },
+   "phone": {
+    "notification": {
+     "from": "Site phone",
+     "text": "Warden's office"
+    }
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "bedroom",
+   "vo": "Rule two. You wake your sister and pull her down onto the floor, and you both lie flat and quiet.",
+   "clock": "2:08",
+   "payoff": [
+    2
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w4"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "phone.lock",
+   "vo": "At twenty past two, a voicemail. You play it very quietly. It's your own voice, saying, come outside.",
+   "clock": "2:20",
+   "clockReason": "the rocking stops for twelve minutes",
+   "phone": {
+    "notification": {
+     "from": "Voicemail",
+     "text": "New voicemail: WARDEN"
+    }
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule three. You delete it, turn the phone face down, and hold your sister's hand.",
+   "clock": "2:21",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "At three, it knocks on the door one last time. Knock. Knock. Then the heavy steps go away, toward the cliff edge.",
+   "clock": "3:00",
+   "clockReason": "you lie still for forty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "behind",
+     "cause": "it is checking one last time for steps"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "behind",
+     "cause": "it is checking one last time for steps"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "At half past four, the sky over the sea goes grey, and the caravan is finally still.",
+   "clock": "4:30",
+   "clockReason": "you lie on the floor until the sky gets lighter",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "Rule one. In the morning, you fold the steps down yourself, carefully, in daylight.",
+   "clock": "6:40",
+   "clockReason": "you sleep for two hours",
+   "payoff": [
+    1
+   ],
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "tracks",
+   "vo": "The grass around the caravan is trampled in a wide circle. Prints as long as your arm, going round and round.",
+   "clock": "6:41",
+   "params": {
+    "snow": false,
+    "count": 6
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "At the office, the warden frowns. The site phone? he says. It has been cut off since summer.",
+   "clock": "6:45",
+   "clockReason": "you walk to the warden's office",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Then he looks at your caravan, number thirteen, and quietly asks if you kept the steps up.",
+   "clock": "6:46",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "STAY THE WEEK?",
+  "vo": "Your family wants to stay the whole week. Stay, or leave today?",
+  "a": {
+   "label": "STAY",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what shakes the treehouse at the bottom of the garden."
+ }
+}

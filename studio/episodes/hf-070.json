@@ -1,0 +1,257 @@
+{
+ "series": {
+  "tag": "UNDER THE STAIRS",
+  "night": 70,
+  "unit": "GRANDMA'S",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "drone",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You went upstairs.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "stairwell",
+   "vo": "You went upstairs. Each step creaks, and above you, something much taller than Grandma is waiting on the landing.",
+   "clock": "2:33",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "closet",
+   "vo": "Rule one. Leave the milk at one, and walk away.",
+   "clock": "2:34",
+   "ruleChip": {
+    "n": 1,
+    "text": "MILK AT ONE, WALK AWAY"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "door",
+   "vo": "Rule two. Three knocks, knock twice back.",
+   "clock": "2:34",
+   "ruleChip": {
+    "n": 2,
+    "text": "THREE KNOCKS, KNOCK TWO"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "stairwell",
+   "vo": "Rule three. Never open the cupboard before the sun is up.",
+   "clock": "2:35",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER OPEN IT AT NIGHT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "looming",
+   "vo": "On the landing, folded under the ceiling, it stands ten feet tall, with eyes like two deep holes. It is right outside Grandma's door.",
+   "clock": "2:35",
+   "params": {
+    "setting": "room",
+    "form": "hollow",
+    "lean": 0.45
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "It knocks on her door, three times. Knock. Knock. Knock. Then it turns its head, slowly, and looks at you.",
+   "clock": "2:36",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "close",
+     "cause": "it is asking whether the house is awake"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w7",
+     "side": "close",
+     "cause": "it is asking whether the house is awake"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "close",
+     "cause": "it is asking whether the house is awake"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule two. You knock twice on the wall. It lowers its head, as if it understands, and steps aside.",
+   "clock": "2:36",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "bedroom",
+   "vo": "Grandma is sitting up in bed, calm. Oh, it only wanted to check on me, she whispers. It always does.",
+   "clock": "2:37",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "It came out because the milk was late, she says. It worries. Walk it back down, love. It will follow you.",
+   "clock": "2:38",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "stairwell",
+   "vo": "So you walk down ahead of it, and it follows, ducking under every beam, gentle as an old dog.",
+   "clock": "2:50",
+   "clockReason": "you sit with Grandma for twelve minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "closet",
+   "vo": "Rule three. It folds itself back into the cupboard, you close the little door, and you do not open it again.",
+   "clock": "2:51",
+   "payoff": [
+    3
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "Rule one. In the morning, you pour a fresh glass of milk for tonight, and leave it by the little door.",
+   "clock": "6:40",
+   "clockReason": "you sleep until the sun is up",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "window",
+   "vo": "In the frost on the hall window, ten feet up, someone has drawn a small smiling face.",
+   "clock": "6:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "STAY ANOTHER WEEK?",
+  "vo": "Grandma asks you to stay another week. Stay, or go home?",
+  "a": {
+   "label": "STAY",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "GO HOME",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what climbs the stairwell when the power goes."
+ }
+}

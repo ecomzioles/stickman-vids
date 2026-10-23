@@ -1,0 +1,288 @@
+{
+ "series": {
+  "tag": "THE SLEEPOVER",
+  "night": 63,
+  "unit": "THE ATTIC",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "The closet door opened by itself at one.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "closet",
+   "vo": "The closet door opened by itself at one. Sam's big sister had warned you it would.",
+   "clock": "1:00",
+   "params": {
+    "open": true
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "bedroom",
+   "vo": "You are sleeping over at your friend Sam's house, in the attic room, two sleeping bags on the floor.",
+   "clock": "1:00",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "hallway",
+   "vo": "Before bed, his sister Jess told you the house rules, very seriously. Rule one. If the closet opens, close it. Never look inside.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "CLOSE IT, DON'T LOOK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "bedroom",
+   "vo": "Rule two. If Sam calls you from the hallway, check that Sam is still asleep next to you.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "CHECK SAM IS BESIDE YOU"
+   },
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "Rule three. At three, the landing light goes off. Stay in your sleeping bag until it comes back on.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "STAY IN BED AT THREE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "closet",
+   "vo": "Rule one. You crawl over with your eyes squeezed shut and push the closet door closed. Something inside pushes back, just a little.",
+   "clock": "1:03",
+   "payoff": [
+    1
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w18"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "At twenty to two, a whisper from the hallway. It's Sam. Psst. Come here. I want to show you something.",
+   "clock": "1:40",
+   "clockReason": "you lie awake for half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "bedroom",
+   "vo": "Rule two. You look down. Sam is right beside you, fast asleep, breathing slowly.",
+   "clock": "1:40",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "At ten past two, the whisper stops, and something knocks on the attic door. Knock. Knock. Low down, as if it is lying on the floor.",
+   "clock": "2:10",
+   "clockReason": "the hallway is silent for half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "behind",
+     "cause": "it wants the guest to open the door and look out"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "behind",
+     "cause": "it wants the guest to open the door and look out"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Then the knocks move up the door. Higher. Higher. Until they come from the very top of the frame.",
+   "clock": "2:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "stairwell",
+   "vo": "At one minute to three, the landing light glows under the attic door. Then it flickers.",
+   "clock": "2:59",
+   "clockReason": "you lie awake for nearly an hour",
+   "params": {
+    "flicker": true
+   },
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w10"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "black",
+   "vo": "At three, it goes out. And in the dark, the attic door creaks open.",
+   "clock": "3:00",
+   "fx": [
+    {
+     "name": "blackout",
+     "at": "w4"
+    }
+   ],
+   "pauseSec": 0.6
+  },
+  {
+   "id": "s13",
+   "scene": "bedroom",
+   "vo": "Sam sits up beside you. I need the toilet, he whispers. Come with me. Please.",
+   "clock": "3:01",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Rule three says stay in bed until the light comes back. But Sam is already standing, and the door is open.",
+   "clock": "3:02",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "GO OR STAY?",
+  "vo": "Do you go with Sam, or stay in your sleeping bag? Go, or stay?",
+  "a": {
+   "label": "GO",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "bed",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is knocking on the attic door."
+ }
+}

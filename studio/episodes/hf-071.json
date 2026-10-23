@@ -1,0 +1,288 @@
+{
+ "series": {
+  "tag": "BLACKOUT",
+  "night": 71,
+  "unit": "FLOOR 19",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "cyan",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "apartment",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "hum",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "Every light in the tower block went out at once.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "building",
+   "vo": "Every light in the tower block went out at once. Twenty floors of windows, gone dark in a second, and you live on the nineteenth.",
+   "clock": "1:00",
+   "params": {
+    "lit": "all",
+    "lightOffAt": "w3"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "Your phone torch shows the landing, the lift with its doors shut, and the notice pinned by the stairwell door.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "stairwell",
+   "vo": "Rule one. In a blackout, stay out of the stairwell, whatever you hear.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "STAY OUT OF THE STAIRS"
+   },
+   "params": {
+    "flicker": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule two. If the emergency light turns red, close your eyes until it turns white again.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "RED LIGHT, EYES SHUT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "hallway",
+   "vo": "Rule three. There are six doors on every landing. If you count seven, never knock on the seventh.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER KNOCK ON DOOR 7"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "stairwell",
+   "vo": "At twenty past one, your neighbour Mrs Osei calls up the stairwell. Help me, I've fallen, I can't see.",
+   "clock": "1:20",
+   "clockReason": "you wait by the window for eighteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. You want to help her. But you stay at the top, shout that help is coming, and you do not go in.",
+   "clock": "1:21",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "stairwell",
+   "vo": "Her voice stops. Then something climbs, very slowly, each step a long way apart, like legs far too long for the stairs.",
+   "clock": "1:21",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "At twenty to two, the emergency light above your door flickers, and turns red.",
+   "clock": "1:40",
+   "clockReason": "the climbing stops for nineteen minutes",
+   "fx": [
+    {
+     "name": "flashRed",
+     "at": "w10"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. You close your eyes. Something stands in front of you, breathing, so close you can feel it on your face.",
+   "clock": "1:40",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "When the light turns white, it is gone. You count the doors to calm yourself. One, two, three, four, five, six.",
+   "clock": "1:45",
+   "clockReason": "you keep your eyes shut for five minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "Seven. There is a seventh door, at the end, where there should only be wall.",
+   "clock": "1:46",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "door",
+   "vo": "And someone behind it is knocking. Knock. Knock. Asking you to knock back.",
+   "clock": "1:46",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "behind",
+     "cause": "the thing behind the seventh door wants an answer"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "behind",
+     "cause": "the thing behind the seventh door wants an answer"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Rule three says never knock on the seventh door. But behind it, very faintly, Mrs Osei is calling your name.",
+   "clock": "1:47",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "KNOCK OR WALK?",
+  "vo": "Do you knock on the seventh door, or walk away from it? Knock, or walk?",
+  "a": {
+   "label": "KNOCK",
+   "icon": "fist",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WALK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who is behind the seventh door."
+ }
+}

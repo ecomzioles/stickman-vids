@@ -15,8 +15,8 @@ export const CREATURE_H = FIGURE_H * 1.68;
 
 export const Creature: React.FC<{
   cx: number; footY: number; size: number; frame: number; fps: number;
-  form?: CreatureForm; rim?: string; eyes?: string; lean?: number; tilt?: number; reach?: number; mouth?: number; opacity?: number; facing?: 1 | -1;
-}> = ({ cx, footY, size, frame, fps, form = 'antlers', rim = MOON, eyes = '#F4F6FF', lean = 0, tilt = 0, reach = 0, mouth = 0, opacity = 1, facing = 1 }) => {
+  form?: CreatureForm; rim?: string; eyes?: string; lean?: number; tilt?: number; reach?: number; mouth?: number; opacity?: number; facing?: 1 | -1; walking?: boolean;
+}> = ({ cx, footY, size, frame, fps, form = 'antlers', rim = MOON, eyes = '#F4F6FF', lean = 0, tilt = 0, reach = 0, mouth = 0, opacity = 1, facing = 1, walking = false }) => {
   const t = frame / fps;
   const breath = Math.sin(t * 2 * Math.PI * 0.22);
   const sway = Math.sin(t * 0.7) * 1.3 + lean * 18;
@@ -32,8 +32,12 @@ export const Creature: React.FC<{
     </g>
   );
   // legs: two segments each, knees bent backwards a little (digitigrade)
-  const knee = (s: number) => [cx + s * size * 0.05 + size * 0.025, footY - size * 0.24] as const;
-  const foot = (s: number) => [cx + s * size * 0.07, footY] as const;
+  // walking: a slow, long stride (one step every 1.7 s, matching the stomp sound); the lifted foot rises
+  const ph = walking ? (t / 1.7) * Math.PI : 0;
+  const stride = (s: number) => (walking ? Math.sin(ph + (s > 0 ? 0 : Math.PI)) : 0);
+  const lift = (s: number) => (walking ? Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * size * 0.03 : 0);
+  const knee = (s: number) => [cx + s * size * 0.05 + size * 0.025 + stride(s) * size * 0.05 * facing, footY - size * 0.24 - lift(s)] as const;
+  const foot = (s: number) => [cx + s * size * 0.07 + stride(s) * size * 0.11 * facing, footY - lift(s) * 1.6] as const;
   // arms hang to the knees; `reach` swings the near arm forward and up
   const armSwing = Math.sin(t * 0.9) * 0.02;
   const elbow = (s: number) => [cx + s * size * 0.1, shY + size * 0.22] as const;
@@ -123,18 +127,21 @@ export const Woods: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const cc = creatureCtl(ctx);
   const where = (pr.creature ?? 'none') as string;
   const depth = where === 'far' ? { y: 0.66 * H, k: 0.55 } : where === 'mid' ? { y: 0.76 * H, k: 0.85 } : { y: 0.92 * H, k: 1.25 };
-  const cxC = (pr.creatureX ?? (where === 'near' ? 0.7 : 0.62)) * W;
+  const walking = !!pr.walk;
+  const cxC = ((pr.creatureX ?? (where === 'near' ? 0.7 : 0.62)) + (walking ? (ctx.p - 0.5) * 0.45 * (pr.walkDir === 'left' ? -1 : 1) : 0)) * W;
+  // slow lateral camera drift: far layers move least, which gives the forest depth
+  const drift = (k: number, period: number) => `translate(${-(((ctx.sc.from + ctx.local) * 0.12 * k) % period)} 0)`;
   const fireK = 0.85 + 0.15 * Math.sin(ctx.local / 3.1) * Math.sin(ctx.local / 5.3);
   const eyesBlink = (ctx.local % 70) < 3;
   return (
     <SceneSvg>
       <ForestSky id={`wd-${ctx.sc.id}`} ctx={ctx} horizon={horizon} />
       {/* far tree line */}
-      {Array.from({ length: 14 }, (_, i) => <Pine key={`f${i}`} x={-60 + i * 90} base={horizon + 30} h={260 + (i % 4) * 50} color="#0C1426" seed={i} />)}
+      <g transform={drift(0.4, 90)}>{Array.from({ length: 16 }, (_, i) => <Pine key={`f${i}`} x={-60 + i * 90} base={horizon + 30} h={260 + (i % 4) * 50} color="#0C1426" seed={i} />)}</g>
       <Fog ctx={ctx} y={horizon + 10} o={0.16} />
       {/* creature far/mid stands between the tree layers */}
-      {where !== 'none' && where !== 'near' && !pr.eyesOnly && <Creature cx={cxC} footY={depth.y} size={CREATURE_H * depth.k} frame={ctx.local} fps={ctx.fps} form={cc.form} lean={cc.lean} tilt={cc.tilt} reach={cc.reach} mouth={cc.mouth} opacity={cc.appear} />}
-      {Array.from({ length: 8 }, (_, i) => <Pine key={`m${i}`} x={-40 + i * 160 + (i % 2) * 40} base={0.8 * H} h={560 + (i % 3) * 90} color="#070C18" seed={i + 30} />)}
+      {where !== 'none' && where !== 'near' && !pr.eyesOnly && <Creature cx={cxC} footY={depth.y} size={CREATURE_H * depth.k} frame={ctx.local} fps={ctx.fps} form={cc.form} lean={cc.lean} tilt={cc.tilt} reach={cc.reach} mouth={cc.mouth} opacity={cc.appear} walking={walking} facing={pr.walkDir === 'left' ? -1 : 1} />}
+      <g transform={drift(1, 320)}>{Array.from({ length: 10 }, (_, i) => <Pine key={`m${i}`} x={-40 + i * 160 + (i % 2) * 40} base={0.8 * H} h={560 + (i % 3) * 90} color="#070C18" seed={i + 30} />)}</g>
       <rect x={OVER.x} y={0.8 * H - 6} width={OVER.w} height={H} fill="#060912" />
       <defs><RGrad id={`wd-g-${ctx.sc.id}`} stops={[[0, '#2A3A5C', 0.6], [1, '#060912', 0]]} /></defs>
       <ellipse cx={0.5 * W} cy={0.86 * H} rx={700} ry={140} fill={`url(#wd-g-${ctx.sc.id})`} />
@@ -161,7 +168,7 @@ export const Woods: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         <path d={`M${0.32 * W} ${0.79 * H} L${cxC - 140} ${depth.y - CREATURE_H * depth.k * 0.55} L${cxC + 140} ${depth.y - CREATURE_H * depth.k * 0.35} Z`} fill="#FFF3D0" opacity={0.12} />
       )}
       <Chars ctx={ctx} floorY={floorY} defaultX={0.3} focus={where !== 'none' ? [cxC, depth.y - CREATURE_H * depth.k * 0.85] : null} lightX={pr.fire ? 0.3 * W : undefined} />
-      {where === 'near' && !pr.eyesOnly && <Creature cx={cxC} footY={depth.y} size={CREATURE_H * depth.k} frame={ctx.local} fps={ctx.fps} form={cc.form} lean={cc.lean} tilt={cc.tilt} reach={cc.reach} mouth={cc.mouth} opacity={cc.appear} facing={-1} />}
+      {where === 'near' && !pr.eyesOnly && <Creature cx={cxC} footY={depth.y} size={CREATURE_H * depth.k} frame={ctx.local} fps={ctx.fps} form={cc.form} lean={cc.lean} tilt={cc.tilt} reach={cc.reach} mouth={cc.mouth} opacity={cc.appear} facing={-1} walking={walking} />}
       {/* foreground trunks frame the shot */}
       <rect x={-40} y={OVER.y} width={70} height={OVER.h} fill="#020307" />
       <rect x={W - 50} y={OVER.y} width={90} height={OVER.h} fill="#020307" />

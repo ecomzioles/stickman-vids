@@ -237,6 +237,26 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       if (sc.scene === 'cabin' && pr.peek === 'face') addSfx(sc.id, 'growl', resolve(sc.id, pr.peekAt ?? 'w2'), -10);
       if (sc.scene === 'woods' && sc.dur > fps * 2.5) addSfx(sc.id, 'branch', sc.from + Math.round(sc.dur * 0.3), -12);
     }
+    // sound design pass: every set has its own small life, and tension beats get a body response
+    {
+      const pr = (s.params ?? {}) as Record<string, any>;
+      const span = (every: number, cue: string, db: number, jitter = 0.4, start = 6) => {
+        let f2 = sc.from + start, k = 0;
+        while (f2 < sc.from + sc.dur - 6) { addSfx(sc.id, cue, f2, db); k++; f2 += Math.round(fps * every * (1 - jitter / 2 + jitter * (((k * 7919 + sc.from) % 100) / 100))); }
+      };
+      const fireOn = (sc.scene === 'cabin' && pr.fire !== false) || (sc.scene === 'woods' && pr.fire);
+      if (fireOn) span(0.45, 'crackle', sc.scene === 'cabin' ? -17 : -20, 0.9, 3);
+      if (sc.scene === 'elevator') { addSfx(sc.id, 'cableHum', sc.from + 2, -18); if (pr.open) addSfx(sc.id, 'ding', sc.from + 4, -11); }
+      if (sc.scene === 'window' && pr.creature) addSfx(sc.id, pr.shut ? 'fabric' : 'breath', pr.creatureAt ? resolve(sc.id, pr.creatureAt) : sc.from + 8, -13);
+      if (sc.scene === 'logbook') addSfx(sc.id, 'pencil', pr.writeAt ? resolve(sc.id, pr.writeAt) : sc.from + 10, -15);
+      if (sc.scene === 'tracks') span(0.6, 'snowStep', pr.snow === false ? -19 : -15, 0.2, 8);
+      if (sc.scene === 'woods' && sc.dur > fps * 4) addSfx(sc.id, 'wind', sc.from + Math.round(sc.dur * 0.55), -17);
+      if (sc.scene === 'looming') addSfx(sc.id, 'riser', Math.max(sc.from - Math.round(fps * 1.2), 0), -11, { cueRef: `riser:${sc.id}` });
+      // a heartbeat under close-ups that follow a scare, and under every black beat
+      const prev = scenes[scenes.indexOf(sc) - 1]?.spec;
+      const tense = sc.scene === 'black' || (sc.scene === 'face' && (!!prev?.knock?.length || !!(s as { payoff?: number[] }).payoff?.length));
+      if (tense) span(0.95, 'heartbeat', sc.scene === 'black' ? -12 : -18, 0.05, 2);
+    }
     if (sc.scene === 'radio') addSfx(sc.id, 'squelch', sc.from + 2, -9);
     if (sc.scene === 'lighthouse' && sc.dur > fps * 3) addSfx(sc.id, 'foghorn', sc.from + Math.round(sc.dur * 0.5), -12);
     // a re-hook scene opens on a sting after a near-silent beat

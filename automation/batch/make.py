@@ -14,7 +14,7 @@ for mod in sys.argv[1:]:
     new = importlib.import_module(name).STORIES
     if at: i = int(at); stories[i:i + len(new)] = new
     else: stories += new
-SL = slots(datetime.date(2026, 10, 27), 50)
+SL = slots(datetime.date(2026, 10, 27), 2 * len(stories))
 out = []
 for i, s in enumerate(stories):
     a, b = SL[2*i], SL[2*i+1]

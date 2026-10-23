@@ -1,0 +1,297 @@
+{
+ "series": {
+  "tag": "THE TREEHOUSE",
+  "night": 80,
+  "unit": "THE GARDEN",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "forest",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "You pulled him back in.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "woods",
+   "vo": "You pulled him back in. Something long and grey snatched at the air where his hand had been.",
+   "clock": "1:47",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "woods",
+   "vo": "Rule one. Keep the ladder up.",
+   "clock": "1:48",
+   "ruleChip": {
+    "n": 1,
+    "text": "PULL UP THE LADDER"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule two. If it shakes the tree, sing.",
+   "clock": "1:48",
+   "ruleChip": {
+    "n": 2,
+    "text": "SING IF IT SHAKES"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "woods",
+   "vo": "Rule three. Never reach out of the window.",
+   "clock": "1:49",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO HANDS OUT AFTER ONE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "looming",
+   "vo": "Below the window, it stands up to its full height. Ten feet tall. Its smooth face is level with the treehouse floor.",
+   "clock": "1:50",
+   "params": {
+    "setting": "forest",
+    "form": "smooth",
+    "leanAt": "w14",
+    "lean": 0.3
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "woods",
+   "vo": "At ten past two, it shakes the tree again, harder. Knock. Knock. The whole treehouse creaks and leans.",
+   "clock": "2:10",
+   "clockReason": "it stands under the tree for twenty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "close",
+     "cause": "it is trying to shake them out of the tree"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w9",
+     "side": "close",
+     "cause": "it is trying to shake them out of the tree"
+    }
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w9"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule two. You sing louder. Leo sings too, crying, but singing. And slowly, the tree goes still.",
+   "clock": "2:10",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "phone.thread",
+   "vo": "At half past two, a text from Mum. Where are you both? Dad's coming down the garden with the big torch.",
+   "clock": "2:30",
+   "clockReason": "you sing for twenty minutes",
+   "phone": {
+    "contact": {
+     "name": "Mum"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Where are you two?!",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Dad's coming with the torch",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "woods",
+   "vo": "Rule three. Dad's torch beam swings across the garden. You still don't reach out. You call down to him instead.",
+   "clock": "2:40",
+   "clockReason": "Dad walks down the garden",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "woods",
+   "vo": "Dad looks up and goes pale. Ladder stays up, he says. Don't you dare put it down. Wait for the light.",
+   "clock": "2:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "woods",
+   "vo": "Rule one. So you wait for sunrise, all three of you, Dad sitting under the tree with the torch, singing badly.",
+   "clock": "6:30",
+   "clockReason": "you wait until the sun comes up",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "tracks",
+   "vo": "In the morning, the grass around the trunk is full of prints as long as your arm.",
+   "clock": "6:31",
+   "params": {
+    "snow": false,
+    "count": 5,
+    "fresh": true
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Dad goes quiet. Then he says, I carved those rules for you. My dad carved them for me.",
+   "clock": "6:32",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "TREEHOUSE AGAIN?",
+  "vo": "Leo wants to sleep in the treehouse again next weekend. Yes, or never?",
+  "a": {
+   "label": "YES",
+   "icon": "moon",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the studio has written next."
+ }
+}

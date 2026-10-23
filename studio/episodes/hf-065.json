@@ -1,0 +1,244 @@
+{
+ "series": {
+  "tag": "THE REFLECTION",
+  "night": 65,
+  "unit": "AUNT RUTH'S",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "home",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "The bathroom mirror wrote hello in the steam.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "mirror",
+   "vo": "The bathroom mirror wrote hello in the steam. Nobody else is in the house.",
+   "clock": "1:00",
+   "params": {
+    "text": "HELLO"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You are house sitting for your aunt Ruth while she is in hospital, and she left a list taped to the bathroom door.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "bathroom",
+   "vo": "Rule one. After dark, keep the mirror covered with the towel. Always.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "COVER THE MIRROR"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "mirror",
+   "vo": "Rule two. If the mirror asks you a question, write no in the steam, and leave the room.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "WRITE NO, THEN LEAVE"
+   },
+   "params": {
+    "text": "NO"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Rule three. If you see someone tall behind you in any reflection, do not turn around. Walk out backwards.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER TURN AROUND"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "bathroom",
+   "vo": "Rule one. The towel is on the floor. You hang it back over the mirror, and your hands are shaking.",
+   "clock": "1:03",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "At half past one, the bathroom tap turns on by itself. Water runs, and steam curls out under the door.",
+   "clock": "1:30",
+   "clockReason": "the house is quiet for twenty seven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "mirror",
+   "vo": "The towel has slipped again. Letter by letter, the steam on the glass writes a question. Can I come out?",
+   "clock": "1:31",
+   "params": {
+    "text": "CAN I COME OUT?"
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "mirror",
+   "vo": "Rule two. You reach out and write it with one finger. No. Then you back out of the bathroom and shut the door.",
+   "clock": "1:32",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "text": "NO"
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "At ten past two, someone knocks on the bathroom door, from the inside. Knock. Knock. You are standing alone in the hall.",
+   "clock": "2:10",
+   "clockReason": "you sit on the stairs for half an hour",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "behind",
+     "cause": "the thing in the mirror wants the bathroom door opened"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w12",
+     "side": "behind",
+     "cause": "the thing in the mirror wants the bathroom door opened"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "At twenty to three, you go to the kitchen for water. The dark window over the sink shows the room behind you.",
+   "clock": "2:40",
+   "clockReason": "the knocking stops after half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "In the reflection, behind your shoulder, someone very tall is standing in the kitchen doorway, bent under the frame.",
+   "clock": "2:41",
+   "params": {
+    "creature": true,
+    "creatureAt": "w7",
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Rule three. Do not turn around. Walk out backwards. But walking out backwards means walking toward the door. Toward it.",
+   "clock": "2:42",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "TURN OR WALK?",
+  "vo": "Do you turn around, or walk out backwards toward it? Turn, or walk?",
+  "a": {
+   "label": "TURN",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WALK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who is standing behind you in the glass."
+ }
+}

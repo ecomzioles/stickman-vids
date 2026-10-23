@@ -1,0 +1,257 @@
+{
+ "series": {
+  "tag": "THE CARAVAN",
+  "night": 77,
+  "unit": "PITCH 13",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "amber",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "rain",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "Something is rocking the caravan, gently, like a cradle.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "Something is rocking the caravan, gently, like a cradle. You are on holiday at a cliff top caravan park, and it is half past one.",
+   "clock": "1:30",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w2"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "bedroom",
+   "vo": "Your family is asleep at the other end of the caravan. You are on the fold out bed, right by the door.",
+   "clock": "1:30",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "door",
+   "vo": "On the door is the warden's notice. Rule one. Fold the steps up at night. Never leave them down.",
+   "clock": "1:31",
+   "ruleChip": {
+    "n": 1,
+    "text": "FOLD THE STEPS UP"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "bedroom",
+   "vo": "Rule two. If the caravan rocks, lie flat on the floor until it stops.",
+   "clock": "1:31",
+   "ruleChip": {
+    "n": 2,
+    "text": "LIE FLAT WHEN IT ROCKS"
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "phone.lock",
+   "vo": "Rule three. Never answer the site phone after two in the morning.",
+   "clock": "1:32",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO PHONE AFTER TWO"
+   },
+   "phone": {
+    "notification": {
+     "from": "Site phone",
+     "text": "Warden's office"
+    }
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "bedroom",
+   "vo": "Rule two. You slide off the bed and lie flat on the floor, and the rocking slows, and stops.",
+   "clock": "1:33",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "At twenty to two, you remember. The steps. Dad left them down when he took the bins out.",
+   "clock": "1:40",
+   "clockReason": "you lie on the floor for seven minutes"
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Rule one. You open the door a crack and pull the steps up, fast. Out in the dark, something heavy steps back.",
+   "clock": "1:41",
+   "payoff": [
+    1
+   ],
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w5"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "At ten to two, a face rises at the window. Long and grey, with antlers, so tall it has to stoop to look in.",
+   "clock": "1:50",
+   "clockReason": "the night is quiet for nine minutes",
+   "params": {
+    "creature": true,
+    "creatureAt": "w8",
+    "form": "antlers"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "It moves to the door, and knocks. Knock. Knock. Then it tries to climb in, but there are no steps.",
+   "clock": "1:55",
+   "clockReason": "it watches you for five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "behind",
+     "cause": "it needs the steps down to climb inside"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w7",
+     "side": "behind",
+     "cause": "it needs the steps down to climb inside"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "phone.lock",
+   "vo": "At five past two, the site phone on the wall starts ringing. The screen says, warden.",
+   "clock": "2:05",
+   "clockReason": "it circles the caravan for ten minutes",
+   "phone": {
+    "notification": {
+     "from": "Site phone",
+     "text": "Incoming call: WARDEN"
+    }
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "It rings, and rings. Maybe the warden knows something. Maybe help is coming.",
+   "clock": "2:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Rule three. Never answer after two. But the phone keeps ringing, and your little sister is starting to wake up.",
+   "clock": "2:06",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "ANSWER OR NOT?",
+  "vo": "Do you answer the site phone, or let it ring? Answer, or not?",
+  "a": {
+   "label": "ANSWER",
+   "icon": "phone",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NOT",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who is calling the site phone."
+ }
+}

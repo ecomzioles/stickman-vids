@@ -11,9 +11,9 @@ import {
 type R = () => number;
 export const FOLEY_CUES = ['knock', 'doorOpen', 'doorClose', 'deadbolt', 'stepTile', 'stepWood', 'stepConcrete', 'ding', 'cableHum', 'buzz',
   'switch', 'vibrate', 'notify', 'sent', 'typing', 'breath', 'fabric', 'thump', 'heartbeat', 'whisper', 'wind', 'glassTap', 'keyLock',
-  'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'stomp', 'growl', 'branch'] as const;
+  'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil'] as const;
 export type FoleyCue = typeof FOLEY_CUES[number];
-export const VARIANTS: Partial<Record<FoleyCue, number>> = { waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
+export const VARIANTS: Partial<Record<FoleyCue, number>> = { waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
 export const IMPACTS = new Set<string>(['stomp', 'branch', 'ironStep', 'knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click']);
 export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea', 'forest'] as const;
 
@@ -162,6 +162,13 @@ function branch(r: R): Buf {
   return echo(x, 0.4, 0.5, [120], [0.2]);
 }
 
+// a log fire: one dry pop with a short hiss tail (laid in random clusters)
+function crackle(r: R): Buf { const x = zeros(0.35); addInto(x, hp(env(white(secs(0.008), r), expDecay(400)), uni(r, 1500, 3000)), 0, 1); addInto(x, bp(env(white(secs(0.3), r), expDecay(20)), uni(r, 2500, 5000), 1), secs(0.005), 0.18); return x; }
+// a boot sinking into deep snow: a soft compressed crunch
+function snowStep(r: R): Buf { const x = zeros(0.5); addInto(x, bp(env(white(secs(0.4), r), t => Math.min(1, t / 0.04) * Math.exp(-t * 9) * (0.6 + 0.4 * Math.sin(t * 180))), uni(r, 1100, 1700), 0.6), 0, 0.9); addInto(x, lp(env(brown(secs(0.3), r), expDecay(14)), 300), 0, 0.5); return x; }
+// pencil on paper: scratchy strokes
+function pencil(r: R): Buf { const x = zeros(1.4); let t = 0; while (t < 1.25) { const d = uni(r, 0.06, 0.16); addInto(x, bp(env(white(secs(d), r), u => Math.sin(Math.PI * u / d)), uni(r, 3200, 5200), 1.4), secs(t), uni(r, 0.3, 0.6)); t += d + uni(r, 0.02, 0.08); } return x; }
+
 /** Render one cue variant (deterministic for cue + variant). Peak normalised to -6 dBFS. */
 export function renderCue(cue: string, variant: number): Buf {
   const r = rng(hash32(`${cue}#${variant}`));
@@ -175,6 +182,7 @@ export function renderCue(cue: string, variant: number): Buf {
     sting: () => sting(r, variant % 8),
     waves: () => waves(r), foghorn: () => foghorn(r), squelch: () => squelch(r), thunder: () => thunder(r, variant), ironStep: () => ironStep(r), motor: () => motor(r),
     stomp: () => stomp(r), growl: () => growl(r), branch: () => branch(r),
+    crackle: () => crackle(r), snowStep: () => snowStep(r), pencil: () => pencil(r),
   };
   const f = map[cue] ?? map.click;
   return normalizePeak(f(), -6);

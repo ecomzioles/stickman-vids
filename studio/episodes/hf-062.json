@@ -1,0 +1,312 @@
+{
+ "series": {
+  "tag": "MILE FORTY",
+  "night": 62,
+  "unit": "ROUTE 9",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You stayed in the car.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "face",
+   "vo": "You stayed in the car. The driver stops smiling, and his face slides slowly upwards, out of the window frame.",
+   "clock": "2:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "You read the three rules again, the screen bright in the dark car.",
+   "clock": "2:42",
+   "phone": {
+    "contact": {
+     "name": "RoadAid"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Lights on. Doors locked.",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Orange lights only.",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "street",
+   "vo": "Rule one. Keep the headlights on, whatever it costs.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 1,
+    "text": "HEADLIGHTS ON"
+   },
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule two. Doors locked, windows shut, for anyone at all.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 2,
+    "text": "OPEN FOR NOBODY"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "phone.lock",
+   "vo": "Rule three. Get out only for orange lights.",
+   "clock": "2:44",
+   "ruleChip": {
+    "n": 3,
+    "text": "ORANGE LIGHTS ONLY"
+   },
+   "phone": {
+    "notification": {
+     "from": "RoadAid",
+     "text": "Our trucks flash ORANGE"
+    }
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "looming",
+   "vo": "The truck is gone. In its place, standing in the road, is a thing ten feet tall, with a smooth face where the driver's was.",
+   "clock": "2:45",
+   "params": {
+    "setting": "road",
+    "form": "smooth",
+    "leanAt": "w16",
+    "lean": 0.4
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "At three, the headlights dim to a weak yellow glow. You have minutes of battery left, maybe less.",
+   "clock": "3:00",
+   "clockReason": "it stands in the road for fifteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You switch off the radio, the heater, everything else, and press the brake so the red lights glow behind you too.",
+   "clock": "3:01",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "street",
+   "vo": "It circles the car, tapping on every window in turn. Knock. Knock. Patient, as if it has all night.",
+   "clock": "3:20",
+   "clockReason": "the lights hold for nineteen minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w10",
+     "side": "close",
+     "cause": "it tests every window to find one that opens"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w11",
+     "side": "close",
+     "cause": "it tests every window to find one that opens"
+    }
+   ],
+   "params": {
+    "tall": true,
+    "headTurn": 50
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. You keep every window shut, and you do not look at the glass.",
+   "clock": "3:20",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "street",
+   "vo": "Just before five, real lights come over the hill. Big, slow, and flashing orange.",
+   "clock": "4:50",
+   "clockReason": "the lights hold, just barely, for an hour and a half",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. Orange. You unlock the door and run to the truck, and the driver pulls you up into the cab.",
+   "clock": "4:51",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "tracks",
+   "vo": "In the grey morning, the mud on the verge is full of prints as long as your arm. They circle the place where your car stood.",
+   "clock": "6:30",
+   "clockReason": "the driver tows you to the next town",
+   "params": {
+    "snow": false,
+    "count": 5
+   }
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "Mile forty, the driver says quietly. You're the third one this year. The first two got into the white truck.",
+   "clock": "6:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "DRIVE IT AGAIN?",
+  "vo": "Would you ever drive that road at night again? Yes, or never?",
+  "a": {
+   "label": "YES",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what lives in the attic closet at Sam's house."
+ }
+}

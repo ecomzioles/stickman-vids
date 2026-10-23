@@ -1,0 +1,319 @@
+{
+ "series": {
+  "tag": "LAST DELIVERY",
+  "night": 68,
+  "unit": "HOB'S FARM",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You walk.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "woods",
+   "vo": "You walk. Slowly, one step at a time, toward the van and the tall thing standing beside it.",
+   "clock": "1:09",
+   "params": {
+    "creature": "mid",
+    "form": "antlers"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "Rule one. Leave the parcel. Never hand it over.",
+   "clock": "1:10",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER HAND IT OVER"
+   },
+   "phone": {
+    "contact": {
+     "name": "Dispatch"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Never hand it over",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Never give your name",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "door",
+   "vo": "Rule two. Never give your name.",
+   "clock": "1:10",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER GIVE YOUR NAME"
+   },
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "woods",
+   "vo": "Rule three. Walk. Never run.",
+   "clock": "1:11",
+   "ruleChip": {
+    "n": 3,
+    "text": "WALK, NEVER RUN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "looming",
+   "vo": "Up close, it is enormous. It bends its long neck down to look at you, and breathes out, warm and slow, smelling of soil.",
+   "clock": "1:12",
+   "params": {
+    "setting": "road",
+    "form": "antlers",
+    "leanAt": "w10",
+    "lean": 0.55
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule three. You keep walking. Past its knees. Past its long grey hands. Your boots squelch in the mud.",
+   "clock": "1:12",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "street",
+   "vo": "You reach the van, climb in, and lock the doors. The engine starts first time.",
+   "clock": "1:13",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "phone.thread",
+   "vo": "Halfway down the track, your phone buzzes. Dispatch. Customer says you never left the parcel. Please go back.",
+   "clock": "1:30",
+   "clockReason": "you drive down the track for seventeen minutes",
+   "phone": {
+    "contact": {
+     "name": "Dispatch"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Customer says no parcel",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Please go back",
+      "at": "w7"
+     }
+    ]
+   },
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. You left it on the step. You did not hand it over. You are not going back.",
+   "clock": "1:31",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "street",
+   "vo": "At ten to two, on the main road, something knocks on the van's back doors. Knock. Knock. You are doing fifty.",
+   "clock": "1:50",
+   "clockReason": "you drive for nineteen minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "behind",
+     "cause": "the creature wants the courier to stop the van"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w15",
+     "side": "behind",
+     "cause": "the creature wants the courier to stop the van"
+    }
+   ],
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Then a voice from the back of the van, sweet and tired. What's your name, love?",
+   "clock": "1:51",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule two. You turn the radio up loud, and you do not answer, all the way back to town.",
+   "clock": "1:51",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "street",
+   "vo": "At the depot, under the bright lights, you open the back doors.",
+   "clock": "2:40",
+   "clockReason": "you drive for fifty minutes",
+   "params": {
+    "tall": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "tracks",
+   "vo": "The van is empty. But the floor is covered in muddy prints as long as your arm, and they all end at the driver's seat.",
+   "clock": "2:41",
+   "params": {
+    "snow": false,
+    "count": 4
+   }
+  }
+ ],
+ "poll": {
+  "question": "TAKE THE ROUTE?",
+  "vo": "Your boss offers you the farm route every night, for double pay. Take it, or quit?",
+  "a": {
+   "label": "TAKE IT",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what Grandma keeps in the cupboard under the stairs."
+ }
+}

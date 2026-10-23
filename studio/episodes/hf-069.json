@@ -1,0 +1,230 @@
+{
+ "series": {
+  "tag": "UNDER THE STAIRS",
+  "night": 69,
+  "unit": "GRANDMA'S",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "drone",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "Grandma leaves milk for the cupboard under the stairs.",
+  "pattern": "ruleFirst"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "closet",
+   "vo": "Grandma leaves milk for the cupboard under the stairs. Every night at one, for forty years, and tonight she has asked you to do it.",
+   "clock": "1:00"
+  },
+  {
+   "id": "s2",
+   "scene": "bedroom",
+   "vo": "You are staying with her while she gets over a fall. She is asleep upstairs, and her rules are on the fridge.",
+   "clock": "1:00",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "closet",
+   "vo": "Rule one. At one, leave a glass of milk by the cupboard door, and walk away.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "MILK AT ONE, WALK AWAY"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "door",
+   "vo": "Rule two. If it knocks three times, knock twice back, so it knows the house is awake.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 2,
+    "text": "THREE KNOCKS, KNOCK TWO"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "Rule three. Never, ever open that cupboard before the sun is up.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER OPEN IT AT NIGHT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "closet",
+   "vo": "Rule one. You set the glass down by the little door. Behind it, something shifts, like a very big thing folding itself smaller.",
+   "clock": "1:03",
+   "payoff": [
+    1
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "At twenty past one, the glass is empty, and the little door is open a crack. Long grey fingers rest on the edge.",
+   "clock": "1:20",
+   "clockReason": "you sit in the kitchen for seventeen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Then the knocking. Three slow knocks from inside the cupboard. Knock. Knock. Knock.",
+   "clock": "1:40",
+   "clockReason": "the fingers stay there for twenty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "behind",
+     "cause": "it checks the house is awake before it settles"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w7",
+     "side": "behind",
+     "cause": "it checks the house is awake before it settles"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w8",
+     "side": "behind",
+     "cause": "it checks the house is awake before it settles"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. You knock twice on the stair rail, and the knocking stops. The fingers slide back inside.",
+   "clock": "1:40",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "stairwell",
+   "vo": "At half past two, you hear Grandma on the stairs. Love? Are you down there? I can't sleep.",
+   "clock": "2:30",
+   "clockReason": "the house is quiet for fifty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "But Grandma can't manage the stairs. Not since the fall. Not without her frame, and her frame is right here, by your chair.",
+   "clock": "2:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "closet",
+   "vo": "Below you, the cupboard under the stairs is standing wide open, and it is empty.",
+   "clock": "2:32",
+   "params": {
+    "open": true
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Rule three says never open the cupboard at night. Now it is open, and something is climbing the stairs toward Grandma's room.",
+   "clock": "2:33",
+   "payoff": [
+    3
+   ],
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "GO UP OR WAIT?",
+  "vo": "Do you go upstairs to Grandma, or wait by the empty cupboard? Go up, or wait?",
+  "a": {
+   "label": "GO UP",
+   "icon": "stairs",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WAIT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what is climbing the stairs to Grandma's room."
+ }
+}

@@ -1,0 +1,297 @@
+{
+ "series": {
+  "tag": "THE SLEEPOVER",
+  "night": 64,
+  "unit": "THE ATTIC",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You stayed in your sleeping bag.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "You stayed in your sleeping bag. You grab Sam's wrist and pull him back down, and he is shaking.",
+   "clock": "3:02",
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "Rule one. If the closet opens, close it, and never look.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 1,
+    "text": "CLOSE IT, DON'T LOOK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "bedroom",
+   "vo": "Rule two. Check that Sam is beside you.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 2,
+    "text": "CHECK SAM IS BESIDE YOU"
+   },
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "stairwell",
+   "vo": "Rule three. Stay in bed until the landing light comes back.",
+   "clock": "3:04",
+   "ruleChip": {
+    "n": 3,
+    "text": "STAY IN BED AT THREE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Sam whispers that he didn't open the attic door. He thought you did.",
+   "clock": "3:04",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "looming",
+   "vo": "In the doorway, bent double under the low attic ceiling, stands something ten feet tall, with black, hollow eyes.",
+   "clock": "3:05",
+   "params": {
+    "setting": "room",
+    "form": "hollow",
+    "lean": 0.5
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "bedroom",
+   "vo": "Rule three. You both pull the sleeping bags over your heads, lie perfectly still, and wait for the light.",
+   "clock": "3:05",
+   "payoff": [
+    3
+   ],
+   "params": {
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "closet",
+   "vo": "At half past three, footsteps cross the room, and the closet creaks. Then a knock from inside. Knock. Knock. The door is open a crack.",
+   "clock": "3:30",
+   "clockReason": "it stands over you for twenty five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w14",
+     "side": "close",
+     "cause": "it has gone back inside and wants someone to look"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w15",
+     "side": "close",
+     "cause": "it has gone back inside and wants someone to look"
+    }
+   ],
+   "params": {
+    "open": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s9",
+   "scene": "closet",
+   "vo": "Rule one. You crawl across the floor with your eyes shut, push the closet closed, and hear it click.",
+   "clock": "3:31",
+   "payoff": [
+    1
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "At ten past four, a voice in the hallway. Jess, this time. You can come out now, she says. It's gone.",
+   "clock": "4:10",
+   "clockReason": "the room is silent for forty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "phone.thread",
+   "vo": "Rule two works for Jess too. You text her. She answers from her bedroom. I'm in bed. Do not open that door.",
+   "clock": "4:10",
+   "payoff": [
+    2
+   ],
+   "phone": {
+    "contact": {
+     "name": "Jess"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "I'm in bed",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "DON'T open that door",
+      "at": "w7"
+     }
+    ]
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "stairwell",
+   "vo": "At half past five, light glows under the attic door again. The landing light is back on.",
+   "clock": "5:30",
+   "clockReason": "you wait for over an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "bedroom",
+   "vo": "At breakfast, Sam's mum asks how you slept. Jess just looks at you across the table, and nods once.",
+   "clock": "7:30",
+   "clockReason": "you finally sleep for two hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "closet",
+   "vo": "On the inside of the closet door, far above where anyone could reach, are long fresh scratches, as if something tall had to squeeze back in.",
+   "clock": "7:31",
+   "params": {
+    "open": true
+   }
+  }
+ ],
+ "poll": {
+  "question": "SLEEP OVER AGAIN?",
+  "vo": "Would you sleep over at Sam's house again? Yes, or never?",
+  "a": {
+   "label": "YES",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what writes on the mirror at aunt Ruth's house."
+ }
+}
