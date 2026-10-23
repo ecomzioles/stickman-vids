@@ -258,7 +258,7 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
 1. Every batch id already has a `vault/<id>` doc (status `needs_voice` → `rendering` → `scheduled`). For each id with status `rendering` and a finished `studio/out/<id>/post.mp4`: `npm run publish:prep -- episodes/<id>.json`,
    upload preview.mp4 + poster.jpg to Supabase storage (step 3b) right away, and post.mp4 (= finalUrl) only once the slot is within
    5 days (storage is 1 GB; full files of far-off videos wait on the studio machine). Then write `vault/<id>`
-   (merge: status "scheduled", previewUrl/finalUrl/posterUrl, synopsis from the episode,
+   (merge: status "scheduled", previewUrl/finalUrl/posterUrl, synopsis from the episode; `python3 automation/vault_sql.py <ids>` prints this SQL with the right next-part times,
    instagram caption + thumb offset and youtubeMeta from publish.json, series, teaser). Upload at most 6 per run.
 2. A Part 1 whose Part 2 is not yet in the vault two hours before its slot → set it to status "held" and log why.
 3. Voices are made locally for free (no Composio, no ElevenLabs credits): Kokoro-82M, voice `am_michael`, speed 0.92, the narrator for
