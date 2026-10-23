@@ -1,0 +1,252 @@
+{
+ "series": {
+  "tag": "THE SLEEPER",
+  "night": 57,
+  "unit": "BERTH 14",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "plaque",
+   "locationSet": "apartment",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "Someone is breathing in the top bunk.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "Someone is breathing in the top bunk. You booked a solo berth.",
+   "clock": "1:30",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "worried",
+     "poseTo": "sitUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are on the overnight sleeper to the Highlands, in berth fourteen, door locked.",
+   "clock": "1:30",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "hallway",
+   "vo": "A steward's card is clipped to the berth door. Three rules, handwritten.",
+   "clock": "1:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Do not speak to anyone in your berth you did not book with.",
+   "clock": "1:31",
+   "ruleChip": {
+    "n": 1,
+    "text": "DON'T TALK TO EXTRAS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two. If the train stops at a station with no name, keep the blind down.",
+   "clock": "1:32",
+   "ruleChip": {
+    "n": 2,
+    "text": "BLIND DOWN AT NO-NAME"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Rule three. If the steward knocks after three, he is not the steward.",
+   "clock": "1:32",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO STEWARD AFTER 3"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "bedroom",
+   "vo": "The breathing above you changes. Slow, then quick. A foot hangs over the edge of the bunk.",
+   "clock": "1:40",
+   "clockReason": "you lie awake for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "A voice from the top bunk says, are you awake? Rule one. You say nothing.",
+   "clock": "1:40",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "At 2:30 the train stops. Through a gap in the blind, a platform with no sign.",
+   "clock": "2:30",
+   "clockReason": "the voice goes quiet and the train runs on for fifty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Blind down. You pull it all the way and hold it.",
+   "clock": "2:30",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Knock. Knock. At 3:10. A man's voice. Steward. Tickets for the next stop.",
+   "clock": "3:10",
+   "clockReason": "the train waits forty minutes at the nameless station",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "whoever is boarding at the nameless station is checking the berths"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "whoever is boarding at the nameless station is checking the berths"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. No steward after three. You do not answer.",
+   "clock": "3:10",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "And from the top bunk, a voice says, I'll get it. And climbs down.",
+   "clock": "3:11",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "STOP IT?",
+  "vo": "Do you stop it opening the door, or let it? Stop it, or let it?",
+  "a": {
+   "label": "STOP IT",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LET IT",
+   "icon": "door",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out where the sleeper train stops at four."
+ }
+}

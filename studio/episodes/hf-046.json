@@ -1,0 +1,269 @@
+{
+ "series": {
+  "tag": "JUNCTION 0",
+  "night": 46,
+  "unit": "M62 WEST",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "stamp",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You kept driving.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "You kept driving. Beside you, the passenger seat sinks, as if someone heavy sat down.",
+   "clock": "3:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "radio",
+   "vo": "The radio comes back. A new voice. Keep it company, it says. It only wants to get home.",
+   "clock": "3:44",
+   "params": {
+    "voice": true,
+    "channel": "FM 98"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Do not look at the passenger seat.",
+   "clock": "3:44",
+   "ruleChip": {
+    "n": 1,
+    "text": "DON'T LOOK BESIDE YOU"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "window",
+   "vo": "Rule two. Drive it to the services at junction twenty. Not one junction more.",
+   "clock": "3:45",
+   "ruleChip": {
+    "n": 2,
+    "text": "STOP AT JUNCTION 20"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule three. When it gets out, say goodnight. Like you would to a friend.",
+   "clock": "3:45",
+   "ruleChip": {
+    "n": 3,
+    "text": "SAY GOODNIGHT"
+   },
+   "params": {
+    "channel": "FM 98"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule one. Eyes ahead. Cold breath fogs the passenger window. Something hums along to the radio.",
+   "clock": "4:00",
+   "payoff": [
+    1
+   ],
+   "clockReason": "you drive in silence for a quarter of an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "street",
+   "vo": "At 4:20 the services glow ahead. Junction twenty. You indicate. Your hands are shaking.",
+   "clock": "4:20",
+   "clockReason": "twenty junctions take twenty minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "window",
+   "vo": "Rule two. You pull into the services, and stop under the lights.",
+   "clock": "4:21",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. From inside the car. A polite knock on the dashboard. Here is fine.",
+   "clock": "4:22",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "close",
+     "cause": "the passenger is asking to be let out"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w6",
+     "side": "close",
+     "cause": "the passenger is asking to be let out"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "doorSide",
+   "vo": "The passenger door opens by itself. Cold air. Then it shuts, softly.",
+   "clock": "4:22",
+   "params": {
+    "angle": 40
+   },
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule three. You say goodnight. Out loud. Your voice cracks on the last word.",
+   "clock": "4:23",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "In the mirror, a man in motorcycle leathers walks into the services. Then he is gone.",
+   "clock": "4:24",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "phone.lock",
+   "vo": "At home, a news alert. Motorcyclist killed at junction twenty, twenty years ago tonight.",
+   "clock": "5:10",
+   "clockReason": "the rest of the drive takes forty six minutes",
+   "phone": {
+    "notification": {
+     "from": "NEWS",
+     "text": "On this day: crash at J20"
+    }
+   }
+  }
+ ],
+ "poll": {
+  "question": "DRIVE IT AGAIN?",
+  "vo": "Would you drive the M62 at night again? Drive it, or never?",
+  "a": {
+   "label": "DRIVE",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out why the escape room has no exit."
+ }
+}

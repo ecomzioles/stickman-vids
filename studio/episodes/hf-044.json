@@ -1,0 +1,269 @@
+{
+ "series": {
+  "tag": "ROOM ELEVEN",
+  "night": 44,
+  "unit": "ASHGROVE HOUSE",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "drone",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You stayed in the corridor.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "You stayed in the corridor. The residents turn, all together, and look at you.",
+   "clock": "2:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the day manager. If the son comes, keep him out of eleven until dawn.",
+   "clock": "2:43",
+   "phone": {
+    "contact": {
+     "name": "Day manager"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "If the son comes",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Keep him out of 11",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep the son away from room eleven.",
+   "clock": "2:43",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP THE SON OUT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "door",
+   "vo": "Rule two. If he knocks, ask him what year it is. He will always get it wrong.",
+   "clock": "2:44",
+   "ruleChip": {
+    "n": 2,
+    "text": "ASK HIM THE YEAR"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "bedroom",
+   "vo": "Rule three. At dawn, open her curtains. Let the light in.",
+   "clock": "2:44",
+   "ruleChip": {
+    "n": 3,
+    "text": "OPEN HER CURTAINS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "stairwell",
+   "vo": "Footsteps on the stairs. Heavy, slow. A man in an old army coat, dripping wet.",
+   "clock": "3:00",
+   "clockReason": "the bells stop for sixteen minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Knock. Knock. On the door of room eleven. He says, Mum, it's me. Let me in.",
+   "clock": "3:01",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the son who never came home is trying to take his mother with him"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the son who never came home is trying to take his mother with him"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. You ask him what year it is. He says, nineteen forty four.",
+   "clock": "3:01",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. Keep him out. You stand between him and the door. He is so cold.",
+   "clock": "3:02",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "He looks at you a long time. Then he walks back down the stairs, and the water dries.",
+   "clock": "3:30",
+   "clockReason": "he stands there for almost half an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "At 6:40 grey light comes up over the garden.",
+   "clock": "6:40",
+   "clockReason": "you sit outside room eleven until dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "bedroom",
+   "vo": "Rule three. You open her curtains. She is asleep, smiling, holding a wet army cap.",
+   "clock": "6:41",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "In the visitors' book that morning there is a new name. Private J. Holt. Visited. Left.",
+   "clock": "7:00",
+   "clockReason": "the day staff arrive at seven",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "TELL HER?",
+  "vo": "Would you tell her that her son came? Tell her, or keep it?",
+  "a": {
+   "label": "TELL HER",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "KEEP IT",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what follows your car on the empty motorway."
+ }
+}

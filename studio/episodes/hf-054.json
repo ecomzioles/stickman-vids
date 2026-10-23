@@ -1,0 +1,247 @@
+{
+ "series": {
+  "tag": "THE ALLOTMENT",
+  "night": 54,
+  "unit": "PLOT 9",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "You nailed it shut.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You nailed it shut. The hammer echoes across the empty allotments.",
+   "clock": "6:42"
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from your nan. Did you feed it? Your grandad fed it for forty years.",
+   "clock": "6:43",
+   "phone": {
+    "contact": {
+     "name": "Nan"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Did you feed it?",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "He fed it for 40 years",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep the hatch shut until the cross falls over.",
+   "clock": "6:43",
+   "ruleChip": {
+    "n": 1,
+    "text": "HATCH SHUT TILL IT FALLS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "street",
+   "vo": "Rule two. Plant something on plot nine every day. It likes to be busy.",
+   "clock": "6:44",
+   "ruleChip": {
+    "n": 2,
+    "text": "PLANT SOMETHING DAILY"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. Never take anything that grows there home.",
+   "clock": "6:44",
+   "ruleChip": {
+    "n": 3,
+    "text": "TAKE NOTHING HOME"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "street",
+   "vo": "Rule two. You plant onion sets in the new soil. The earth is warm, like skin.",
+   "clock": "7:00",
+   "payoff": [
+    2
+   ],
+   "clockReason": "you go home and come back with seeds a quarter of an hour later",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Knock. Knock. Under the nailed hatch. Grandad, asking for a cup of tea.",
+   "clock": "7:30",
+   "clockReason": "you plant until half past seven",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the thing under the shed has learned your grandad's voice"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the thing under the shed has learned your grandad's voice"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You keep it shut. He sings the song he used to sing you. You keep it shut.",
+   "clock": "7:31",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "street",
+   "vo": "By noon the onions are huge. Overnight crops. Neighbours stare over the fence.",
+   "clock": "12:00",
+   "clockReason": "the morning passes in silence",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "street",
+   "vo": "An old man from plot four asks for a few. They look so good. Your grandad always shared.",
+   "clock": "12:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule three. Take nothing home. You say no. He goes pale and walks away fast.",
+   "clock": "12:02",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "At sunset the little wooden cross tips over. Under the shed, the knocking stops for good.",
+   "clock": "18:00",
+   "clockReason": "you watch the plot all afternoon",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "KEEP THE PLOT?",
+  "vo": "Would you keep the allotment, or give it up? Keep it, or give it up?",
+  "a": {
+   "label": "KEEP IT",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "GIVE UP",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is sitting in row J of the empty cinema."
+ }
+}

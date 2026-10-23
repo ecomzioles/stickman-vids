@@ -1,0 +1,251 @@
+{
+ "series": {
+  "tag": "THE ESCAPE ROOM",
+  "night": 47,
+  "unit": "ROOM 3",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "apartment",
+   "transitionPack": "glitch",
+   "character": "hoodie",
+   "bed": "tape",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "Sixty minutes to escape, and the exit is painted on.",
+  "pattern": "countdown"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "Sixty minutes to escape, and the exit is painted on.",
+   "clock": "1:00",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Your friends booked a late slot at an escape room in an old office block. Then they all cancelled.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "radio",
+   "vo": "The game master's voice comes through a speaker. Your rules for tonight.",
+   "clock": "1:01",
+   "params": {
+    "voice": true,
+    "channel": "ROOM 3"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never ask for a clue. Clues cost time you don't have.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER ASK FOR A CLUE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "mirror",
+   "vo": "Rule two. The mirror is not a puzzle. Do not touch it.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T TOUCH THE MIRROR"
+   },
+   "params": {
+    "text": "HELP"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "closet",
+   "vo": "Rule three. If another player joins you, they are not a player.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO OTHER PLAYERS"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "closet",
+   "vo": "For ten minutes you open boxes. Keys, numbers, a locked diary from 2009.",
+   "clock": "1:12",
+   "clockReason": "ten minutes of puzzles pass quickly",
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "radio",
+   "vo": "The speaker says, you seem stuck. Would you like a clue?",
+   "clock": "1:13",
+   "params": {
+    "voice": true,
+    "channel": "ROOM 3"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. You say no. The speaker says, pity, and the clock jumps ten minutes.",
+   "clock": "1:13",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "mirror",
+   "vo": "The mirror fogs. Letters appear from the inside. Help me out.",
+   "clock": "1:23",
+   "clockReason": "the clock skips ten minutes",
+   "params": {
+    "text": "HELP ME OUT"
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule two. Do not touch the mirror. You back away from it.",
+   "clock": "1:23",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "Knock. Knock. From inside the wardrobe. A girl's voice says, I am on your team.",
+   "clock": "1:30",
+   "clockReason": "you search the room for seven minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the girl from 2009 has been playing this room ever since"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the girl from 2009 has been playing this room ever since"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. No other players. You put a chair against the wardrobe.",
+   "clock": "1:30",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "The clock on the wall hits zero. The speaker laughs. Game over. Again.",
+   "clock": "1:59",
+   "clockReason": "the last half hour disappears",
+   "pauseSec": 0.6
+  }
+ ],
+ "poll": {
+  "question": "OPEN THE WARDROBE?",
+  "vo": "Do you open the wardrobe, or keep it shut? Open, or shut?",
+  "a": {
+   "label": "OPEN",
+   "icon": "closet",
+   "color": "blue"
+  },
+  "b": {
+   "label": "SHUT",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who has been playing the escape room since 2009."
+ }
+}

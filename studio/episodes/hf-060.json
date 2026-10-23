@@ -1,0 +1,253 @@
+{
+ "series": {
+  "tag": "THE GHOST TRAIN",
+  "night": 60,
+  "unit": "PIER END",
+  "nextTime": "10:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "outside",
+   "transitionPack": "glitch",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You walked away.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "You walked away. Behind you, the empty car follows, rattling along the pier boards.",
+   "clock": "2:22",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "The owner texts. He is in one of the cars. Don't run. Stop the ride. Here's how.",
+   "clock": "2:23",
+   "phone": {
+    "contact": {
+     "name": "Owner"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Don't run",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Stop the ride",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. The emergency stop only works if you are inside the tunnel.",
+   "clock": "2:23",
+   "ruleChip": {
+    "n": 1,
+    "text": "STOP IT FROM INSIDE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "hallway",
+   "vo": "Rule two. In the tunnel, look only at the floor. The faces are painted, until they're not.",
+   "clock": "2:24",
+   "ruleChip": {
+    "n": 2,
+    "text": "FLOOR ONLY IN THERE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. When it stops, pull every rider out before you leave.",
+   "clock": "2:24",
+   "ruleChip": {
+    "n": 3,
+    "text": "PULL EVERY RIDER OUT"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "hallway",
+   "vo": "You step into the tunnel. Painted skeletons. Green light. Laughter from speakers that are unplugged.",
+   "clock": "2:30",
+   "clockReason": "you walk to the tunnel mouth for six minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule two. Floor only. Something wet touches your cheek. You do not look up.",
+   "clock": "2:31",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "switch",
+   "vo": "Rule one. You find the red button inside, and slam it. The rattling stops.",
+   "clock": "2:32",
+   "payoff": [
+    1
+   ],
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. Knock. From every car at once. They want out.",
+   "clock": "2:33",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the riders are trapped until someone takes them off"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the riders are trapped until someone takes them off"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "the riders are trapped until someone takes them off"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "street",
+   "vo": "Rule three. You pull them out, one by one. A girl. A boy. A man. The owner, shaking.",
+   "clock": "3:00",
+   "payoff": [
+    3
+   ],
+   "clockReason": "it takes twenty seven minutes to pull them all out",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "They stand on the pier in the dark. Then they walk away, and fade like breath on glass.",
+   "clock": "3:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "At dawn the owner is still there, alive, holding a ticket. Admit one. Tonight.",
+   "clock": "6:40",
+   "clockReason": "you sit with the owner until dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WATCH TONIGHT?",
+  "vo": "Would you guard the pier again tonight? Guard it, or quit?",
+  "a": {
+   "label": "GUARD",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at ten fifteen, you find out who pays for petrol at pump four."
+ }
+}

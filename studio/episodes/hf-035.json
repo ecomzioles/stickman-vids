@@ -1,0 +1,250 @@
+{
+ "series": {
+  "tag": "PUMP FOUR",
+  "night": 35,
+  "unit": "SHELLBY SERVICES",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "rain",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "Pump four has been running for an hour.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "window",
+   "vo": "Pump four has been running for an hour. There is no car at pump four.",
+   "clock": "2:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You work nights at a petrol station on the bypass, behind a locked hatch, alone.",
+   "clock": "2:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The shift notes are taped by the till.",
+   "clock": "2:41",
+   "params": {
+    "lines": [
+     "SHELLBY \u00b7 NIGHTS",
+     "PUMP 4: TAKE CASH.",
+     "HATCH STAYS SHUT."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w3"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. If pump four is paid for, take the money and say nothing.",
+   "clock": "2:41",
+   "ruleChip": {
+    "n": 1,
+    "text": "TAKE PUMP 4'S MONEY"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule two. The night hatch stays shut. Serve everyone through the drawer.",
+   "clock": "2:42",
+   "ruleChip": {
+    "n": 2,
+    "text": "THE HATCH STAYS SHUT"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "mirror",
+   "vo": "Rule three. Do not look at the security mirror after three.",
+   "clock": "2:42",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO MIRROR AFTER 3"
+   },
+   "params": {
+    "text": "PUMP 4"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "At 2:50 the pump clicks off. Forty pounds of petrol, into nothing, onto dry concrete.",
+   "clock": "2:50",
+   "clockReason": "you watch the pump run for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Knock. Knock. Coins tap the drawer. Damp, old coins. Exactly forty pounds.",
+   "clock": "2:51",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "whoever fills up at pump four pays in person at the hatch"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "whoever fills up at pump four pays in person at the hatch"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. You take the money. The coins are freezing and smell of river water.",
+   "clock": "2:51",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "A voice at the hatch says, could you open up, love? I need a map.",
+   "clock": "2:52",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule two. The hatch stays shut. You slide a map through the drawer instead.",
+   "clock": "2:52",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "mirror",
+   "vo": "At three the mirror above the door shows the forecourt. There is a car at pump four in the mirror.",
+   "clock": "3:00",
+   "clockReason": "the voice goes away for eight minutes",
+   "params": {
+    "text": "PUMP 4"
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. No mirror after three. You look anyway, for one second. Someone in the car is waving.",
+   "clock": "3:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And the waving hand is pointing at you.",
+   "clock": "3:01",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "LOOK AGAIN?",
+  "vo": "Do you look in the mirror again, or keep your eyes on the till? Look, or don't?",
+  "a": {
+   "label": "LOOK",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "DON'T",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who the car at pump four is waiting for."
+ }
+}

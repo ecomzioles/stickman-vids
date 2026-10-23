@@ -1,0 +1,278 @@
+{
+ "series": {
+  "tag": "ROOM ELEVEN",
+  "night": 43,
+  "unit": "ASHGROVE HOUSE",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "clean",
+   "character": "hoodie",
+   "bed": "drone",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "The call bell in room eleven keeps ringing.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "The call bell in room eleven keeps ringing. Room eleven has been empty since June.",
+   "clock": "2:10",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are the only carer on the night shift at Ashgrove House, with twenty residents asleep.",
+   "clock": "2:10",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The night folder has a page about room eleven.",
+   "clock": "2:11",
+   "params": {
+    "lines": [
+     "ASHGROVE \u00b7 NIGHTS",
+     "ROOM 11: KNOCK FIRST.",
+     "TEA, NOT COFFEE."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Always knock before you enter room eleven. Wait for an answer.",
+   "clock": "2:11",
+   "ruleChip": {
+    "n": 1,
+    "text": "KNOCK BEFORE ROOM 11"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "radio",
+   "vo": "Rule two. If the call bell rings after two, bring a cup of tea. Never coffee.",
+   "clock": "2:12",
+   "ruleChip": {
+    "n": 2,
+    "text": "TEA, NEVER COFFEE"
+   },
+   "params": {
+    "channel": "BELL 11"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "bedroom",
+   "vo": "Rule three. Whatever she asks, never tell her what year it is.",
+   "clock": "2:12",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER SAY THE YEAR"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Rule one. You knock. Knock. Knock. A thin voice says, come in, dear.",
+   "clock": "2:18",
+   "payoff": [
+    1
+   ],
+   "clockReason": "you make the tea for six minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the old woman in room eleven only answers polite visitors"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the old woman in room eleven only answers polite visitors"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "bedroom",
+   "vo": "The room is dark and cold. In the bed sits a tiny woman in a pink cardigan.",
+   "clock": "2:19",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule two. You hand her the tea. She smiles. Not coffee. Good girl.",
+   "clock": "2:19",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "bedroom",
+   "vo": "She asks if her son is coming today. She asks what year it is.",
+   "clock": "2:20",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule three. You say you are not sure. She stops smiling.",
+   "clock": "2:20",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "radio",
+   "vo": "At 2:40 every call bell in the building rings at once. Twenty bells. Room eleven loudest.",
+   "clock": "2:40",
+   "clockReason": "she sips the tea in silence for twenty minutes",
+   "params": {
+    "voice": true,
+    "channel": "ALL"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "hallway",
+   "vo": "In the corridor, every resident is standing in their doorway, looking at room eleven.",
+   "clock": "2:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And from inside eleven, the old woman says, he is here. My son is here.",
+   "clock": "2:42",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "GO BACK IN?",
+  "vo": "Do you go back into room eleven, or stay in the corridor? In, or stay?",
+  "a": {
+   "label": "GO IN",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who the old woman in room eleven is waiting for."
+ }
+}

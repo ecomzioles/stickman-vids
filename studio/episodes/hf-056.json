@@ -1,0 +1,246 @@
+{
+ "series": {
+  "tag": "ROW J",
+  "night": 56,
+  "unit": "SCREEN 2",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "service",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "You stayed in the booth.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "window",
+   "vo": "You stayed in the booth. Down in row J, every head turns round to look at you.",
+   "clock": "1:27",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the manager. If they look at you, splice the film. I left a reel by the door.",
+   "clock": "1:28",
+   "phone": {
+    "contact": {
+     "name": "Manager"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "If they look at you",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Splice the film",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Cut the scene with you in it out of the film.",
+   "clock": "1:28",
+   "ruleChip": {
+    "n": 1,
+    "text": "CUT YOURSELF OUT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "window",
+   "vo": "Rule two. Keep your back to the screen while you work.",
+   "clock": "1:29",
+   "ruleChip": {
+    "n": 2,
+    "text": "BACK TO THE SCREEN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. Give the cut frames to the usherette. Never keep them.",
+   "clock": "1:29",
+   "ruleChip": {
+    "n": 3,
+    "text": "GIVE HER THE FRAMES"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule two. Back to the screen. You can hear the film. Your own voice, talking in it.",
+   "clock": "1:40",
+   "payoff": [
+    2
+   ],
+   "clockReason": "you thread the splicer for eleven minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. You find the frames with you in them, and cut. Snip. Snip. Snip.",
+   "clock": "1:45",
+   "payoff": [
+    1
+   ],
+   "clockReason": "cutting takes five minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Knock. Knock. Ticket please. The usherette at the door, holding out her tray.",
+   "clock": "1:50",
+   "clockReason": "the splice holds for five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the usherette collects what the film was trying to keep"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the usherette collects what the film was trying to keep"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Rule three. You put the strip of film on her tray. She smiles and leaves.",
+   "clock": "1:51",
+   "payoff": [
+    3
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "On screen, the projectionist scene is gone. Row J is empty. The credits roll.",
+   "clock": "1:55",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "switch",
+   "vo": "You switch on the house lights. Rows of red seats. Popcorn on row J. Still warm.",
+   "clock": "1:56",
+   "fx": [
+    {
+     "name": "lightOn",
+     "at": "w3"
+    }
+   ],
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "On the floor of the booth is one frame you missed. You, in row J, in a hat and coat.",
+   "clock": "1:57",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "BURN THE FRAME?",
+  "vo": "Do you burn the last frame, or keep it? Burn, or keep?",
+  "a": {
+   "label": "BURN IT",
+   "icon": "light",
+   "color": "blue"
+  },
+  "b": {
+   "label": "KEEP IT",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who is in the top bunk of the sleeper train."
+ }
+}

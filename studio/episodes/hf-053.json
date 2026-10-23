@@ -1,0 +1,260 @@
+{
+ "series": {
+  "tag": "THE ALLOTMENT",
+  "night": 53,
+  "unit": "PLOT 9",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "Something is digging on plot nine.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "Something is digging on plot nine. You have the only key to the allotments.",
+   "clock": "4:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You inherited your grandad's allotment, and his rules, and his shed.",
+   "clock": "4:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "His notebook was nailed to the inside of the shed door.",
+   "clock": "4:01",
+   "params": {
+    "lines": [
+     "PLOT 9 \u00b7 GRANDAD",
+     "NEVER DIG AT NIGHT.",
+     "LEAVE IT A PLATE."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w3"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never dig at night. Whatever you hear digging, let it dig.",
+   "clock": "4:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER DIG AT NIGHT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule two. Leave a plate of food on the shed step on the last Friday of the month.",
+   "clock": "4:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "LEAVE IT A PLATE"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule three. Never look under the shed. It is not a cellar.",
+   "clock": "4:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER LOOK UNDER IT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "Through the shed window, earth flies up from your plot. Shovel loads. No shovel.",
+   "clock": "4:10",
+   "clockReason": "you sit in the shed for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Let it dig. You stay inside with the torch off.",
+   "clock": "4:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. On the shed floor. From underneath.",
+   "clock": "4:15",
+   "clockReason": "the digging goes on for five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "whatever lives under the shed has come up for its plate"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "whatever lives under the shed has come up for its plate"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "It is the last Friday of the month. You forgot. Rule two.",
+   "clock": "4:15",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "You put your sandwich on the step. The knocking stops. Something chews.",
+   "clock": "4:16",
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "At dawn the plot is dug over, neat as a bed. In the middle, a little wooden cross.",
+   "clock": "6:40",
+   "clockReason": "you hide in the shed until the sky lightens",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. Never look under the shed. But the floor has a new hatch. It is open.",
+   "clock": "6:41",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And from below, your grandad's voice says, you're late, lad.",
+   "clock": "6:41",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "GO DOWN?",
+  "vo": "Do you go down the hatch, or nail it shut? Go down, or nail it?",
+  "a": {
+   "label": "GO DOWN",
+   "icon": "stairs",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NAIL IT",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what grows in plot nine overnight."
+ }
+}

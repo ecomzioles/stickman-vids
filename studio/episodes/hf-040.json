@@ -1,0 +1,280 @@
+{
+ "series": {
+  "tag": "THE SLEEP LAB",
+  "night": 40,
+  "unit": "BED B",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You stayed connected.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "You stayed connected. The thing in the mirror smiles, and lies back down.",
+   "clock": "4:07",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "radio",
+   "vo": "The intercom, whispering. It's me, the tech. It wants your readings. Don't give it any.",
+   "clock": "4:08",
+   "params": {
+    "voice": true,
+    "channel": "ROOM B"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep your heart slow. Count your breaths in fours.",
+   "clock": "4:08",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP YOUR HEART SLOW"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "bedroom",
+   "vo": "Rule two. If it speaks in your voice, do not correct it.",
+   "clock": "4:09",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER CORRECT IT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule three. At six, I will open the door. Walk out first. Do not let it go first.",
+   "clock": "4:09",
+   "ruleChip": {
+    "n": 3,
+    "text": "LEAVE FIRST AT 6"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Rule one. Keep your heart slow. Four in. Four out. The monitor beeps calmly.",
+   "clock": "4:30",
+   "payoff": [
+    1
+   ],
+   "clockReason": "you breathe in fours for twenty one minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "bedroom",
+   "vo": "At 4:45 a voice beside you, your voice, says, my name is wrong on the chart.",
+   "clock": "4:45",
+   "clockReason": "the room is still for a quarter of an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "shock"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. Never correct it. It reads your real name, and gets it wrong. You stay silent.",
+   "clock": "4:46",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. From under the bed now. It wants to swap sides.",
+   "clock": "5:30",
+   "clockReason": "it murmurs names beside you for forty five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the copy in the bed wants to be the one lying nearest the door"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the copy in the bed wants to be the one lying nearest the door"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "You do not move. Your legs have gone dead. The monitor still says you are asleep.",
+   "clock": "5:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "At six the door unlocks. Light from the corridor. The technician, pale, says, now.",
+   "clock": "6:00",
+   "clockReason": "the last half hour feels like a whole night",
+   "params": {
+    "ajar": 0.5
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "hallway",
+   "vo": "Rule three. Leave first. You tear the wires off and run past the tech, into the corridor.",
+   "clock": "6:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "run",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Behind you, something gets out of the bed, and the tech closes the door on it.",
+   "clock": "6:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "street",
+   "vo": "They pay you double and ask you not to come back. Your bank card now says your middle name first.",
+   "clock": "8:00",
+   "clockReason": "the paperwork takes two hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "NIGHT TWO?",
+  "vo": "They offer triple for night two. Go back, or never?",
+  "a": {
+   "label": "GO BACK",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who returns the library book at midnight."
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "series": {
+  "tag": "THE LIBRARY",
+  "night": 42,
+  "unit": "RETURNS",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "service",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "You ran.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "You ran. The shelves are taller now. The exit sign keeps moving to the far end.",
+   "clock": "12:22",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "run",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the head librarian. Don't run in the library. It makes the building longer.",
+   "clock": "12:23",
+   "phone": {
+    "contact": {
+     "name": "Head librarian"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Don't run",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "It makes it longer",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Walk. Never run between the shelves.",
+   "clock": "12:23",
+   "ruleChip": {
+    "n": 1,
+    "text": "WALK, NEVER RUN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "logbook",
+   "vo": "Rule two. Stamp the book returned. Then it is no longer overdue.",
+   "clock": "12:24",
+   "ruleChip": {
+    "n": 2,
+    "text": "STAMP IT RETURNED"
+   },
+   "params": {
+    "lines": [
+     "DUE 14 MAR 1952",
+     "RETURNED"
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "switch",
+   "vo": "Rule three. Turn the last light off from the door, then leave without looking back.",
+   "clock": "12:24",
+   "ruleChip": {
+    "n": 3,
+    "text": "LAST LIGHT, THEN LEAVE"
+   },
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "hallway",
+   "vo": "Rule one. You walk. The exit sign stops moving away. The shelves shrink back.",
+   "clock": "12:30",
+   "payoff": [
+    1
+   ],
+   "clockReason": "you walk carefully for six minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Knock. Knock. The man in the suit is at the returns desk, tapping the stamp.",
+   "clock": "12:40",
+   "clockReason": "you find the stairs down after ten minutes",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the reader is waiting for his book to be stamped"
+    },
+    {
+     "text": "TAP.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the reader is waiting for his book to be stamped"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "He holds out the book, open at the last page. His hands are made of paper.",
+   "clock": "12:41",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "logbook",
+   "vo": "Rule two. Stamp it returned. You press the date stamp down hard. Thud. Returned.",
+   "clock": "12:41",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "lines": [
+     "DUE 14 MAR 1952",
+     "RETURNED 24 OCT"
+    ],
+    "writeAt": "w8"
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "He sighs, like a page turning, and folds into the book. It closes on its own.",
+   "clock": "12:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "switch",
+   "vo": "Rule three. Last light, then leave. You flick the switch from the door.",
+   "clock": "12:43",
+   "payoff": [
+    3
+   ],
+   "fx": [
+    {
+     "name": "lightOff",
+     "at": "w4"
+    }
+   ],
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "Outside, the library is dark. In the top window, a reading lamp clicks on.",
+   "clock": "12:44",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Your library card is in your pocket. It now says, overdue.",
+   "clock": "12:45",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "RETURN TOMORROW?",
+  "vo": "Would you go back and return your card? Go back, or keep it?",
+  "a": {
+   "label": "GO BACK",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "KEEP IT",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who rings the call bell in room eleven."
+ }
+}

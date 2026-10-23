@@ -1,0 +1,269 @@
+{
+ "series": {
+  "tag": "THE LAKE",
+  "night": 37,
+  "unit": "CABIN 2",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "Someone is rowing across the lake at midnight.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "window",
+   "vo": "Someone is rowing across the lake at midnight. The lake froze last week.",
+   "clock": "1:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You rented cabin two on Lake Morrow to get away from everyone. Your phone has no signal here.",
+   "clock": "1:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The visitor's book on the windowsill has rules on the inside cover.",
+   "clock": "1:06",
+   "params": {
+    "lines": [
+     "MORROW CABINS",
+     "DON'T WAVE.",
+     "CANDLE IN WINDOW."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. If you see the boat, never wave to it.",
+   "clock": "1:06",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER WAVE AT THE BOAT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "bedroom",
+   "vo": "Rule two. Keep a candle burning in the window until dawn.",
+   "clock": "1:07",
+   "ruleChip": {
+    "n": 2,
+    "text": "KEEP A CANDLE LIT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Rule three. Do not answer the door to anyone who is wet.",
+   "clock": "1:07",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER LET IN THE WET"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "At 1:15 the boat is halfway across. The oars make no sound on the ice.",
+   "clock": "1:15",
+   "clockReason": "you watch from the window for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Never wave. Your hand twitches. You sit on it.",
+   "clock": "1:15",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "bedroom",
+   "vo": "At 1:30 the candle gutters in a cold draught that came from nowhere.",
+   "clock": "1:30",
+   "clockReason": "the boat disappears behind the island for a quarter of an hour",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w5"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Keep it lit. You cup your hands around the flame until it stands up again.",
+   "clock": "1:30",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Knock. Knock. On the cabin door. Water drips under it onto the floorboards.",
+   "clock": "1:40",
+   "clockReason": "the cabin is silent for ten minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "behind",
+     "cause": "the rower has come ashore to ask for the candle"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the rower has come ashore to ask for the candle"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "A soft voice says, I saw your light. I've been rowing for such a long time.",
+   "clock": "1:41",
+   "params": {
+    "light": "slit"
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Rule three. Never let in the wet. You hold the door shut with your shoulder.",
+   "clock": "1:41",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Then the voice says your name, and the name of the person you came here to forget.",
+   "clock": "1:42",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "ANSWER THEM?",
+  "vo": "Do you answer the voice at the door, or stay silent? Answer, or silent?",
+  "a": {
+   "label": "ANSWER",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "SILENT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who keeps rowing across the lake at night."
+ }
+}

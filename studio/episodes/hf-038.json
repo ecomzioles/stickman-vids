@@ -1,0 +1,274 @@
+{
+ "series": {
+  "tag": "THE LAKE",
+  "night": 38,
+  "unit": "CABIN 2",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "wind",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "You stayed silent.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You stayed silent. The water under the door begins to spread, slow and black.",
+   "clock": "1:42"
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You know the voice now. Your brother. Lake Morrow. The winter you were twelve.",
+   "clock": "1:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The visitor's book flips open on its own. A new page, in pencil.",
+   "clock": "1:43",
+   "params": {
+    "lines": [
+     "MORROW CABINS",
+     "IT WANTS A SWAP.",
+     "DON'T GO TO THE ICE."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. It wants a swap. Never step onto the ice.",
+   "clock": "1:44",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER STEP ON THE ICE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "bedroom",
+   "vo": "Rule two. Say sorry out loud, once, and only once.",
+   "clock": "1:44",
+   "ruleChip": {
+    "n": 2,
+    "text": "SAY SORRY ONCE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule three. At dawn, put the candle out yourself.",
+   "clock": "1:45",
+   "ruleChip": {
+    "n": 3,
+    "text": "PUT IT OUT AT DAWN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "At two the boat is back on the ice, empty, right outside the cabin, waiting.",
+   "clock": "2:00",
+   "clockReason": "the voice cries quietly for a quarter of an hour",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Never step on the ice. The door has swung open. The ice looks so solid.",
+   "clock": "2:01",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. From inside the wardrobe now. A boy's knock. Small fists.",
+   "clock": "2:20",
+   "clockReason": "you stand in the doorway for nineteen minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "your brother's ghost wants you to say what you never said"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "your brother's ghost wants you to say what you never said"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "bedroom",
+   "vo": "Rule two. Say sorry once. You say it. Sorry. Your voice is twelve years old.",
+   "clock": "2:21",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "The knocking stops. On the ice, the boat turns, and rows itself away.",
+   "clock": "2:22",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "At 6:50 the sky is white and the lake is quiet. No boat. No tracks.",
+   "clock": "6:50",
+   "clockReason": "you sit by the candle until dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "bedroom",
+   "vo": "Rule three. You pinch the candle out yourself. Your fingers come away wet.",
+   "clock": "6:51",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "logbook",
+   "vo": "The last line in the book, in a child's writing. Thank you. Now you can forget.",
+   "clock": "6:52",
+   "params": {
+    "lines": [
+     "THANK YOU.",
+     "NOW YOU CAN FORGET."
+    ]
+   }
+  }
+ ],
+ "poll": {
+  "question": "REMEMBER HIM?",
+  "vo": "Would you choose to forget, or keep remembering? Forget, or remember?",
+  "a": {
+   "label": "FORGET",
+   "icon": "moon",
+   "color": "blue"
+  },
+  "b": {
+   "label": "REMEMBER",
+   "icon": "light",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what the sleep lab records while you sleep."
+ }
+}

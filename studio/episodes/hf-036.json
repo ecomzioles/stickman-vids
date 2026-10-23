@@ -1,0 +1,282 @@
+{
+ "series": {
+  "tag": "PUMP FOUR",
+  "night": 36,
+  "unit": "SHELLBY SERVICES",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "rain",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "You kept your eyes on the till.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "face",
+   "vo": "You kept your eyes on the till. Behind you, the mirror creaks, like glass under weight.",
+   "clock": "3:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "A text from the manager. If it waved, it has picked you. Do exactly this.",
+   "clock": "3:02",
+   "phone": {
+    "contact": {
+     "name": "Manager"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "If it waved it picked you",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Do exactly this",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Keep the forecourt lights on. It only drives in the dark.",
+   "clock": "3:02",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP THE FORECOURT LIT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "window",
+   "vo": "Rule two. If it honks, honk back twice. Never once.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 2,
+    "text": "HONK BACK TWICE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. At six, give the forty pounds back through the drawer.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 3,
+    "text": "RETURN THE \u00a340 AT 6"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "At 3:30 the forecourt lights dim. You slam the switches up. Rule one.",
+   "clock": "3:30",
+   "payoff": [
+    1
+   ],
+   "clockReason": "the forecourt is still for twenty seven minutes",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w4"
+    }
+   ],
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "A horn sounds from pump four. One long blast. There is still nothing there.",
+   "clock": "3:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. Honk back twice. You press the shop alarm button. Two short blasts.",
+   "clock": "3:31",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. Knock. Wet hands on the hatch now, sliding, looking for a gap.",
+   "clock": "4:15",
+   "clockReason": "the horn and the knocking come and go for forty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w0",
+     "side": "close",
+     "cause": "the driver at pump four wants the attendant who looked"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the driver at pump four wants the attendant who looked"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the driver at pump four wants the attendant who looked"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "You sit under the till until your legs go numb, holding the forty pounds.",
+   "clock": "4:16",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "At six the sky goes grey. A real car pulls into pump two. A normal man, yawning.",
+   "clock": "6:00",
+   "clockReason": "you wait under the till until dawn",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "door",
+   "vo": "Rule three. You put the forty pounds in the drawer and push it out. Empty forecourt.",
+   "clock": "6:01",
+   "payoff": [
+    3
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "window",
+   "vo": "The coins vanish. Pump four's screen resets to zero, and its nozzle drops back into place.",
+   "clock": "6:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "The yawning man pays, then says, nice that you lot still remember old Ray. He died on four, in ninety two.",
+   "clock": "6:02",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "NEXT SHIFT?",
+  "vo": "Would you work the night shift tomorrow? Work it, or quit?",
+  "a": {
+   "label": "WORK IT",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what the lake cabin wants you to forget."
+ }
+}

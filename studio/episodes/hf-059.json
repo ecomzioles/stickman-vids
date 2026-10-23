@@ -1,0 +1,254 @@
+{
+ "series": {
+  "tag": "THE GHOST TRAIN",
+  "night": 59,
+  "unit": "PIER END",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "outside",
+   "transitionPack": "glitch",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "The ghost train is running.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "The ghost train is running. The fairground closed four hours ago.",
+   "clock": "2:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are the security guard on the pier at night. The rides are switched off and chained.",
+   "clock": "2:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The owner left you a note in the hut.",
+   "clock": "2:01",
+   "params": {
+    "lines": [
+     "PIER END \u00b7 NIGHTS",
+     "LET IT RUN.",
+     "DON'T BUY A TICKET."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. If the ghost train runs at night, let it run.",
+   "clock": "2:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "LET THE TRAIN RUN"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule two. Never buy a ticket from the booth after midnight.",
+   "clock": "2:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "BUY NO TICKETS"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule three. Do not wave at the riders. They are not riders.",
+   "clock": "2:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER WAVE AT RIDERS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "street",
+   "vo": "At 2:10 the little cars rattle out of the tunnel. Each one has someone in it.",
+   "clock": "2:10",
+   "clockReason": "you walk to the end of the pier for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Let it run. You keep your hand off the emergency stop.",
+   "clock": "2:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "The ticket booth light flicks on. A smiling woman taps the glass. One ticket left.",
+   "clock": "2:15",
+   "clockReason": "the train goes round five times",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w4",
+     "side": "close",
+     "cause": "the booth sells one ticket a night"
+    },
+    {
+     "text": "TAP.",
+     "at": "w5",
+     "side": "close",
+     "cause": "the booth sells one ticket a night"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. No tickets. You shake your head and back away.",
+   "clock": "2:15",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "window",
+   "vo": "A car rolls past. In it, a little girl waves at you. Rule three. You keep your hands down.",
+   "clock": "2:20",
+   "payoff": [
+    3
+   ],
+   "clockReason": "five minutes pass",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "The next car has a boy in it. Then a man. Then the owner of the fairground.",
+   "clock": "2:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "The last car is empty. It stops right in front of you, and the bar lifts.",
+   "clock": "2:22",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "GET IN?",
+  "vo": "Do you get in the empty car, or walk away? Get in, or walk?",
+  "a": {
+   "label": "GET IN",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "WALK",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who is driving the ghost train."
+ }
+}

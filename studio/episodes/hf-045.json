@@ -1,0 +1,288 @@
+{
+ "series": {
+  "tag": "JUNCTION 0",
+  "night": 45,
+  "unit": "M62 WEST",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "stamp",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "The motorway sign says junction zero.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "street",
+   "vo": "The motorway sign says junction zero. There is no junction zero.",
+   "clock": "3:20",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are driving home on an empty motorway at night. The radio is the only voice.",
+   "clock": "3:20",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "radio",
+   "vo": "The traffic news interrupts. A tired presenter reads out rules for drivers on the M62 tonight.",
+   "clock": "3:21",
+   "params": {
+    "voice": true,
+    "channel": "FM 98"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Do not take junction zero, however tired you are.",
+   "clock": "3:21",
+   "ruleChip": {
+    "n": 1,
+    "text": "DON'T TAKE JUNCTION 0"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two. If headlights follow you with no car behind them, do not speed up.",
+   "clock": "3:22",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T SPEED UP"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "radio",
+   "vo": "Rule three. Keep the radio on. If it goes silent, talk out loud.",
+   "clock": "3:22",
+   "ruleChip": {
+    "n": 3,
+    "text": "IF IT'S SILENT, TALK"
+   },
+   "params": {
+    "channel": "FM 98"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "street",
+   "vo": "At 3:30 a slip road opens on the left. Junction zero. The lights there are warm.",
+   "clock": "3:30",
+   "clockReason": "you drive for eight minutes in the dark",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. You grip the wheel and keep going straight.",
+   "clock": "3:30",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "In the mirror, headlights. Close. But the road behind is empty.",
+   "clock": "3:40",
+   "clockReason": "the motorway curves on for ten minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule two. Do not speed up. Your foot shakes on the pedal. You hold seventy.",
+   "clock": "3:40",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "radio",
+   "vo": "Then the radio goes silent. Not static. Silence.",
+   "clock": "3:41",
+   "params": {
+    "static": 0,
+    "channel": "FM 98"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. Talk out loud. You talk about anything. Your mum. Your dog. The weather.",
+   "clock": "3:41",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "door",
+   "vo": "Knock. Knock. On your car roof. At seventy miles an hour.",
+   "clock": "3:42",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "whatever drives behind you wants a ride"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w5",
+     "side": "close",
+     "cause": "whatever drives behind you wants a ride"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "The passenger seat belt clicks into place by itself.",
+   "clock": "3:43",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "PULL OVER?",
+  "vo": "Do you pull over, or keep driving? Pull over, or drive?",
+  "a": {
+   "label": "PULL OVER",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "DRIVE",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out where junction zero takes you."
+ }
+}

@@ -1,0 +1,228 @@
+{
+ "series": {
+  "tag": "DRAWER 12",
+  "night": 52,
+  "unit": "MORTUARY",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "paper",
+   "captionEntrance": "type",
+   "ruleCard": "plaque",
+   "locationSet": "service",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "You closed it.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "closet",
+   "vo": "You closed it. Inside, something warm sighs, and pushes back.",
+   "clock": "3:01",
+   "params": {
+    "knobGlow": true,
+    "label": "12"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "radio",
+   "vo": "The phone on the wall rings. The pathologist, sleepy. Is twelve open? Listen to me.",
+   "clock": "3:02",
+   "params": {
+    "voice": true,
+    "channel": "EXT 12"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. Twelve is the porter's drawer. It is kept warm for the next one.",
+   "clock": "3:02",
+   "ruleChip": {
+    "n": 1,
+    "text": "12 IS FOR A PORTER"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "logbook",
+   "vo": "Rule two. Cross your own name off the list, in pen.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 2,
+    "text": "CROSS OFF YOUR NAME"
+   },
+   "params": {
+    "lines": [
+     "ARRIVALS:",
+     "UNKNOWN 02:40"
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "elevator",
+   "vo": "Rule three. At dawn, take the lift up. Do not take the stairs.",
+   "clock": "3:03",
+   "ruleChip": {
+    "n": 3,
+    "text": "LIFT UP AT DAWN"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "logbook",
+   "vo": "Rule two. You find your name at the bottom of the list. You cross it out. Twice.",
+   "clock": "3:10",
+   "payoff": [
+    2
+   ],
+   "clockReason": "you search the list for seven minutes",
+   "params": {
+    "lines": [
+     "ARRIVALS:",
+     "UNKNOWN 02:40",
+     "YOUR NAME"
+    ],
+    "writeAt": "w6"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Knock. Knock. From twelve. Softer. Then a man's voice. I was the porter before you.",
+   "clock": "3:30",
+   "clockReason": "the drawer is quiet for twenty minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the last porter is in drawer twelve because nobody crossed his name off"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the last porter is in drawer twelve because nobody crossed his name off"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Twelve is for a porter. You write his name on the list, and cross it out too.",
+   "clock": "3:31",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "closet",
+   "vo": "The drawer goes cold. Truly cold. The warmth is gone.",
+   "clock": "3:32"
+  },
+  {
+   "id": "s10",
+   "scene": "elevator",
+   "vo": "At 6:30 the lift doors open. Daylight from the floor above. Rule three. You step in.",
+   "clock": "6:30",
+   "payoff": [
+    3
+   ],
+   "clockReason": "you sit by the log until morning",
+   "params": {
+    "lightOn": true,
+    "open": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "stairwell",
+   "vo": "Through the closing doors you see the stairs. Someone in a porter's jacket, walking up.",
+   "clock": "6:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "At the top, the day porter says, quiet night? You check the log. There is one more arrival. Him.",
+   "clock": "6:35",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WORK TONIGHT?",
+  "vo": "Would you take the mortuary shift again tonight? Take it, or quit?",
+  "a": {
+   "label": "TAKE IT",
+   "icon": "key",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what is buried under the allotment shed."
+ }
+}

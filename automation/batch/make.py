@@ -2,9 +2,7 @@ import sys, json, importlib, datetime
 sys.path.insert(0, '/tmp/claude-0/-home-user-stickman-vids/7c25bd26-9425-5459-aee4-cd5943a5a4ce/scratchpad/batch')
 from lib import *
 # teases for stories not yet written (used by the previous story's Part 2 teaser)
-FUTURE_TEASES = ["what the museum guard sees on camera nine", "why the school caretaker locks the gym at three",
-  "who answers the night helpline before you do", "where the last tube train goes after the final stop",
-  "what the ski lodge guest book says about you", "what is behind storage unit thirteen", "who pays for petrol at pump four",
+FUTURE_TEASES = ["who pays for petrol at pump four",
   "what the lake cabin wants you to forget", "what the sleep lab records while you sleep", "who returns the library book at midnight",
   "who rings the call bell in room eleven", "what follows your car on the empty motorway", "why the escape room has no exit",
   "who the doorbell camera sees at your door", "why drawer twelve is warm", "what is buried under the allotment shed",

@@ -1,0 +1,284 @@
+{
+ "series": {
+  "tag": "THE SLEEP LAB",
+  "night": 39,
+  "unit": "BED B",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "lime",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "pulse",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "The sleep lab says you got out of bed at four.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bedroom",
+   "vo": "The sleep lab says you got out of bed at four. You never woke up.",
+   "clock": "3:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "asleep",
+     "poseTo": "sitUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You signed up for a paid sleep study. Two nights. Wires on your head. A camera in the corner.",
+   "clock": "3:40",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "radio",
+   "vo": "The technician speaks through the intercom. Before you sleep again, read the card by the bed.",
+   "clock": "3:41",
+   "params": {
+    "voice": true,
+    "channel": "ROOM B"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. If the intercom says you are awake, close your eyes anyway.",
+   "clock": "3:41",
+   "ruleChip": {
+    "n": 1,
+    "text": "KEEP YOUR EYES SHUT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two. Never look at the observation window. It is a mirror from your side.",
+   "clock": "3:42",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T LOOK AT THE GLASS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "bedroom",
+   "vo": "Rule three. If you hear yourself snoring, stay perfectly still.",
+   "clock": "3:42",
+   "ruleChip": {
+    "n": 3,
+    "text": "HEAR SNORING? DON'T MOVE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "radio",
+   "vo": "At 3:55 the intercom crackles. You are awake. Please sit up for the camera.",
+   "clock": "3:55",
+   "clockReason": "you lie in the dark for thirteen minutes",
+   "params": {
+    "voice": true,
+    "channel": "ROOM B"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Keep your eyes shut. You squeeze them closed and breathe slowly.",
+   "clock": "3:55",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "bedroom",
+   "vo": "At four you hear snoring. Deep and steady. From the bed. But you are wide awake.",
+   "clock": "4:00",
+   "clockReason": "the intercom goes quiet for five minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule three. Stay perfectly still. The mattress dips beside you, as if someone sits up.",
+   "clock": "4:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Knock. Knock. On the observation glass, from the technician's side.",
+   "clock": "4:05",
+   "clockReason": "the snoring goes on for five minutes",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the technician is trying to warn you without breaking the study"
+    },
+    {
+     "text": "TAP.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the technician is trying to warn you without breaking the study"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "Rule two. Do not look at the glass. Out of the corner of your eye you see it anyway.",
+   "clock": "4:06",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "In the mirror, the bed has two people in it. One of them is sitting up, looking at you.",
+   "clock": "4:06",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And it is wearing all your wires.",
+   "clock": "4:07",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "PULL THE WIRES?",
+  "vo": "Do you pull your wires off, or stay connected? Pull them, or stay?",
+  "a": {
+   "label": "PULL",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "bed",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what the sleep lab camera saw at four."
+ }
+}

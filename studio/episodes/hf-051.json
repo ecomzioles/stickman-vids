@@ -1,0 +1,258 @@
+{
+ "series": {
+  "tag": "DRAWER 12",
+  "night": 51,
+  "unit": "MORTUARY",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "paper",
+   "captionEntrance": "type",
+   "ruleCard": "plaque",
+   "locationSet": "service",
+   "transitionPack": "clean",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "Drawer twelve is warm.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "closet",
+   "vo": "Drawer twelve is warm. Everything in the mortuary should be cold.",
+   "clock": "2:30",
+   "params": {
+    "knobGlow": true,
+    "label": "12"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are the night porter at the hospital mortuary. Your job is to log arrivals and wait.",
+   "clock": "2:30",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The porters' log has three rules on the first page.",
+   "clock": "2:31",
+   "params": {
+    "lines": [
+     "MORTUARY \u00b7 NIGHTS",
+     "12 STAYS SHUT.",
+     "SIGN EVERY ARRIVAL."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never open drawer twelve. It is not on the list.",
+   "clock": "2:31",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER OPEN DRAWER 12"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "logbook",
+   "vo": "Rule two. Sign in every arrival, even if nobody brings one.",
+   "clock": "2:32",
+   "ruleChip": {
+    "n": 2,
+    "text": "SIGN EVERY ARRIVAL"
+   },
+   "params": {
+    "lines": [
+     "ARRIVALS:"
+    ]
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "Rule three. If the lights go blue, say the names on the list out loud.",
+   "clock": "2:32",
+   "ruleChip": {
+    "n": 3,
+    "text": "BLUE LIGHT? READ NAMES"
+   },
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "elevator",
+   "vo": "At 2:40 the service lift arrives. Empty trolley. A tag on the sheet with no name.",
+   "clock": "2:40",
+   "clockReason": "you check the drawers for eight minutes",
+   "params": {
+    "lightOn": true,
+    "open": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule two. Sign every arrival. You write, unknown, two forty. The pen is ice cold.",
+   "clock": "2:40",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. From inside drawer twelve. Then a voice. It's warm in here, it says.",
+   "clock": "2:45",
+   "clockReason": "the lift leaves and the room is silent for five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "close",
+     "cause": "the person in drawer twelve is not finished being alive"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "close",
+     "cause": "the person in drawer twelve is not finished being alive"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Rule one. Never open twelve. You put your back against the drawer wall.",
+   "clock": "2:45",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "switch",
+   "vo": "At three, the strip lights fade to blue. The cold room hums louder.",
+   "clock": "3:00",
+   "clockReason": "the knocking goes on for a quarter of an hour",
+   "fx": [
+    {
+     "name": "coldWhite",
+     "at": "w2"
+    }
+   ],
+   "params": {
+    "arm": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Rule three. You read the names on the list out loud. Eleven names. The drawers go quiet.",
+   "clock": "3:00",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Then a twelfth voice reads one more name. Yours.",
+   "clock": "3:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And drawer twelve slides open on its own.",
+   "clock": "3:01",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "LOOK INSIDE?",
+  "vo": "Do you look inside drawer twelve, or close it? Look, or close?",
+  "a": {
+   "label": "LOOK",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "CLOSE",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is lying in drawer twelve."
+ }
+}

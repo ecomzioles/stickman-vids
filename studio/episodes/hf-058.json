@@ -1,0 +1,241 @@
+{
+ "series": {
+  "tag": "THE SLEEPER",
+  "night": 58,
+  "unit": "BERTH 14",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "plaque",
+   "locationSet": "apartment",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You stopped it.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You stopped it. You put your hand flat on the door, and a cold hand closed over yours.",
+   "clock": "3:11"
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Up close it has no face. Just your train ticket, folded, where a face should be.",
+   "clock": "3:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "A text from an unknown number. You're in fourteen? So was I. Do this.",
+   "clock": "3:12",
+   "phone": {
+    "contact": {
+     "name": "Unknown"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "You're in 14? So was I",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Do this",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Give it your ticket. It only wants to ride.",
+   "clock": "3:13",
+   "ruleChip": {
+    "n": 1,
+    "text": "GIVE IT YOUR TICKET"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "bedroom",
+   "vo": "Rule two. Then get in the top bunk yourself, and stay there till Inverness.",
+   "clock": "3:13",
+   "ruleChip": {
+    "n": 2,
+    "text": "SLEEP IN THE TOP BUNK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Rule three. At the end, get off last.",
+   "clock": "3:14",
+   "ruleChip": {
+    "n": 3,
+    "text": "GET OFF LAST"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. You hand it your ticket. It unfolds it slowly, reading your name.",
+   "clock": "3:14",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "bedroom",
+   "vo": "Rule two. You climb into the top bunk. The sheets are wet, and freezing.",
+   "clock": "3:15",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "lieAsleep",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. The steward again. The thing below answers in your voice. Here's my ticket.",
+   "clock": "3:16",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the passenger from the nameless station is taking your place"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the passenger from the nameless station is taking your place"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "At 8:10 the train pulls into Inverness. Bright, cold morning.",
+   "clock": "8:10",
+   "clockReason": "you lie awake in the top bunk for almost five hours",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "Rule three. Get off last. You wait until the corridor is empty.",
+   "clock": "8:20",
+   "payoff": [
+    3
+   ],
+   "clockReason": "everyone else leaves over ten minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "On the platform, someone in your coat is getting into a taxi, waving goodbye.",
+   "clock": "8:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "CHASE IT?",
+  "vo": "Do you chase the one in your coat, or let it go? Chase, or let go?",
+  "a": {
+   "label": "CHASE",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LET GO",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what rides the ghost train after closing."
+ }
+}

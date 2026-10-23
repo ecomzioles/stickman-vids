@@ -1,0 +1,226 @@
+{
+ "series": {
+  "tag": "THE ESCAPE ROOM",
+  "night": 48,
+  "unit": "ROOM 3",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "apartment",
+   "transitionPack": "glitch",
+   "character": "hoodie",
+   "bed": "tape",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "You kept it shut.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "closet",
+   "vo": "You kept it shut. Inside, the girl starts to cry, then starts to count.",
+   "clock": "2:00"
+  },
+  {
+   "id": "s2",
+   "scene": "logbook",
+   "vo": "The locked diary from 2009 falls open by itself.",
+   "clock": "2:01",
+   "params": {
+    "lines": [
+     "ROOM 3 \u00b7 2009",
+     "HE NEVER LETS",
+     "ANYONE WIN."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w4"
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Rule one. The game master never lets anyone win. Stop playing.",
+   "clock": "2:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "STOP PLAYING"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "mirror",
+   "vo": "Rule two. Tell the mirror the real exit. It is behind you.",
+   "clock": "2:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "TELL IT THE EXIT"
+   },
+   "params": {
+    "text": "BEHIND YOU"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "door",
+   "vo": "Rule three. Leave her a key. Not the one he gave you.",
+   "clock": "2:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "LEAVE HER A KEY"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "radio",
+   "vo": "The speaker says, new game, ready? You put your hands in your pockets.",
+   "clock": "2:10",
+   "clockReason": "you sit on the floor for eight minutes",
+   "params": {
+    "voice": true,
+    "channel": "ROOM 3"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Rule one. Stop playing. You do not touch a single box. The speaker goes quiet.",
+   "clock": "2:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "mirror",
+   "vo": "Rule two. You say it aloud. The exit is behind me. The mirror cracks down the middle.",
+   "clock": "2:11",
+   "payoff": [
+    2
+   ],
+   "params": {
+    "text": "THANK YOU"
+   }
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Behind you, the painted exit is a real door now, standing open, cold air coming in.",
+   "clock": "2:12",
+   "params": {
+    "ajar": 0.7
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "Knock. Knock. From the wardrobe again. Softer. Is it finished, she asks.",
+   "clock": "2:13",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the girl wants to know if the game is finally over"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the girl wants to know if the game is finally over"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "closet",
+   "vo": "Rule three. Leave her a key. You put your own house key on the wardrobe floor.",
+   "clock": "2:13",
+   "payoff": [
+    3
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "Outside, the office block is boarded up. Closed since 2009, the sign says.",
+   "clock": "2:20",
+   "clockReason": "you walk down eight floors of dark stairs",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "phone.lock",
+   "vo": "Your phone buzzes. A booking confirmation. Room three. Tomorrow. Two players.",
+   "clock": "2:21",
+   "phone": {
+    "notification": {
+     "from": "ESCAPE ROOMS",
+     "text": "Booking confirmed: 2 players"
+    }
+   }
+  }
+ ],
+ "poll": {
+  "question": "PLAY AGAIN?",
+  "vo": "Would you go back and play with her? Play, or never?",
+  "a": {
+   "label": "PLAY",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who the doorbell camera sees at your door."
+ }
+}

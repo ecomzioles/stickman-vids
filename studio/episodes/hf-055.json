@@ -1,0 +1,245 @@
+{
+ "series": {
+  "tag": "ROW J",
+  "night": 55,
+  "unit": "SCREEN 2",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "service",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "tape",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "Screen two is showing a film.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.photo",
+   "vo": "Screen two is showing a film. There is no film booked on screen two.",
+   "clock": "1:00",
+   "params": {
+    "photo": "SCREEN 2 \u00b7 CCTV"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You are the projectionist on the late shift at the Regal, an old cinema that is closing down.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "logbook",
+   "vo": "The manager's handover note is pinned in the projection booth.",
+   "clock": "1:01",
+   "params": {
+    "lines": [
+     "REGAL \u00b7 LATE",
+     "DON'T STOP SCREEN 2.",
+     "ROW J IS FULL."
+    ],
+    "revealFrom": 1,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. If screen two starts on its own, let it play to the end.",
+   "clock": "1:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "LET SCREEN 2 PLAY"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "Rule two. Row J is always full. Never count the people in it.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "NEVER COUNT ROW J"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "switch",
+   "vo": "Rule three. Do not turn the house lights on until the credits end.",
+   "clock": "1:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "NO HOUSE LIGHTS TILL END"
+   },
+   "params": {
+    "arm": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "window",
+   "vo": "Through the booth window, the screen shows black and white footage. This cinema, in 1961.",
+   "clock": "1:10",
+   "clockReason": "you watch from the booth for eight minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Let it play. You take your hand off the stop lever.",
+   "clock": "1:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "Row J is full of people in hats and coats, watching. Rule two. You do not count them.",
+   "clock": "1:15",
+   "payoff": [
+    2
+   ],
+   "clockReason": "the reel runs on for five minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "Knock. Knock. On the booth door. An usherette's voice. Ticket, please.",
+   "clock": "1:25",
+   "clockReason": "the film runs for ten more minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the 1961 audience needs every seat filled before the end"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w4",
+     "side": "behind",
+     "cause": "the 1961 audience needs every seat filled before the end"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "On screen, the film now shows the booth. The projectionist turns around. It is you.",
+   "clock": "1:26",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "switch",
+   "vo": "Your hand is on the house lights. Rule three says wait. The film says, turn them on.",
+   "clock": "1:26",
+   "payoff": [
+    3
+   ],
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "In row J, one seat is empty. It has your coat on it.",
+   "clock": "1:27",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "TAKE THE SEAT?",
+  "vo": "Do you go down and take the empty seat, or stay in the booth? Sit, or stay?",
+  "a": {
+   "label": "SIT",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what film is playing to row J."
+ }
+}

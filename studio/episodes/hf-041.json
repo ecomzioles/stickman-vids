@@ -1,0 +1,264 @@
+{
+ "series": {
+  "tag": "THE LIBRARY",
+  "night": 41,
+  "unit": "RETURNS",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "sticky",
+   "locationSet": "service",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "hum",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "A book came back through the returns slot at midnight.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "logbook",
+   "vo": "A book came back through the returns slot at midnight. It was due in 1952.",
+   "clock": "12:00",
+   "params": {
+    "lines": [
+     "WESTGATE LIBRARY",
+     "RETURNS \u00b7 NIGHT",
+     "DUE 14 MAR 1952"
+    ],
+    "revealFrom": 2,
+    "writeAt": "w5"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You are locking up the old library alone, after a late stock check.",
+   "clock": "12:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "The librarian's note is stuck to the returns desk.",
+   "clock": "12:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Never open a book that comes back after closing.",
+   "clock": "12:01",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER OPEN LATE RETURNS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "switch",
+   "vo": "Rule two. Turn the lights off floor by floor, top floor first.",
+   "clock": "12:02",
+   "ruleChip": {
+    "n": 2,
+    "text": "TOP FLOOR LIGHTS FIRST"
+   },
+   "params": {
+    "arm": true
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "stairwell",
+   "vo": "Rule three. If you hear shushing, stop moving until it ends.",
+   "clock": "12:02",
+   "ruleChip": {
+    "n": 3,
+    "text": "SHUSHING? FREEZE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "logbook",
+   "vo": "The overdue book sits on the desk. A pencil line is slowly writing itself on the cover.",
+   "clock": "12:10",
+   "clockReason": "you finish the stock count for eight minutes",
+   "params": {
+    "lines": [
+     "DUE 14 MAR 1952",
+     "PLEASE READ ME"
+    ],
+    "writeAt": "w8"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Rule one. Never open it. You put it in the returns trolley, face down.",
+   "clock": "12:10",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "stairwell",
+   "vo": "Rule two. Top floor first. You climb the iron stairs to the reading room.",
+   "clock": "12:15",
+   "payoff": [
+    2
+   ],
+   "clockReason": "you lock the front doors for five minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "Shhhh. From every row of shelves at once. Rule three. You freeze mid step.",
+   "clock": "12:16",
+   "payoff": [
+    3
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "door",
+   "vo": "Knock. Knock. Behind the last bookcase. Someone tapping a pencil on wood.",
+   "clock": "12:20",
+   "clockReason": "the shushing lasts four minutes",
+   "knock": [
+    {
+     "text": "TAP.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the reader who never returned the book wants it read aloud"
+    },
+    {
+     "text": "TAP.",
+     "at": "w3",
+     "side": "behind",
+     "cause": "the reader who never returned the book wants it read aloud"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "In the reading room window you can see a reflection. A man at a desk, in a 1950s suit.",
+   "clock": "12:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "He holds up the overdue book. It is open. Your trolley downstairs is empty.",
+   "clock": "12:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And he says, read me the last page. I never got to the end.",
+   "clock": "12:22",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "READ IT?",
+  "vo": "Do you read him the last page, or run? Read, or run?",
+  "a": {
+   "label": "READ",
+   "icon": "eye",
+   "color": "blue"
+  },
+  "b": {
+   "label": "RUN",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what is written inside the overdue book."
+ }
+}

@@ -1,0 +1,270 @@
+{
+ "series": {
+  "tag": "THE DOORBELL",
+  "night": 49,
+  "unit": "YOUR DOOR",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "pulse",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "Your doorbell camera says someone is at the door.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.lock",
+   "vo": "Your doorbell camera says someone is at the door. The doorbell has no battery.",
+   "clock": "3:33",
+   "phone": {
+    "notification": {
+     "from": "DOORBELL",
+     "text": "Someone is at your door"
+    }
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "You live alone in a terraced house. You took the battery out last week because it kept ringing.",
+   "clock": "3:33",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.photo",
+   "vo": "The clip shows your front step. Empty. Then a shape, right up against the lens.",
+   "clock": "3:34",
+   "params": {
+    "photo": "FRONT DOOR \u00b7 LIVE"
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "phone.thread",
+   "vo": "A message from your neighbour. Did you get one too? Read the rules I sent you.",
+   "clock": "3:34",
+   "phone": {
+    "contact": {
+     "name": "Neighbour (No.7)"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Did you get one too?",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Read the rules",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Rule one. Never open the door when the app says someone is there.",
+   "clock": "3:35",
+   "ruleChip": {
+    "n": 1,
+    "text": "NEVER OPEN ON AN ALERT"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "window",
+   "vo": "Rule two. Do not look through the window at the step.",
+   "clock": "3:35",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T LOOK OUTSIDE"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "phone.lock",
+   "vo": "Rule three. Do not delete the clips. It likes to be watched.",
+   "clock": "3:36",
+   "ruleChip": {
+    "n": 3,
+    "text": "NEVER DELETE A CLIP"
+   },
+   "phone": {
+    "notification": {
+     "from": "DOORBELL",
+     "text": "3 new clips"
+    }
+   }
+  },
+  {
+   "id": "s8",
+   "scene": "door",
+   "vo": "Knock. Knock. Knuckles on the door. The app pings each time.",
+   "clock": "3:40",
+   "clockReason": "the alerts come every minute for four minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "behind",
+     "cause": "the visitor knocks so the camera will record it"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "behind",
+     "cause": "the visitor knocks so the camera will record it"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Rule one. Never open. You sit on the stairs with the phone in both hands.",
+   "clock": "3:40",
+   "payoff": [
+    1
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "The streetlight outside flickers. A long shadow lies across the hall floor.",
+   "clock": "3:45",
+   "clockReason": "the knocking stops for five minutes",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w4"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Rule two. Don't look. You keep your eyes on the phone instead.",
+   "clock": "3:45",
+   "payoff": [
+    2
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "phone.photo",
+   "vo": "New clip. The shape at the door has turned around. It is waving at the camera.",
+   "clock": "3:46",
+   "params": {
+    "photo": "FRONT DOOR \u00b7 3:46"
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "phone.lock",
+   "vo": "Rule three. You do not delete it. The app asks, add this visitor to trusted?",
+   "clock": "3:47",
+   "payoff": [
+    3
+   ],
+   "phone": {
+    "notification": {
+     "from": "DOORBELL",
+     "text": "Add visitor to trusted?"
+    }
+   }
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Your thumb is already on yes.",
+   "clock": "3:47",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "TRUST IT?",
+  "vo": "Do you press yes, or no? Trust it, or not?",
+  "a": {
+   "label": "YES",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NO",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who keeps ringing at 3:33."
+ }
+}

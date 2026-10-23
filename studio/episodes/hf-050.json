@@ -1,0 +1,226 @@
+{
+ "series": {
+  "tag": "THE DOORBELL",
+  "night": 50,
+  "unit": "YOUR DOOR",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "pulse",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "You pressed no.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "phone.lock",
+   "vo": "You pressed no. The app says, visitor removed. Then, visitor inside.",
+   "clock": "3:48",
+   "phone": {
+    "notification": {
+     "from": "DOORBELL",
+     "text": "Visitor inside"
+    }
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "The hall is dark. The front door is still locked. But the app says the visitor is upstairs.",
+   "clock": "3:48",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "phone.thread",
+   "vo": "Your neighbour again. It got into mine too. Do exactly this.",
+   "clock": "3:49",
+   "phone": {
+    "contact": {
+     "name": "Neighbour (No.7)"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "It got in mine too",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Do exactly this",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Rule one. Put the battery back in the doorbell. It needs a way out.",
+   "clock": "3:49",
+   "ruleChip": {
+    "n": 1,
+    "text": "PUT THE BATTERY BACK"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "Rule two. Don't go upstairs. Let it come down to you.",
+   "clock": "3:50",
+   "ruleChip": {
+    "n": 2,
+    "text": "DON'T GO UPSTAIRS"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "Rule three. When it reaches the door, open it, and say, you can go now.",
+   "clock": "3:50",
+   "ruleChip": {
+    "n": 3,
+    "text": "OPEN AND SAY GO"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "door",
+   "vo": "Rule one. You find the battery in the drawer and click it into the doorbell. It lights up blue.",
+   "clock": "3:55",
+   "payoff": [
+    1
+   ],
+   "clockReason": "you search the kitchen drawer for five minutes"
+  },
+  {
+   "id": "s8",
+   "scene": "stairwell",
+   "vo": "Footsteps on the landing. Slow. Rule two. You stay at the bottom of the stairs.",
+   "clock": "4:00",
+   "payoff": [
+    2
+   ],
+   "clockReason": "the house is silent for five minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "Knock. Knock. From inside now. On the inside of your own front door.",
+   "clock": "4:05",
+   "clockReason": "the steps come down one at a time for five minutes",
+   "knock": [
+    {
+     "text": "KNOCK.",
+     "at": "w1",
+     "side": "close",
+     "cause": "the visitor wants to be let out the way it came in"
+    },
+    {
+     "text": "KNOCK.",
+     "at": "w2",
+     "side": "close",
+     "cause": "the visitor wants to be let out the way it came in"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "Rule three. You open the door. You say, you can go now. Cold air rushes past you.",
+   "clock": "4:06",
+   "payoff": [
+    3
+   ],
+   "params": {
+    "ajar": 0.8
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "phone.photo",
+   "vo": "The camera shows your step. A shape walking away down the street, towards number seven.",
+   "clock": "4:07",
+   "params": {
+    "photo": "FRONT DOOR \u00b7 4:07"
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "phone.lock",
+   "vo": "Then your neighbour's last message. Why did you send it here?",
+   "clock": "4:08",
+   "phone": {
+    "notification": {
+     "from": "Neighbour (No.7)",
+     "text": "Why did you send it here?"
+    }
+   }
+  }
+ ],
+ "poll": {
+  "question": "WARN NO. 7?",
+  "vo": "Do you go and help your neighbour, or lock your door? Help, or lock?",
+  "a": {
+   "label": "HELP",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LOCK",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out why drawer twelve is warm."
+ }
+}
