@@ -69,6 +69,9 @@ function scrub(msg: string): string {
   return m.slice(0, 300);
 }
 
+/** Token-guarded RPC (server only). Exported for the website's own posting worker. */
+export async function callRpc<T>(fn: string, body: Record<string, unknown>): Promise<T> { return rpc<T>(fn, body); }
+
 async function rpc<T>(fn: string, body: Record<string, unknown>): Promise<T> {
   const cfg = liveConfig();
   if (!cfg) throw new DbError('Database is not configured');

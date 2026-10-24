@@ -3,7 +3,8 @@ import { SESSION_COOKIE, verifySessionToken } from './lib/auth';
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  if (pathname === '/login') return NextResponse.next();
+  // the posting worker is called by the database timer and checks its own key
+  if (pathname === '/login' || pathname === '/api/autopost') return NextResponse.next();
 
   const ok = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (ok) return NextResponse.next();

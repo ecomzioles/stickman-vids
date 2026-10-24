@@ -15,6 +15,7 @@ const ITEMS = [
   { href: '/studio', label: 'Studio' },
   { href: '/ideas', label: 'Ideas' },
   { href: '/activity', label: 'Activity' },
+  { href: '/connections', label: 'Posting' },
   { href: '/settings', label: 'Settings' },
 ];
 

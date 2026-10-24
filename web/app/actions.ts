@@ -214,3 +214,80 @@ export async function logout(): Promise<void> {
   jar.delete(SESSION_COOKIE);
   redirect('/login');
 }
+
+/* ---------------------------------------------------------------- website posting (direct Composio, no Claude) */
+
+const CONNECT_RETURN = 'https://hushfloor-ledger.vercel.app/connections';
+
+export async function saveComposioKey(key: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const k = text(key, 'API key', 200);
+    if (!/^[A-Za-z0-9_\-.]{12,200}$/.test(k)) throw new ValidationError('That does not look like a Composio API key');
+    const { listAccounts } = await import('@/lib/composio');
+    try { await listAccounts(k, ['instagram']); } catch (e) { throw new ValidationError(`Composio rejected the key: ${(e as Error).message}`); }
+    const { callRpc } = await import('@/lib/db');
+    await callRpc('night_secret_set', { p_key: 'composio_api_key', p_value: k });
+    return 'Key saved. Pick your accounts below.';
+  });
+}
+
+export async function forgetComposioKey(): Promise<ActionResult> {
+  return run(async () => {
+    const { callRpc } = await import('@/lib/db');
+    await callRpc('night_secret_set', { p_key: 'composio_api_key', p_value: '' });
+    await writeDoc('settings', 'main', { autopost: { enabled: false } });
+    return 'Key removed and website posting turned off.';
+  });
+}
+
+export async function chooseAccount(platform: unknown, accountId: unknown, label: unknown, igUserId: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (platform !== 'instagram' && platform !== 'youtube') throw new ValidationError('Unknown platform');
+    if (!isId(accountId)) throw new ValidationError('Unknown account');
+    const { composioKey, proxy } = await import('@/lib/composio');
+    const key = await composioKey(); if (!key) throw new ValidationError('Save your Composio key first');
+    const { data } = await loadAll();
+    const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
+    if (platform === 'instagram') {
+      let ig = typeof igUserId === 'string' && /^\d{5,30}$/.test(igUserId.trim()) ? igUserId.trim() : '';
+      if (!ig) {
+        for (const url of ['https://graph.instagram.com/v21.0/me?fields=user_id,username', 'https://graph.facebook.com/v21.0/me/accounts?fields=instagram_business_account']) {
+          try { const r = await proxy(key, accountId, 'GET', url); ig = String(r?.user_id ?? r?.data?.[0]?.instagram_business_account?.id ?? ''); if (ig) break; } catch { /* try the next */ }
+        }
+      }
+      if (!ig) throw new ValidationError('Could not read the Instagram account id; paste it in the box and try again');
+      await writeDoc('settings', 'main', { autopost: { ...ap, instagram: { accountId, igUserId: ig, label: typeof label === 'string' ? label.slice(0, 60) : '' } } });
+      return `Instagram account set (id ${ig}).`;
+    }
+    await writeDoc('settings', 'main', { autopost: { ...ap, youtube: { accountId, label: typeof label === 'string' ? label.slice(0, 60) : '' } } });
+    return 'YouTube account set.';
+  });
+}
+
+export async function connectPlatform(platform: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (platform !== 'instagram' && platform !== 'youtube') throw new ValidationError('Unknown platform');
+    const { composioKey, connectLink } = await import('@/lib/composio');
+    const key = await composioKey(); if (!key) throw new ValidationError('Save your Composio key first');
+    try { return await connectLink(key, platform, CONNECT_RETURN); } catch (e) { throw new ValidationError(`Composio could not make a sign-in link: ${(e as Error).message}`); }
+  });
+}
+
+export async function setWebsitePosting(on: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const { data } = await loadAll();
+    const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
+    if (on === true && !(ap.instagram?.accountId || ap.youtube?.accountId)) throw new ValidationError('Pick at least one account first');
+    await writeDoc('settings', 'main', { autopost: { ...ap, enabled: on === true } });
+    return on === true ? 'Website posting is on. The site now posts every video itself.' : 'Website posting is off.';
+  });
+}
+
+export async function runPostingNow(): Promise<ActionResult> {
+  return run(async () => {
+    const { runAutopost } = await import('@/lib/autopost');
+    const r = await runAutopost();
+    if (r.skipped) return `Nothing to do: ${r.skipped}.`;
+    return [...r.did, ...r.errors.map((e) => `Problem: ${e}`)].join(' · ') || 'Checked. Nothing is due right now.';
+  });
+}

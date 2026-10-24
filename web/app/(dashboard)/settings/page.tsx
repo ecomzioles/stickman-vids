@@ -22,7 +22,7 @@ export default async function Settings() {
         <p className="hint">New times apply from the next check. Videos already in the queue keep their slots; use Move earlier or later on a video to reorder.</p>
       </section>
       <section className="card stack">
-        <div className="card-head"><h2>Connections</h2></div>
+        <div className="card-head"><h2>Connections</h2><a className="btn btn-quiet" href="/connections">Website posting</a></div>
         <div className="setting-row"><div><div className="strong">Instagram</div><div className="muted small">Connected through Composio</div></div><span className="chip chip-scheduled">Connected</span></div>
         <div className="setting-row"><div><div className="strong">YouTube</div><div className="muted small">Connected through Composio · uploads each morning at 08:00</div></div><span className="chip chip-scheduled">Connected</span></div>
         <div className="setting-row">
