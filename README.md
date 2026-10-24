@@ -1,119 +1,194 @@
 <p align="center"><img src="docs/img/banner.svg" alt="HUSHFLOOR — stories after midnight" width="100%"></p>
 
+<h3 align="center">A horror channel that runs itself.</h3>
+
 <p align="center">
-  <b>A horror channel that runs itself.</b><br>
-  Stickman horror stories, written, voiced, animated and posted every day with no one at the controls.
+  Two-part stickman horror stories: written, voiced, animated, checked and posted every day.<br>
+  No editor, no voice actor, no one pressing upload.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/cost-%C2%A30%20a%20month-7CF3FF?style=for-the-badge" alt="Cost £0 a month">
-  <img src="https://img.shields.io/badge/voice-Kokoro%20(free%2C%20open%20source)-A78BFA?style=for-the-badge" alt="Voice: Kokoro">
-  <img src="https://img.shields.io/badge/stories-Google%20Gemini%20(free)-FF5C9A?style=for-the-badge" alt="Stories: Gemini">
-  <img src="https://img.shields.io/badge/posts-Instagram%20%2B%20YouTube-46A879?style=for-the-badge" alt="Instagram and YouTube">
+  <img src="https://img.shields.io/badge/running%20cost-%C2%A30%20%2F%20month-E9A23B?style=flat-square" alt="£0 a month">
+  <img src="https://img.shields.io/badge/new%20videos-4%20every%20night-2A2A30?style=flat-square" alt="4 new videos every night">
+  <img src="https://img.shields.io/badge/voice-Kokoro%20(open%20source)-2A2A30?style=flat-square" alt="Kokoro voice">
+  <img src="https://img.shields.io/badge/posts%20to-Instagram%20%C2%B7%20YouTube-2A2A30?style=flat-square" alt="Instagram and YouTube">
+  <img src="https://img.shields.io/badge/Mac%20app-.dmg-2A2A30?style=flat-square&logo=apple&logoColor=white" alt="Mac app">
 </p>
-
----
-
-## 🎬 What it makes
-
-Every video is a short horror film in two parts. Part 1 ends on a choice ("open the door or hide?"), viewers vote in the comments,
-and Part 2 pays it off. Calm narrator, karaoke captions, sound design, a clock in the corner, and something in the dark.
 
 <p align="center">
-  <img src="docs/img/hf-082.jpg" width="15%" alt="The Babysitter">
-  <img src="docs/img/hf-086.jpg" width="15%" alt="The Bell">
-  <img src="docs/img/hf-088.jpg" width="15%" alt="The Back Seat">
-  <img src="docs/img/hf-090.jpg" width="15%" alt="The Basement">
-  <img src="docs/img/hf-092.jpg" width="15%" alt="Grandma's House">
-  <img src="docs/img/hf-096.jpg" width="15%" alt="The Campsite">
+  <a href="#-the-videos">The videos</a> ·
+  <a href="#-how-a-video-is-made">How it works</a> ·
+  <a href="#-the-dashboard">Dashboard</a> ·
+  <a href="#-mac-app">Mac app</a> ·
+  <a href="#-what-it-costs">Cost</a> ·
+  <a href="#-under-the-hood">Under the hood</a>
 </p>
 
-**One episode, frame by frame** (*Night Ward*: "Bed four has been empty for eleven years."):
+<br>
 
-<p align="center"><img src="docs/img/strip-hf-084.jpg" width="100%" alt="Frames from Night Ward"></p>
-<p align="center"><img src="docs/img/strip-hf-098.jpg" width="100%" alt="Frames from The Dare"></p>
+## 🎬 The videos
 
----
-
-## ⚙️ How it runs (nobody touches anything)
-
-```mermaid
-flowchart LR
-  A["🌙 2 AM · GitHub Actions"] --> B["✍️ Gemini writes a two-part story"]
-  B --> C["✅ Story checker<br/>(hook, clock, pacing, rules)"]
-  C -->|fails| B
-  C --> D["🎙️ Kokoro voice<br/>(free, runs on the server)"]
-  D --> E["🎞️ Remotion render<br/>+ sound design"]
-  E --> F["🔍 30+ quality checks"]
-  F --> G["🔐 Locked upload gateway"]
-  G --> H["📅 Schedule"]
-  H --> I["🌐 Website posts at the slot<br/>Instagram + YouTube"]
-  I --> J["💬 Replies to comments<br/>+ counts votes"]
-```
-
-| When | What happens | Runs on |
-|---|---|---|
-| Every night, ~2 AM UK | Writes 4 new videos (2 stories), voices, renders, checks and schedules them | GitHub Actions |
-| Every 5 minutes | Posts anything due on Instagram and YouTube, with the first comment | The website + a database timer |
-| Every 10 minutes | Answers new comments in the channel voice, counts poll votes | The website (Gemini) |
-| Every hour | Refreshes views, likes and comments · runs a self-check | The website + the database |
-
-Each night the writer gets a new **setting** (~70), **story shape** (16: time loops, 999 calls, doppelgangers, cursed objects…)
-and **hook style** (8), and is told not to repeat anything from its last 12 stories. You can steer it, or ban themes, from the dashboard.
-
----
-
-## 💸 What it costs: nothing
-
-| Part | Tool | Price |
-|---|---|---|
-| Narrator voice | [Kokoro-82M](https://github.com/thewh1teagle/kokoro-onnx), an open-source voice that runs on the render server | **Free** |
-| Story writing + comment replies | Google Gemini (free API key) | **Free** |
-| Rendering | Remotion + ffmpeg on GitHub Actions (about 2,900 of the 3,000 minutes in GitHub Pro) | **Included** |
-| Website + posting | Vercel (Hobby) + Composio | **Free** |
-| Database + video storage | Supabase (free plan, about 6 MB per video, deleted once posted) | **Free** |
-
-> No paid text-to-speech anywhere. (Very early test episodes used a paid voice; everything since uses Kokoro.)
-
----
-
-## 🖥️ The dashboard
-
-A private control room with live stats, the posting queue, comments, viewer votes and system health.
-
-<p align="center"><img src="docs/img/dash-ov.jpg" width="100%" alt="Dashboard overview"></p>
+Every story comes in two parts. **Part 1** sets up the dread and ends on a choice. Viewers vote in the comments,
+and **Part 2** follows that choice to the payoff and one last image you remember. Each video is 90–110 seconds, 1080×1920,
+with a calm narrator, word-by-word captions, a night-time clock, sound design and a different colour look per story.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/dash-fac.jpg" alt="Daily videos page"><br><sub><b>Daily videos</b>: robot writer, story direction, story lab, the next 4 days of slots</sub></td>
-    <td width="50%"><img src="docs/img/dash-sys.jpg" alt="System page"><br><sub><b>System</b>: the four engines, storage and queue at a glance</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/dash-cmdk.jpg" alt="Command menu"><br><sub><b>⌘K command menu</b>: jump anywhere, pause, post now, refresh stats</sub></td>
-    <td align="center"><img src="docs/img/dash-mobile.jpg" width="45%" alt="Phone view"><br><sub>Works on your phone</sub></td>
+    <td align="center" width="16%"><img src="docs/img/hf-082.jpg" alt=""><br><sub><b>The Babysitter</b><br>"The television turned itself on at one."</sub></td>
+    <td align="center" width="16%"><img src="docs/img/hf-086.jpg" alt=""><br><sub><b>The Bell</b><br>"The church bell rang thirteen times at one."</sub></td>
+    <td align="center" width="16%"><img src="docs/img/hf-088.jpg" alt=""><br><sub><b>The Back Seat</b><br>"There is someone in your back seat."</sub></td>
+    <td align="center" width="16%"><img src="docs/img/hf-090.jpg" alt=""><br><sub><b>The Basement</b><br>"The door was nailed shut from this side."</sub></td>
+    <td align="center" width="16%"><img src="docs/img/hf-092.jpg" alt=""><br><sub><b>Grandma's House</b><br>"Her rocking chair rocks every night at one."</sub></td>
+    <td align="center" width="16%"><img src="docs/img/hf-096.jpg" alt=""><br><sub><b>The Campsite</b><br>"Four of you went camping at Hollow Lake."</sub></td>
   </tr>
 </table>
 
-<sub>Screenshots show demo data.</sub>
+<details>
+<summary><b>See an episode frame by frame</b></summary>
+<br>
+<p><b>Night Ward:</b> "Bed four has been empty for eleven years."</p>
+<img src="docs/img/strip-hf-084.jpg" width="100%" alt="Frames from Night Ward">
+<p><b>The Dare:</b> "The dare was one night in Mercy House."</p>
+<img src="docs/img/strip-hf-098.jpg" width="100%" alt="Frames from The Dare">
+<p><b>Every 3 seconds of one episode</b> (the quality checker's contact sheet):</p>
+<img src="docs/img/contact-hf-092.jpg" width="100%" alt="Contact sheet">
+</details>
 
----
+<br>
 
-## 🗂️ What's in here
+## ⚙️ How a video is made
 
-| Folder | What it is |
+```mermaid
+flowchart LR
+  A["Nightly run<br/>GitHub Actions, 2 AM"] --> B["Gemini writes<br/>a two-part story"]
+  B --> C{"Story checker"}
+  C -- "fix and retry" --> B
+  C -- "passes" --> D["Kokoro voice"]
+  D --> E["Remotion render<br/>+ sound design"]
+  E --> F{"30+ quality checks"}
+  F -- "passes" --> G["Locked upload"]
+  G --> H["Scheduled into<br/>a free slot"]
+  H --> I["Website posts it<br/>Instagram + YouTube"]
+  I --> J["Replies to comments<br/>+ counts the votes"]
+```
+
+| | Step | What happens |
+|---|---|---|
+| 1 | **Write** | Google Gemini writes the story as a script the renderer understands: scenes, characters, clock times, sound cues, camera moves and the poll. A strict editor pass then fixes anything that doesn't make sense. |
+| 2 | **Check** | The studio's story checker enforces the rules: a hook of 9 words or fewer, a clock that never runs backwards, explained time jumps, 14–18 scenes, pacing, no filler lines. Anything that fails goes back to the writer with the exact problems. |
+| 3 | **Voice** | [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open-source voice model, reads it on the render server. One narrator, always the same voice. |
+| 4 | **Animate** | Remotion draws every frame: the stickman rig, 40+ scene types (wards, attics, back seats, churches, lighthouses, forests), phone screens, captions, camera moves, flickers and glitches. ffmpeg mixes the voice with room tone and sound effects. |
+| 5 | **Verify** | 30+ automatic checks: loudness, black frames, caption timing, readable text, missing sounds. A video that fails never posts. |
+| 6 | **Post** | At each slot the website posts the Reel and the YouTube Short, adds the first comment, then answers new comments in the channel's voice. |
+
+**Every night is different.** The writer gets a new setting (about 70: a ski lift at night, a sleeper train, a storm drain),
+a new story shape (16: time loops, 999 calls, doppelgangers, cursed objects, a twist about *you*) and a new hook style (8),
+and may not reuse anything from its last 12 stories. You can steer it, or ban themes, from the dashboard.
+
+| When | What | Where |
+|---|---|---|
+| Every night, about 2 AM UK | 4 new videos written, voiced, rendered, checked and scheduled | GitHub Actions |
+| Every 5 minutes | Anything due is posted | Website + database timer |
+| Every 10 minutes | New comments answered, poll votes counted | Website |
+| Every hour | Stats refreshed and a self-check run (problems show as a banner) | Website + database |
+
+<br>
+
+## 🖥️ The dashboard
+
+A private control room: live numbers, the queue, every video ready to watch, comments, votes and the health of every engine.
+
+<p align="center"><img src="docs/img/dash-ov.jpg" width="100%" alt="Overview"></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/dash-fac.jpg" alt="Daily videos"><br><b>Daily videos</b><br><sub>The robot writer's settings, story direction, Story Lab (ban themes, see what each story used) and the next 4 days of slots.</sub></td>
+    <td width="50%"><img src="docs/img/dash-sys.jpg" alt="System"><br><b>System</b><br><sub>Posting, replies, the video maker and the self-check, each green, waiting or red, plus storage and queue.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/dash-votes.jpg" alt="Viewer votes"><br><b>Viewer votes</b><br><sub>What viewers picked at the end of each Part 1, counted from the comments.</sub></td>
+    <td><img src="docs/img/dash-cmdk.jpg" alt="Command menu"><br><b>⌘K</b><br><sub>Jump to any page, pause or resume posting, post anything due, refresh stats.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Everything else in the dashboard</b></summary>
+<br>
+
+| Page | What it's for |
 |---|---|
-| [`studio/`](studio) | The video studio: Remotion scenes, the stickman rig, captions, sound design, quality checks. `npm run build -- episodes/<id>.json` makes a video. |
-| [`automation/factory/`](automation/factory) | The nightly video maker (`run.py`): Gemini story → checker → Kokoro → render → upload → schedule. |
-| [`automation/voice/`](automation/voice) | Free Kokoro narration. |
-| [`automation/supabase/`](automation/supabase) | The locked upload gateway (edge function) and database setup. |
-| [`web/`](web) | The dashboard and the posting / reply engine (Next.js on Vercel). |
-| [`.github/workflows/factory.yml`](.github/workflows/factory.yml) | The nightly schedule. Run it by hand from **Actions → Daily videos → Run workflow**. |
-| [`automation/RUNBOOK.md`](automation/RUNBOOK.md) | Everything in detail, for whoever maintains it. |
+| Overview | Totals, views over time, autopilot status, the next post with its countdown |
+| Watch / Upcoming / Posted | Play any video, hold or reorder the queue, post one now |
+| Calendar | Every slot for the coming days |
+| Comments | Every comment, the replies sent, and anything sensitive waiting for you |
+| Insights | Best stories, best posting times, top videos |
+| Website posting | Connect Instagram and YouTube once; the site does the rest |
+| Settings | Posting times, platforms, pause |
 
-## 🔐 Safety
+<p align="center"><img src="docs/img/dash-mobile.jpg" width="260" alt="Phone view"><br><sub>Works on your phone too.</sub></p>
+</details>
 
-- No keys in the code. Secrets live in the database's private vault and in Vercel, and GitHub signs in with its own short-lived identity token.
-- Storage is locked: only the gateway can upload or delete, while videos stay publicly playable.
-- The dashboard sign-in is rate-limited, and comment replies never answer spam or anything sensitive (those go to you).
+<br>
 
-<p align="center"><sub>🌙 Lights off. Sound on.</sub></p>
+## 🍎 Mac app
+
+<img src="docs/img/app-icon-160.png" align="right" width="110" alt="HUSHFLOOR app icon">
+
+The dashboard as a real Mac app: its own window and Dock icon, dark title bar, remembers its size, keeps you signed in,
+**⌘1–⌘6** to jump between pages, and outside links open in your browser. Open source (MIT), in [`desktop/`](desktop).
+
+1. Go to **Actions → Mac app → Run workflow** (pick a version number).
+2. When it's done, download **HUSHFLOOR.dmg** from **Releases**.
+3. Drag it into Applications. First launch: right-click → **Open** → **Open**. It isn't signed with a paid Apple certificate, so macOS asks once.
+
+<br>
+
+## 💸 What it costs
+
+| Part | Tool | Price |
+|---|---|---|
+| Story writing, comment replies | Google Gemini (free API key) | **Free** |
+| Narrator | Kokoro, open source, runs on the render server | **Free** |
+| Rendering | Remotion + ffmpeg on GitHub Actions (~2,900 of GitHub Pro's 3,000 minutes) | **Included** |
+| Website, posting, timers | Vercel Hobby · Composio · Supabase cron | **Free** |
+| Database, video storage | Supabase free plan (~6 MB per video, deleted once posted) | **Free** |
+
+No paid text-to-speech anywhere. (The very first test episodes tried a paid voice; everything since is Kokoro.)
+
+<br>
+
+## 🔧 Under the hood
+
+| Folder | What's inside |
+|---|---|
+| [`studio/`](studio) | The video studio: Remotion scenes, stickman rig, captions, sound design, story checker and quality checks |
+| [`automation/factory/`](automation/factory) | The nightly video maker: Gemini → checker → Kokoro → render → upload → schedule |
+| [`automation/voice/`](automation/voice) | Free Kokoro narration |
+| [`automation/supabase/`](automation/supabase) | The locked upload gateway (edge function) and database setup |
+| [`web/`](web) | The dashboard, the posting engine and the reply engine (Next.js on Vercel, London region) |
+| [`desktop/`](desktop) | The Mac app (Electron) |
+| [`.github/workflows/`](.github/workflows) | `factory.yml` (nightly videos) and `desktop.yml` (build the .dmg) |
+| [`automation/RUNBOOK.md`](automation/RUNBOOK.md) | Every detail, for whoever maintains it |
+
+**Built with:** Remotion · React · TypeScript · ffmpeg · Kokoro-82M (ONNX) · Google Gemini · Next.js · Supabase (Postgres, pg_cron, Storage, Edge Functions) · Vercel · Composio · GitHub Actions · Electron
+
+<details>
+<summary><b>Safety and privacy</b></summary>
+<br>
+
+- No passwords or keys in the code. Secrets live in the database's private vault and in Vercel. The nightly run signs in with GitHub's own short-lived identity token, so there is nothing to leak.
+- Video storage is locked: only the gateway can upload or delete, while videos stay playable for viewers.
+- Dashboard sign-in is rate-limited, and the site is hidden from search engines.
+- Comment replies skip spam and abuse, and never answer anything sensitive; those wait for a human.
+</details>
+
+<details>
+<summary><b>Make videos by hand</b></summary>
+<br>
+
+**Actions → Daily videos → Run workflow** and enter how many (an even number; every story has two parts).
+Or render one episode locally: `cd studio && npm install && npm run build -- episodes/hf-092.json`.
+</details>
+
+<br>
+<p align="center"><sub>Lights off. Sound on. 🌙</sub></p>

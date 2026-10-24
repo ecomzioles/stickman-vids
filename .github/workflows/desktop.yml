@@ -1,0 +1,54 @@
+# Builds the HUSHFLOOR Mac app (.dmg) on a GitHub Mac runner and attaches it to a release.
+# Run it from Actions → "Mac app" → Run workflow. (Mac runners use about 10× the minutes, so it only runs by hand.)
+name: Mac app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Set version
+        env:
+          V: ${{ github.event.inputs.version }}
+        run: |
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad version"; exit 1; }
+          npm version "$V" --no-git-tag-version --allow-same-version
+      - name: Build the .dmg
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HUSHFLOOR-mac
+          path: desktop/dist/*.dmg
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ github.event.inputs.version }}
+          name: HUSHFLOOR for Mac ${{ github.event.inputs.version }}
+          files: desktop/dist/*.dmg
+          body: |
+            The HUSHFLOOR studio dashboard as a Mac app (Apple silicon + Intel).
+            First open: right-click the app → Open → Open (it is not signed with a paid Apple certificate).

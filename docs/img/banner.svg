@@ -1,38 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="HUSHFLOOR — stories after midnight">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="HUSHFLOOR — stories after midnight">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060A"/><stop offset="1" stop-color="#0B1024"/></linearGradient>
-    <linearGradient id="word" x1="0" x2="1"><stop offset="0" stop-color="#7CF3FF"/><stop offset=".55" stop-color="#A78BFA"/><stop offset="1" stop-color="#FF5C9A"/></linearGradient>
-    <radialGradient id="lamp" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
-    <radialGradient id="orb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8B3DFF" stop-opacity=".35"/><stop offset="1" stop-color="#8B3DFF" stop-opacity="0"/></radialGradient>
-    <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="lamp" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#E9A23B" stop-opacity=".42"/><stop offset="1" stop-color="#E9A23B" stop-opacity="0"/></radialGradient>
     <style>
-      .flicker { animation: fl 4s infinite; }
-      @keyframes fl { 0%, 18%, 22%, 60%, 64%, 100% { opacity: 1 } 20%, 62% { opacity: .25 } }
-      .blink { animation: bl 1.2s steps(1) infinite; } @keyframes bl { 50% { opacity: 0 } }
-      .drift { animation: dr 14s ease-in-out infinite alternate; } @keyframes dr { to { transform: translate(120px, 30px) } }
-      .eyes { animation: ey 5s infinite; transform-origin: 980px 262px; } @keyframes ey { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
-      .breathe { animation: br 3s ease-in-out infinite; transform-origin: 300px 300px; } @keyframes br { 50% { transform: translateY(-2px) } }
+      .flicker { animation: fl 5s infinite; } @keyframes fl { 0%, 30%, 34%, 70%, 73%, 100% { opacity: 1 } 32%, 71% { opacity: .35 } }
+      .blink { animation: bl 1.4s steps(1) infinite; } @keyframes bl { 50% { opacity: 0 } }
+      .eyes { animation: ey 6s infinite; transform-origin: 1010px 250px; } @keyframes ey { 0%, 90%, 100% { opacity: 1 } 93% { opacity: 0 } }
     </style>
   </defs>
-  <rect width="1200" height="360" fill="url(#sky)"/>
-  <circle class="drift" cx="200" cy="80" r="260" fill="url(#orb)"/>
-  <g fill="#ffffff" opacity=".5"><circle cx="90" cy="40" r="1.2"/><circle cx="420" cy="70" r="1"/><circle cx="640" cy="30" r="1.4"/><circle cx="1110" cy="60" r="1"/><circle cx="860" cy="110" r="1.1"/><circle cx="520" cy="130" r=".9"/></g>
-  <!-- street + lamp -->
-  <rect y="318" width="1200" height="42" fill="#080A14"/>
-  <g transform="translate(-170,0)">
-  <rect x="294" y="110" width="6" height="210" fill="#1C2033"/>
-  <rect x="270" y="104" width="54" height="10" rx="5" fill="#1C2033"/>
-  <g class="flicker"><path d="M262 114 L332 114 L420 320 L174 320 Z" fill="url(#lamp)"/><circle cx="297" cy="116" r="7" fill="#FFE7AE" filter="url(#glow)"/></g>
-  <!-- stickman under the lamp -->
-  <g class="breathe" stroke="#E9EEF8" stroke-width="5" stroke-linecap="round" fill="none">
-    <circle cx="340" cy="230" r="14" fill="#0B1024"/>
-    <path d="M340 244 L340 285 M340 254 L326 274 M340 254 L352 270 M340 285 L330 316 M340 285 L350 316"/>
+  <rect width="1200" height="340" fill="#0D0D0F"/>
+  <rect x="0.5" y="0.5" width="1199" height="339" fill="none" stroke="#26262C"/>
+  <rect y="300" width="1200" height="40" fill="#111114"/>
+  <rect x="140" y="96" width="5" height="206" fill="#26262C"/><rect x="120" y="90" width="46" height="9" rx="4" fill="#26262C"/>
+  <g class="flicker"><path d="M112 99 L176 99 L262 302 L26 302 Z" fill="url(#lamp)"/><circle cx="143" cy="101" r="6" fill="#F2C072"/></g>
+  <g stroke="#ECECEF" stroke-width="4.5" stroke-linecap="round" fill="none">
+    <circle cx="180" cy="218" r="13" fill="#0D0D0F"/><path d="M180 231 L180 268 M180 241 L168 259 M180 241 L191 256 M180 268 L171 298 M180 268 L189 298"/>
   </g>
-  </g>
-  <!-- something in the dark: two eyes -->
-  <g class="eyes"><ellipse cx="968" cy="262" rx="5" ry="3" fill="#FF5C9A" filter="url(#glow)"/><ellipse cx="992" cy="262" rx="5" ry="3" fill="#FF5C9A" filter="url(#glow)"/></g>
-  <!-- title -->
-  <text x="600" y="150" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-weight="700" font-size="84" letter-spacing="18" fill="url(#word)" filter="url(#glow)">HUSHFLOOR</text>
-  <text x="600" y="196" text-anchor="middle" font-family="'IBM Plex Mono',Consolas,monospace" font-size="20" letter-spacing="6" fill="#9AA3B5">STORIES AFTER MIDNIGHT</text>
-  <g font-family="'IBM Plex Mono',Consolas,monospace" font-size="16" fill="#7CF3FF"><text x="30" y="34">● REC</text><text x="1060" y="34" class="blink">2:14 AM</text></g>
+  <g class="eyes" fill="#E5484D"><ellipse cx="998" cy="250" rx="4.5" ry="2.6"/><ellipse cx="1020" cy="250" rx="4.5" ry="2.6"/></g>
+  <text x="600" y="152" text-anchor="middle" font-family="'Hanken Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="76" letter-spacing="20" fill="#ECECEF">HUSHFLOOR</text>
+  <rect x="540" y="176" width="120" height="2" fill="#E9A23B"/>
+  <text x="600" y="214" text-anchor="middle" font-family="'IBM Plex Mono',Menlo,monospace" font-size="17" letter-spacing="6" fill="#8C8C96">STORIES AFTER MIDNIGHT</text>
+  <g font-family="'IBM Plex Mono',Menlo,monospace" font-size="14"><text x="28" y="34" fill="#E5484D">● REC</text><text x="1092" y="34" fill="#E9A23B" class="blink">2:14 AM</text></g>
 </svg>
