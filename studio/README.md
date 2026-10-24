@@ -22,10 +22,11 @@ npm run qa -- out/my-episode                        # re-run the quality gates o
 The finished file is `out/my-episode/final.mp4`; `out/my-episode/contact.png` shows a frame every 3 seconds.
 
 ### The voice step (one human voice)
-`voice.lock.json` locks one narrator (ElevenLabs "Brian", deep and calm). The first build writes `out/<ep>/voice/tts-request.json` and exits 10.
-Run Composio's `ELEVENLABS_TEXT_TO_SPEECH` with its `arguments` (the automation does this), then
-`npm run voice:import -- <ep> "<audio link>"` and build again. The whole narration is one take; the build measures pitch and pace and refuses a
-take that does not match the locked voice (E_VOICE_DRIFT). Other modes: `elevenlabs` (your own API key), `openai`, `recorded` (your own voice:
+The narrator is **Kokoro** (`am_michael`), a free open-source voice that runs on the same machine as the render; no paid
+text-to-speech is used. The first build writes `out/<ep>/voice/tts-request.json` and exits 10; then
+`python3 automation/voice/kokoro_voice.py <ep>` voices it locally and imports the take, and the next build finishes the video
+(the nightly factory does all of this by itself). The whole narration is one take; the build measures pitch and pace and refuses a
+take that does not match the locked voice (E_VOICE_DRIFT). Other modes still exist for testing (`elevenlabs`, `openai`) but are unused, and `recorded` lets you use your own voice:
 read `out/<ep>/voice/script-for-recording.txt` and save `out/<ep>/voice/recording.wav`). `--allow-placeholder-voice` makes a tone-voice test video
 stamped PLACEHOLDER VOICE; it can never be published.
 
