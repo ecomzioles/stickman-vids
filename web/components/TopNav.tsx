@@ -13,6 +13,8 @@ const ITEMS = [
   { href: '/posted', label: 'Posted' },
   { href: '/comments', label: 'Comments' },
   { href: '/insights', label: 'Insights' },
+  { href: '/votes', label: 'Votes' },
+  { href: '/system', label: 'System' },
   { href: '/studio', label: 'Studio' },
   { href: '/ideas', label: 'Ideas' },
   { href: '/activity', label: 'Activity' },

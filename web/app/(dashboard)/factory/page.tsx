@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { ActionButton } from '@/components/Client';
 import { KeyForm } from '@/components/Connections';
-import { DirectionForm } from '@/components/Factory';
-import { forgetGeminiKey, saveFactoryDirection, saveGeminiKey, setFactory } from '@/app/actions';
+import { BanForm, DirectionForm, Unban } from '@/components/Factory';
+import { forgetGeminiKey, saveFactoryDirection, saveGeminiKey, setBannedTheme, setFactory } from '@/app/actions';
 import { callRpc, loadAll } from '@/lib/db';
 import { time } from '@/lib/time';
 
@@ -79,6 +79,16 @@ export default async function Factory() {
       </section>
 
       <section className="card stack">
+        <div className="card-head"><h2>Story lab</h2><span className="chip">{(fac.banned ?? []).length} banned</span></div>
+        <p className="muted small">Every night the writer picks a new setting, story shape and hook style it has not used in the last 12 stories. Ban anything you never want to see again.</p>
+        <BanForm action={setBannedTheme} />
+        {(fac.banned ?? []).length > 0 && <div className="taglist">{(fac.banned as string[]).map((t) => <Unban key={t} theme={t} action={setBannedTheme} />)}</div>}
+        {made.filter((v) => v.factoryMeta && v.part === 1).slice(0, 8).map((v) => (
+          <div key={v.id} className="setting-row"><div><div className="strong">{v.arcTag}</div><div className="muted small">{v.factoryMeta.seed} · {v.factoryMeta.structure}</div><div className="faint small">Hook: {v.factoryMeta.hook?.split(' (')[0]} · look {v.factoryMeta.grade}</div></div><Link className="btn btn-quiet" href={`/watch?v=${v.id}`}>Watch</Link></div>
+        ))}
+      </section>
+
+      <section className="card stack">
         <div className="card-head"><h2>Next 4 days</h2><span className="chip">{free} empty slot{free === 1 ? '' : 's'}</span></div>
         <div className="fac-grid">
           {days.map((d) => (
@@ -93,7 +103,7 @@ export default async function Factory() {
             </div>
           ))}
         </div>
-        <p className="hint">Amber = made by the robot writer · grey = made earlier by the studio.</p>
+        <p className="hint">Violet = made by the robot writer · grey = made earlier by the studio.</p>
       </section>
 
       {made.length > 0 && (

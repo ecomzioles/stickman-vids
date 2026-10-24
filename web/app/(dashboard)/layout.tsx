@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { TopNav } from '@/components/TopNav';
 import { Toaster } from '@/components/Toaster';
+import { CommandPalette } from '@/components/CommandPalette';
+import { Countdown } from '@/components/Clock';
 import { logout } from '@/app/actions';
 import { loadAll } from '@/lib/db';
 import { comments, openRequests, settings, upcoming } from '@/lib/model';
@@ -13,6 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const s = settings(data);
   const queued = openRequests(data).length;
   const alerts = ((data.health.find((d) => d.id === 'alerts')?.data as any)?.alerts ?? []) as string[];
+  const nextUp = upcoming(data).find((v) => v.status === 'scheduled' && (v.slotAt ?? 0) > fetchedAt);
   const unanswered = comments(data).filter((c) => !c.reply && !c.pendingReply).length;
   return (
     <div className="app">
@@ -23,7 +26,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <span className="dot" aria-hidden />
             {s.paused ? 'Paused' : 'Posting on schedule'}
           </span>
+          {nextUp?.slotAt ? <span className="ticker" title="Next post"><span className="faint">Next</span><b>{nextUp.title}</b><span className="t"><Countdown to={nextUp.slotAt} prefix="" /></span></span> : null}
           <span className="spacer" />
+          <CommandPalette paused={s.paused} />
           <AutoRefresh fetchedAt={fetchedAt} interval={30_000} />
           <form action={logout}><button className="btn btn-quiet">Sign out</button></form>
         </div>

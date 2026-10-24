@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Player, ActionButton, Countdown } from '@/components/Client';
 import { VideoRow } from '@/components/Cards';
+import { Growth } from '@/components/Growth';
 import { postNow, refreshStats } from '@/app/actions';
 import { loadAll } from '@/lib/db';
 import { overdue, autopilot, settings, fmt, logLines, nextCheckAt, posted, requestFor, totals, upcoming, videoViews, episodeLabel, PLATFORM_LABEL } from '@/lib/model';
@@ -17,6 +18,8 @@ export default async function Overview() {
   const best = Math.max(1, ...done.map(videoViews));
   const nextReq = next ? requestFor(data, next.id) : null;
   const late = overdue(data, now);
+  const growth = data.metrics.map((d) => d.data as any).filter((m) => m?.ts && m?.totals?.views != null).sort((a, b) => a.ts - b.ts).map((m) => ({ t: m.ts, v: Number(m.totals.views) }));
+  const gained = growth.length > 1 ? growth[growth.length - 1].v - (growth.find((g) => g.t >= now - 86_400_000)?.v ?? growth[0].v) : 0;
   return (
     <div className="stack-lg">
       <section className="kpis" aria-label="Totals">
@@ -25,6 +28,11 @@ export default async function Overview() {
           <div className="kpi" key={p}><div className="kpi-label">{PLATFORM_LABEL[p]}</div><div className="kpi-value">{fmt(t.byPlatform[p].views)}</div><div className="kpi-sub">{fmt(t.byPlatform[p].likes)} likes · {fmt(t.byPlatform[p].comments)} comments</div></div>
         ))}
         <div className="kpi"><div className="kpi-label">Stats updated</div><div className="kpi-value small-value">{t.syncedAt ? relative(t.syncedAt, now) : 'Never'}</div><div className="kpi-sub"><ActionButton action={refreshStats} args={[]} tone="quiet">Refresh stats</ActionButton></div></div>
+      </section>
+
+      <section className="card">
+        <div className="card-head"><h2>Views over time</h2><span className="chip chip-scheduled">{gained > 0 ? `+${fmt(gained)} in 24 h` : 'tracking'}</span></div>
+        <Growth points={growth.slice(-200)} />
       </section>
 
       <section className="card autopilot">

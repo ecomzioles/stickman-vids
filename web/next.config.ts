@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
       to('/vault', '/upcoming'), to('/vault/digest', '/upcoming'), to('/vault/:id', '/upcoming/:id'),
       to('/schedule', '/upcoming'), to('/posts', '/posted'), to('/posts/:id', '/posted/:id'), to('/stories', '/posted'),
       to('/platforms', '/settings'),
-      ...['/retention', '/hooks', '/timing', '/canon', '/sound', '/health', '/guard', '/costs', '/design', '/overview', '/dashboard', '/home'].map((s) => to(s, '/')),
+      ...['/retention', '/hooks', '/timing', '/canon', '/sound', '/guard', '/costs', '/design', '/overview', '/dashboard', '/home'].map((s) => to(s, '/')),
     ];
   },
   async headers() {

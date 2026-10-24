@@ -359,3 +359,16 @@ export async function saveFactoryDirection(t: unknown): Promise<ActionResult> {
     return v ? 'Saved. Tonight\'s stories follow it.' : 'Cleared. The writer chooses.';
   });
 }
+
+export async function setBannedTheme(theme: unknown, add: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const t = typeof theme === 'string' ? theme.trim().replace(/\s+/g, ' ').slice(0, 60) : '';
+    if (!t) throw new ValidationError('Type a theme, for example "clowns" or "hospitals"');
+    const { data } = await loadAll();
+    const f = (data.settings.find((d) => d.id === 'main')?.data as any)?.factory ?? {};
+    const list: string[] = Array.isArray(f.banned) ? f.banned : [];
+    const next = add === true ? [...new Set([...list, t])].slice(0, 40) : list.filter((x) => x.toLowerCase() !== t.toLowerCase());
+    await writeDoc('settings', 'main', { factory: { ...f, banned: next } });
+    return add === true ? `The writer will never use "${t}".` : `"${t}" is allowed again.`;
+  });
+}

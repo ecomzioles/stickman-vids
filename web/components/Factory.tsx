@@ -17,3 +17,21 @@ export function DirectionForm({ initial, action }: { initial: string; action: (t
     </form>
   );
 }
+
+export function BanForm({ action }: { action: (t: string, add: boolean) => Promise<ActionResult> }) {
+  const [value, setValue] = useState('');
+  const { run, pending } = useAction(action);
+  const router = useRouter();
+  return (
+    <form className="reply" onSubmit={async (e) => { e.preventDefault(); if (await run(value, true)) { setValue(''); router.refresh(); } }}>
+      <input value={value} onChange={(e) => setValue(e.target.value)} maxLength={60} placeholder="A theme to never use, e.g. clowns" aria-label="Theme to ban" />
+      <button className="btn btn-default" disabled={pending || !value.trim()}>{pending ? <span className="spinner" aria-hidden /> : null}Ban theme</button>
+    </form>
+  );
+}
+
+export function Unban({ theme, action }: { theme: string; action: (t: string, add: boolean) => Promise<ActionResult> }) {
+  const { run, pending } = useAction(action);
+  const router = useRouter();
+  return <span className="tagx">{theme}<button type="button" aria-label={`Allow ${theme} again`} disabled={pending} onClick={async () => { if (await run(theme, false)) router.refresh(); }}>×</button></span>;
+}

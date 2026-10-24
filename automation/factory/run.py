@@ -256,9 +256,11 @@ IDEA_SEEDS = [
 ]
 
 
-def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None):
+def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, banned=None):
     recent = recent or {}
-    pick = lambda pool, used: rng.choice([x for x in pool if x not in used] or pool)
+    banned = [b for b in (banned or []) if isinstance(b, str)][:40]
+    ok = lambda x: not any(b.lower() in x.lower() for b in banned)
+    pick = lambda pool, used: rng.choice([x for x in pool if x not in used and ok(x)] or [x for x in pool if ok(x)] or pool)
     seed = pick(IDEA_SEEDS, recent.get('seeds', []))
     structure = pick(STRUCTURES, recent.get('structures', []))
     hook = pick(HOOK_STYLES, recent.get('hooks', []))
@@ -272,6 +274,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None):
             "an fx at a word anchor, a phone bubble), most scenes have 1-3 sfx cues, and the scary beats use zoomPunch, glitch, lightFlicker, "
             "flashRed, shake or blackout. Use 3-5 different scene kinds and at least 2 named characters besides you.\n"
             f"AVOID these premises, titles and places (already made): {'; '.join(avoid[-80:])}.\n"
+            + (f"NEVER use these themes, banned by the owner: {', '.join(banned)}.\n" if banned else '')
             + (f"The channel owner's direction (follow it, it overrides the setting above): {direction.strip()[:600]}\n" if direction.strip() else '')
             + "Return the JSON object only.")
     meta = {'seed': seed, 'structure': structure, 'hook': hook}
@@ -523,7 +526,7 @@ def main():
             return errs
         for attempt in range(2):
             try:
-                s, model, meta = write_story(w, sysp, avoid, rng, problems, str(cfg.get('direction') or ''), recent)
+                s, model, meta = write_story(w, sysp, avoid, rng, problems, str(cfg.get('direction') or ''), recent, cfg.get('banned'))
                 s['_meta'] = {**meta, 'grade': s['kit'].get('grade'), 'model': model}
                 for k, v in (('seeds', meta['seed']), ('structures', meta['structure']), ('hooks', meta['hook']), ('grades', s['kit'].get('grade'))): recent.setdefault(k, []).append(v)
                 stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
