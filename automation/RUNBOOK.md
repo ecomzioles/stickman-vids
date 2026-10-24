@@ -51,7 +51,8 @@ cd studio && npm ci --no-audit --no-fund && pip install --break-system-packages 
 If doctor fails, fix what it names (it prints the fix) and continue.
 
 ## 0b. Vault slot post (EVERY produce run, before anything else)
-0. If `settings/main.paused` is true, log nothing and stop.
+0. If `settings/main.paused` is true, log nothing and stop. If `settings/main.autopost.enabled` is true and `health/website.lastRun` is under
+   30 minutes old, the website posts: do nothing here (see "Website posting"), and stop.
 1. `select id, data from night.docs where collection='vault' and data->>'status'='scheduled' order by data->>'slotAt'` (held items are skipped).
 2. Due item = the earliest with `slotAt` <= now + 75 min that has no `platforms.instagram.url`. None → go to step 1 (top-up).
 3. YouTube uploads only work early in the UK morning (the shared daily quota is gone by about 09:00 UK), so vault videos reach YouTube in the morning run; never upload them from a slot run.
@@ -192,7 +193,8 @@ Never post the same episode twice. Never post a build that failed QA or used the
 
 
 ## YouTube morning run (fires at 00:02 Pacific, right after YouTube's daily upload quota resets, about 08:02 UK)
-0. VAULT FIRST: `select id, data from night.docs where collection='vault' and data->>'status' in ('scheduled','published') and data ? 'finalUrl' and (data->'platforms'->'youtube'->>'id') is null order by data->>'slotAt'`.
+0. If `settings/main.autopost.enabled` is true and `health/website.lastRun` is under 30 minutes old, the website does the YouTube
+   uploads: stop here. Otherwise, VAULT FIRST: `select id, data from night.docs where collection='vault' and data->>'status' in ('scheduled','published') and data ? 'finalUrl' and (data->'platforms'->'youtube'->>'id') is null order by data->>'slotAt'`.
    For each (oldest slot first): in the workbench download `data.finalUrl` to `/home/user/<id>.mp4`, `upload_local_file` → s3key,
    `YOUTUBE_MULTIPART_UPLOAD_VIDEO` (title/description/tags/categoryId from `data.youtubeMeta`, `privacyStatus: "private"`), then
    if `slotAt` is more than 15 min ahead schedule it: `proxy_execute("PUT", "https://www.googleapis.com/youtube/v3/videos", "youtube", query_params={"part": "status"}, body={"id": VIDEO_ID, "status": {"privacyStatus": "private", "publishAt": "<slotAt ISO UTC>", "selfDeclaredMadeForKids": False}})`,
