@@ -39,7 +39,7 @@ export default async function Connections() {
             <ActionButton action={forgetComposioKey} args={[]} tone="quiet" confirm="Remove the key and turn website posting off?">Remove key</ActionButton></div>
         ) : (
           <>
-            <p className="muted small">Sign in at platform.composio.dev, open Settings, then API Keys, create a key and paste it here. It is checked with Composio before it is saved.</p>
+            <p className="muted small">Sign in at platform.composio.dev, open your project, then Settings, then API Keys. Create a key (it starts with ak_) and paste it here. It is checked with Composio before it is saved.</p>
             <KeyForm action={saveComposioKey} />
           </>
         )}

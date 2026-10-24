@@ -224,7 +224,11 @@ export async function saveComposioKey(key: unknown): Promise<ActionResult> {
     const k = text(key, 'API key', 200);
     if (!/^[A-Za-z0-9_\-.]{12,200}$/.test(k)) throw new ValidationError('That does not look like a Composio API key');
     const { listAccounts } = await import('@/lib/composio');
-    try { await listAccounts(k, ['instagram']); } catch (e) { throw new ValidationError(`Composio rejected the key: ${(e as Error).message}`); }
+    try { await listAccounts(k, ['instagram']); } catch (e) {
+      const hint = /^ak_/.test(k) ? 'Check it was copied in full, or create a fresh one.'
+        : 'This is not a project API key. On platform.composio.dev open your project, then Settings, then API Keys, and create a key that starts with ak_.';
+      throw new ValidationError(`Composio rejected the key. ${hint}`);
+    }
     const { callRpc } = await import('@/lib/db');
     await callRpc('night_secret_set', { p_key: 'composio_api_key', p_value: k });
     return 'Key saved. Pick your accounts below.';
