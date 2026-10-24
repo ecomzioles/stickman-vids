@@ -103,7 +103,7 @@ export default async function Factory() {
             </div>
           ))}
         </div>
-        <p className="hint">Violet = made by the robot writer · grey = made earlier by the studio.</p>
+        <p className="hint">Amber = made by the robot writer · grey = made earlier by the studio.</p>
       </section>
 
       {made.length > 0 && (

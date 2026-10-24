@@ -10,8 +10,7 @@ export function Growth({ points }: { points: { t: number; v: number }[] }) {
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Views grew from ${vmin} to ${vmax}`}>
       <defs>
-        <linearGradient id="sparkLine" x1="0" x2="1"><stop offset="0" stopColor="#7CF3FF" /><stop offset=".6" stopColor="#A78BFA" /><stop offset="1" stopColor="#FF5C9A" /></linearGradient>
-        <linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#7CF3FF" stopOpacity=".28" /><stop offset="1" stopColor="#7CF3FF" stopOpacity="0" /></linearGradient>
+                <linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#E9A23B" stopOpacity=".16" /><stop offset="1" stopColor="#E9A23B" stopOpacity="0" /></linearGradient>
       </defs>
       <path className="area" d={`${line} L${x(last.t).toFixed(1)},${H} L${x(t0).toFixed(1)},${H} Z`} />
       <path className="line" d={line} vectorEffect="non-scaling-stroke" />
