@@ -239,9 +239,10 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
 
   // ---------------- contact sheet + stills
   const sheetDir = path.join(outDir, 'qa_sheet');
-  const every = Array.from({ length: Math.floor(tl.totalFrames / (3 * tl.fps)) + 1 }, (_, i) => i * 3 * tl.fps);
+  // one frame every 3 s; never past the last frame (a length that is an exact multiple of 3 s used to ask for one too many)
+  const every = Array.from({ length: Math.floor(tl.totalFrames / (3 * tl.fps)) + 1 }, (_, i) => i * 3 * tl.fps).filter(f => f < tl.totalFrames - 1);
   const sm = extractFrames(final, every, sheetDir);
-  await contactSheet([...sm.values()], path.join(outDir, 'contact.png'), 6);
+  await contactSheet([...sm.values()].filter(f => existsSync(f)), path.join(outDir, 'contact.png'), 6);
   const stillDir = path.join(outDir, 'stills'); mkdirSync(stillDir, { recursive: true });
   tl.scenes.forEach((s, i) => { const f = fm.get(hudSamples[i]); if (f) execFileSync(ffmpeg(), ['-v', 'error', '-y', '-i', f, path.join(stillDir, `${String(i).padStart(2, '0')}-${s.id}.png`)]); });
 
