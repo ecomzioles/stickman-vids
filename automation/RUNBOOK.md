@@ -275,6 +275,16 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
    the machine awake so the renders finish instead of dying when the session goes idle.
 4b. Items with `fullFilePending: true` (scheduled, preview only): once the slot is within 5 days, upload `studio/out/<id>/post.mp4`
    as post.mp4, set `finalUrl`, and remove `fullFilePending`. Never let a slot arrive without a finalUrl.
+4c. Storage clean-up (every check run). A full file is only needed until the video is live on BOTH Instagram and YouTube.
+   For each `vault` item with status `published`, a `finalUrl`, an Instagram id and `platforms.youtube.status` = `public`:
+   delete its post.mp4 in the workbench
+   `requests.delete(".../storage/v1/object/videos", json={"prefixes":["hf-u9Kq4mZ2vT7xR3pL/<id>/post.mp4"]}, headers={"apikey":ANON,"Authorization":"Bearer "+ANON})`
+   (the response lists what was deleted), then `night.put('vault','<id>', {"finalUrl": null, "fullFileDeleted": true}, true)`.
+   Keep preview.mp4 and poster.jpg: the dashboard plays them for posted videos too.
+   Before uploading, re-encode any post.mp4 over 15 MB with the current settings (studio/scripts/preview.ts: x264 slow, crf 28,
+   maxrate 1.6M, aac 96k) and check `ssim` >= 0.98 against final.mp4; flat stickman art loses nothing visible.
+   Put the bucket total (`select sum((metadata->>'size')::bigint) from storage.objects where bucket_id='videos'`) into
+   `health/main.storageMb`; above 850 MB upload previews only and say so in the night.log line.
 5. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
 6. Scripts on the dashboard: after any episode file changes, run `python3 automation/web_scripts.py`, commit web/lib/scripts.json
    and redeploy the dashboard (Vercel create_deployment, see the deploy notes) so the Script panel stays current.
