@@ -261,3 +261,15 @@ select.input { height: 36px; }
 .filters { display: flex; gap: 6px; flex-wrap: wrap; }
 .filters a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; color: var(--muted); }
 .filters a[aria-current='true'] { color: var(--text); border-color: var(--accent); }
+
+/* daily videos: slot grid */
+.fac-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.fac-day { display: flex; flex-direction: column; gap: 6px; }
+.fac-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); min-height: 52px; }
+.fac-cell a { color: inherit; text-decoration: none; }
+.fac-robot { border-color: rgba(233, 162, 59, 0.55); background: rgba(233, 162, 59, 0.07); }
+.fac-hand { background: rgba(255, 255, 255, 0.03); }
+.fac-free { border-style: dashed; }
+.fac-past { opacity: 0.45; }
+@media (max-width: 760px) { .fac-grid { grid-template-columns: 1fr 1fr; } }
+.mono { font-family: var(--font-plex), monospace; font-size: 12px; }

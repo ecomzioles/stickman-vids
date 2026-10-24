@@ -217,7 +217,14 @@ export async function logout(): Promise<void> {
 
 /* ---------------------------------------------------------------- website posting (direct Composio, no Claude) */
 
-const CONNECT_RETURN = 'https://hushfloor-ledger.vercel.app/connections';
+// the sign-in returns to this same site (worked out from the request, so the address is not written in the code)
+async function connectReturn(): Promise<string> {
+  const { headers } = await import('next/headers');
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? '';
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) throw new ValidationError('Could not work out this site address');
+  return `${host.startsWith('localhost') ? 'http' : 'https'}://${host}/connections`;
+}
 
 export async function saveComposioKey(key: unknown): Promise<ActionResult> {
   return run(async () => {
@@ -287,7 +294,7 @@ export async function connectPlatform(platform: unknown): Promise<ActionResult> 
     if (platform !== 'instagram' && platform !== 'youtube' && platform !== 'tiktok') throw new ValidationError('Unknown platform');
     const { composioKey, connectLink } = await import('@/lib/composio');
     const key = await composioKey(); if (!key) throw new ValidationError('Save your Composio key first');
-    try { return await connectLink(key, platform, CONNECT_RETURN); } catch (e) { throw new ValidationError(`Composio could not make a sign-in link: ${(e as Error).message}`); }
+    try { return await connectLink(key, platform, await connectReturn()); } catch (e) { throw new ValidationError(`Composio could not make a sign-in link: ${(e as Error).message}`); }
   });
 }
 
@@ -340,5 +347,15 @@ export async function setFactory(on: unknown, perDay: unknown): Promise<ActionRe
     if (![2, 4, 6].includes(n)) throw new ValidationError('Pick 2, 4 or 6 videos a day (an even number: every story has two parts)');
     await writeDoc('settings', 'main', { factory: { ...f, enabled: on === true, perDay: n } });
     return on === true ? `Daily videos on: up to ${n} new videos every night.` : 'Daily videos off.';
+  });
+}
+
+export async function saveFactoryDirection(t: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const v = typeof t === 'string' ? t.trim().slice(0, 600) : '';
+    const { data } = await loadAll();
+    const f = (data.settings.find((d) => d.id === 'main')?.data as any)?.factory ?? {};
+    await writeDoc('settings', 'main', { factory: { ...f, direction: v } });
+    return v ? 'Saved. Tonight\'s stories follow it.' : 'Cleared. The writer chooses.';
   });
 }

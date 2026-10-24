@@ -232,11 +232,12 @@ IDEA_SEEDS = [
 ]
 
 
-def write_story(w, sysp, avoid, rng, problems_cb):
+def write_story(w, sysp, avoid, rng, problems_cb, direction=''):
     seed = rng.choice(IDEA_SEEDS)
     user = (f"Write one new two-part horror story. Possible starting point (use it or ignore it): {seed}.\n"
             f"AVOID these premises, titles and places (already made): {'; '.join(avoid[-80:])}.\n"
-            "Return the JSON object only.")
+            + (f"The channel owner's direction (follow it): {direction.strip()[:600]}\n" if direction.strip() else '')
+            + "Return the JSON object only.")
     contents = [{'role': 'user', 'parts': [{'text': user}]}]
     text, model = w.ask(sysp, contents)
     story = parse_json(text)
@@ -460,7 +461,7 @@ def main():
             return errs
         for attempt in range(2):
             try:
-                s, model = write_story(w, sysp, avoid, rng, problems)
+                s, model = write_story(w, sysp, avoid, rng, problems, str(cfg.get('direction') or ''))
                 stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
             except Exception as e:
                 log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')

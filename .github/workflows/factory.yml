@@ -63,10 +63,13 @@ jobs:
           cd studio && npm ci --no-audit --no-fund
 
       - name: Make videos
+        env:
+          IN_COUNT: ${{ github.event.inputs.count }}
+          IN_TEST: ${{ github.event.inputs.test }}
         run: |
           ARGS=""
-          if [ -n "${{ github.event.inputs.count }}" ]; then ARGS="--count=${{ github.event.inputs.count }} --force"; fi
-          if [ -n "${{ github.event.inputs.test }}" ]; then ARGS="--test=${{ github.event.inputs.test }}"; fi
+          if [[ "$IN_COUNT" =~ ^[0-9]{1,2}$ ]]; then ARGS="--count=$IN_COUNT --force"; fi
+          if [[ "$IN_TEST" =~ ^[a-z0-9-]{3,20}$ ]]; then ARGS="--test=$IN_TEST"; fi
           python3 -u automation/factory/run.py $ARGS
 
       - name: Keep the logs
