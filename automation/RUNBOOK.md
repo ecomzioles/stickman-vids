@@ -330,3 +330,10 @@ repo: "stickman-vids", ref: "claude/friendly-franklin-x3rojl", sha: "<pushed com
   `factory` function: actions `sign` (signed upload URLs), `delete`, `put`, `log`, `config`; header `x-factory-key`
   (night.secrets factory_key) for the website/Claude. From SQL: `net.http_post(url := '<project>/functions/v1/factory', headers := jsonb_build_object('x-factory-key', (select value from night.secrets where key='factory_key'), 'Content-Type','application/json'), body := ...)`.
 - Claude: do not write stories into the factory's slots. Check `health/factory` in the hourly check; report failures.
+
+## WEBSITE ENGAGEMENT (no Claude)
+- `/api/engage` (pg_cron `hushfloor-engage`, every 10 min) answers new comments on the newest 10 posts with Gemini in the channel
+  voice, counts poll votes, and refreshes stats hourly (`web/lib/engage.ts`, test: `npx tsx scripts/engage-e2e.ts`).
+  Spam/abuse/self-promo are never answered; sensitive comments go to Needs me. Status: `health/engage`.
+- Claude's slot run and YouTube morning run are DISABLED (the website posts). The hourly check may still run: it must not post or
+  reply when `autopost.enabled` is true; it only reports problems from health/website, health/engage and health/factory.

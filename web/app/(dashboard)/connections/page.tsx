@@ -12,6 +12,7 @@ export default async function Connections() {
   const s = (data.settings.find((d) => d.id === 'main')?.data ?? {}) as any;
   const ap = s.autopost ?? {};
   const health = (data.health.find((d) => d.id === 'website')?.data ?? null) as any;
+  const eng = (data.health.find((d) => d.id === 'engage')?.data ?? null) as any;
   const key = await composioKey();
 
   let accounts: Account[] = [], listError = '';
@@ -25,13 +26,14 @@ export default async function Connections() {
       <div className="page-head"><h1>Website posting</h1></div>
       <section className="card stack">
         <div className="card-head"><h2>How it works</h2><span className={`chip ${ap.enabled ? 'chip-scheduled' : 'chip-held'}`}>{ap.enabled ? 'On' : 'Off'}</span></div>
-        <p className="muted">When this is on, this website posts every video itself at its slot through your own Composio account: Instagram Reels with the seed comment, YouTube going public, the morning YouTube uploads, TikTok, and storage clean-up. A database timer wakes it every 5 minutes. Claude is not involved and uses none of your Claude usage.</p>
+        <p className="muted">When this is on, this website posts every video itself at its slot through your own Composio account: Instagram Reels with the seed comment, YouTube going public, the morning YouTube uploads, TikTok, and storage clean-up. A database timer wakes it every 5 minutes. Every 10 minutes it also answers new comments in the channel voice with your free Gemini key (never spam, never anything sensitive) and refreshes the stats every hour. Claude is not involved and uses none of your Claude usage.</p>
         <div className="slots">
           {ap.enabled
             ? <ActionButton action={setWebsitePosting} args={[false]} tone="danger" confirm="Turn website posting off?">Turn off</ActionButton>
             : <ActionButton action={setWebsitePosting} args={[true]} tone="primary" disabled={!ready}>Turn on website posting</ActionButton>}
           {key && <ActionButton action={runPostingNow} args={[]} tone="default">Check now</ActionButton>}
         </div>
+        {eng?.lastRun ? <p className="hint">Replies &amp; stats: last run {time(eng.lastRun)}{eng.did?.length ? ` · ${eng.did.join(' · ')}` : ' · no new comments'}{eng.lastStats ? ` · stats refreshed ${time(eng.lastStats)}` : ''}{eng.errors?.length ? ` · problems: ${eng.errors.join(' · ')}` : ''}</p> : null}
         {health?.lastRun ? <p className="hint">Last check {time(health.lastRun)}{health.did?.length ? ` · ${health.did.join(' · ')}` : ' · nothing was due'}{health.errors?.length ? ` · problems: ${health.errors.join(' · ')}` : ''}</p> : null}
       </section>
 
