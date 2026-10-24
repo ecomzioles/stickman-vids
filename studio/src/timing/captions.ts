@@ -76,6 +76,8 @@ export function buildChunks(all: TokTiming[], o: ChunkOpts, sceneEndFrame: Recor
     else if (next && next.sceneId === cur.sceneId) to = Math.min(to, next.fromFrame);
     to = Math.min(to, sceneEndFrame[cur.sceneId] ?? to);
     cur.toFrame = Math.max(to, cur.fromFrame + o.minFrames);
+    // two chunks aligned to the same frame: give this one a frame and start the next one after it (QA C6)
+    if (next && next.fromFrame <= cur.fromFrame) next.fromFrame = cur.fromFrame + 1;
     if (next && cur.toFrame > next.fromFrame) cur.toFrame = Math.max(next.fromFrame, cur.fromFrame + 1);
     // the minimum display time must never carry a caption past its own scene (QA C5)
     const end = sceneEndFrame[cur.sceneId];
