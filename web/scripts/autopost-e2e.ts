@@ -55,7 +55,7 @@ http.createServer(async (req, res) => {
   }
   send(res, 404, { error: { message: 'no route ' + u.pathname } });
 }).listen(PORT, async () => {
-  const { runAutopost } = await import('../lib/autopost.ts');
+  const { runAutopost } = await import('../lib/autopost');
   for (const [i, dt] of [0, 5, 10, 15, 20].entries()) {
     const r = await runAutopost(T + dt * 60_000);
     console.log(`tick ${i + 1} (+${dt} min):`, JSON.stringify({ did: r.did, errors: r.errors, skipped: r.skipped }));
