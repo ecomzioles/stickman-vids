@@ -11,6 +11,10 @@ on:
         description: 'How many videos (even number; blank = the dashboard setting)'
         required: false
         default: ''
+      test:
+        description: 'Render test only: an episode id to voice and render (nothing is uploaded)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -62,6 +66,7 @@ jobs:
         run: |
           ARGS=""
           if [ -n "${{ github.event.inputs.count }}" ]; then ARGS="--count=${{ github.event.inputs.count }} --force"; fi
+          if [ -n "${{ github.event.inputs.test }}" ]; then ARGS="--test=${{ github.event.inputs.test }}"; fi
           python3 -u automation/factory/run.py $ARGS
 
       - name: Keep the logs

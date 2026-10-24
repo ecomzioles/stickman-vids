@@ -408,8 +408,18 @@ def next_slot_after(cfg, t):
     return t + datetime.timedelta(days=1)
 
 
+def render_test(eid):
+    """Voice + render one committed episode on this machine and report the minutes (nothing is uploaded)."""
+    t = time.time(); why = produce(eid)
+    mins = round((time.time() - t) / 60, 1)
+    say(f'RENDER TEST {eid}: {"ok" if not why else why} in {mins} min on {os.cpu_count()} cores')
+    return 0 if not why else 1
+
+
 def main():
     t0 = time.time()
+    test = next((a.split('=')[1] for a in sys.argv if a.startswith('--test=')), None)
+    if test: return render_test(test)
     conf = gw('config')
     cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
     if not cfg.get('enabled', True) and '--force' not in sys.argv:
