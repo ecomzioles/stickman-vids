@@ -36,7 +36,7 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
           <div className="actions">
             {req
               ? <ActionButton action={cancelRequest} args={[req.id, id]} tone="default">Cancel post now</ActionButton>
-              : <ActionButton action={postNow} args={[id]} tone="primary" disabled={!v.previewUrl} title={v.previewUrl ? undefined : 'Available once it has been rendered'} confirm={`Post "${v.title}" at the next check (${time(nextCheckAt(now))})?`}>Post now</ActionButton>}
+              : <ActionButton action={postNow} args={[id]} tone="primary" disabled={!v.previewUrl} title={v.previewUrl ? undefined : 'Available once it has been rendered'} confirm={`Post "${v.title}" to Instagram and YouTube right now?`}>Post now</ActionButton>}
             {v.status === 'held'
               ? <ActionButton action={setHold} args={[id, false]}>Release hold</ActionButton>
               : <ActionButton action={setHold} args={[id, true]}>Hold</ActionButton>}

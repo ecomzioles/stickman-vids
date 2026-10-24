@@ -58,7 +58,7 @@ export default async function Overview() {
                 <div><div className="eyebrow">{episodeLabel(next)}</div><h3 className="title">{next.title}</h3></div>
                 {next.synopsis && <p className="muted">{next.synopsis}</p>}
                 <div className="actions">
-                  {nextReq ? <span className="chip chip-posting">Queued, posts at {time(nextCheckAt(now))}</span> : <ActionButton action={postNow} args={[next.id]} tone="primary" confirm={`Post "${next.title}" at the next check instead of waiting for its slot?`}>Post now</ActionButton>}
+                  {nextReq ? <span className="chip chip-posting">Queued, posts at {time(nextCheckAt(now))}</span> : <ActionButton action={postNow} args={[next.id]} tone="primary" confirm={`Post "${next.title}" to Instagram and YouTube right now?`}>Post now</ActionButton>}
                   <Link className="btn btn-default" href={`/upcoming/${next.id}`}>Open</Link>
                 </div>
               </div>

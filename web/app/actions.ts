@@ -55,12 +55,22 @@ export async function postNow(vaultId: unknown): Promise<ActionResult> {
   return run(async () => {
     if (!isId(vaultId)) throw new ValidationError('Unknown video');
     const { data } = await loadAll();
-    if (!upcoming(data).some((v) => v.id === vaultId)) throw new ValidationError('That video is not waiting to post');
-    if (requestFor(data, vaultId)) return 'Already queued to post.';
-    const id = newId('req');
-    await writeDoc('requests', id, { type: 'post_now', vaultId, status: 'pending', createdAt: Date.now() }, false);
-    await writeDoc('vault', vaultId, { postNowRequest: id });
-    return `Queued. ${pickup()}`;
+    const v = data.vault.find((d) => d.id === vaultId)?.data as any;
+    if (!v || !upcoming(data).some((x) => x.id === vaultId)) throw new ValidationError('That video is not waiting to post');
+    if (!v.finalUrl) throw new ValidationError('That video is not uploaded yet, so it cannot post');
+    const now = Date.now();
+    // the website posts it itself: make it due right now and start the upload in this same click
+    await writeDoc('vault', vaultId, { slotAt: now - 1000, postNowAt: now, hold: false, postNowRequest: null });
+    const old = requestFor(data, vaultId);
+    if (old) await writeDoc('requests', old.id, { status: 'done', doneAt: now, result: 'posted by the website' }).catch(() => undefined);
+    const { runAutopost } = await import('@/lib/autopost');
+    const r = await runAutopost(now).catch(() => null);
+    const started = r?.did?.some((d) => d.startsWith(`${vaultId} `));
+    const err = r?.errors?.find((e) => e.startsWith(`${vaultId} `));
+    if (err) throw new ValidationError(`Instagram refused it: ${err.replace(`${vaultId} `, '')}`);
+    return started
+      ? 'Posting now. Instagram takes about a minute to process a Reel, then it goes live by itself (usually within 2 minutes).'
+      : 'Posting now. It goes live within about 2 minutes.';
   });
 }
 
