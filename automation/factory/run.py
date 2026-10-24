@@ -220,7 +220,31 @@ TWO EXAMPLE STORIES THAT WORKED (match this quality, structure and JSON shape; d
 """
 
 
+STRUCTURES = [
+    'a slow-burn haunting that escalates in three set pieces', 'told through a phone: texts, a voicemail and a photo that is wrong',
+    'a 999 / emergency call that is not what it seems', 'a time loop: the same minute keeps repeating with one detail changed',
+    'an unreliable narrator: the twist is about "you"', 'a creature hunt in the open: hide, run, be seen',
+    'someone in the story is not who they say they are', 'a cursed object that changes hands', 'a job with strict instructions that start to break',
+    'a home invasion by something that is not human', 'a missing person who keeps calling', 'a dare that goes wrong',
+    'sleep paralysis: the figure in the corner moves closer each night', 'a countdown to a time something arrives',
+    'a broadcast (radio / TV) speaking directly to you', 'a doppelganger: you see yourself somewhere you are not',
+]
+HOOK_STYLES = [
+    'an impossible fact stated flatly ("Bed four has been empty for eleven years.")', 'a wrong number ("There are thirteen steps. There used to be twelve.")',
+    'a message from someone who cannot send it ("My dead brother texted me at 2:14.")', 'a countdown ("At 3:07 it knocks for the last time.")',
+    'a broken rule of daily life ("The night bus has never stopped here before.")', 'a confession ("I let her in. That was my mistake.")',
+    'a sound at the wrong time ("The baby monitor laughed at one.")', 'a place that should not exist ("Our flat has a ninth room tonight.")',
+]
 IDEA_SEEDS = [
+    'a petrol station kiosk at 3 AM', 'an ice rink after closing', 'a ski lift stuck at night', 'a sleeper train', 'a ferry in fog',
+    'a 24-hour launderette', 'an old cinema projection booth', 'a farmhouse in a storm', 'a school residential trip', 'a lakeside cabin',
+    'a hospital that closed years ago', 'a care home night shift', 'a radio station night show', 'a museum night guard', 'a night bus',
+    'a multi-storey car park', 'a caravan park in winter', 'an underground station after the last train', 'a lighthouse', 'a corn maze',
+    'a babysitting job', 'a sleepover dare', 'a camping trip', 'a power cut in a tower block', 'a motorway service station',
+    'a church crypt', 'a frozen lake', 'a moving-day house', 'a storm drain', 'a fishing boat at night', 'a hotel night porter',
+    'a grandparent\'s farmhouse', 'a scout hut', 'a recording studio', 'a ghost-tour that goes wrong', 'a supermarket night shift',
+    'a hospital car park', 'a theme park after closing', 'a quarry swimming spot', 'a delivery driver\'s last drop', 'a village fete at night',
+
     'a night bus that keeps stopping at a stop that is not on the map', 'a lighthouse keeper\'s logbook', 'a snowed-in mountain cabin',
     'a care home on the night shift', 'a motorway service station at 3 AM', 'a lift that goes to a floor that does not exist',
     'a school residential trip', 'a ferry crossing in fog', 'a hotel night porter', 'a lake house with a dock', 'a farm in a storm',
@@ -232,12 +256,25 @@ IDEA_SEEDS = [
 ]
 
 
-def write_story(w, sysp, avoid, rng, problems_cb, direction=''):
-    seed = rng.choice(IDEA_SEEDS)
-    user = (f"Write one new two-part horror story. Possible starting point (use it or ignore it): {seed}.\n"
+def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None):
+    recent = recent or {}
+    pick = lambda pool, used: rng.choice([x for x in pool if x not in used] or pool)
+    seed = pick(IDEA_SEEDS, recent.get('seeds', []))
+    structure = pick(STRUCTURES, recent.get('structures', []))
+    hook = pick(HOOK_STYLES, recent.get('hooks', []))
+    avoid_grades = recent.get('grades', [])[-3:]
+    user = (f"Write one new two-part horror story.\n"
+            f"- Setting to build it around: {seed}.\n"
+            f"- Story shape: {structure}.\n"
+            f"- Hook style for Part 1's first sentence: {hook}. Make it fresh, not a copy of the example.\n"
+            f"- Do NOT use these kit grades (used by the last stories): {', '.join(avoid_grades) or 'none'}. Pick a bed and sting that fit the setting.\n"
+            "- Make it look alive: every scene has at least one visible change after it starts (a character poseTo/poseAt, appearAt or vanishAt, "
+            "an fx at a word anchor, a phone bubble), most scenes have 1-3 sfx cues, and the scary beats use zoomPunch, glitch, lightFlicker, "
+            "flashRed, shake or blackout. Use 3-5 different scene kinds and at least 2 named characters besides you.\n"
             f"AVOID these premises, titles and places (already made): {'; '.join(avoid[-80:])}.\n"
-            + (f"The channel owner's direction (follow it): {direction.strip()[:600]}\n" if direction.strip() else '')
+            + (f"The channel owner's direction (follow it, it overrides the setting above): {direction.strip()[:600]}\n" if direction.strip() else '')
             + "Return the JSON object only.")
+    meta = {'seed': seed, 'structure': structure, 'hook': hook}
     contents = [{'role': 'user', 'parts': [{'text': user}]}]
     text, model = w.ask(sysp, contents)
     story = parse_json(text)
@@ -251,7 +288,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction=''):
     story = parse_json(text)
     for rnd in range(4):
         errs = problems_cb(story)
-        if not errs: return story, model
+        if not errs: return story, model, meta
         say(f'  validator round {rnd + 1}: {len(errs)} problems; first: {errs[0][:160]}')
         contents += [{'role': 'model', 'parts': [{'text': json.dumps(story, ensure_ascii=False)}]},
                      {'role': 'user', 'parts': [{'text': 'The validator rejected it:\n- ' + '\n- '.join(errs[:30]) +
@@ -260,7 +297,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction=''):
         story = parse_json(text)
     errs = problems_cb(story)
     if errs: raise RuntimeError('story still invalid: ' + ' | '.join(errs[:4]))
-    return story, model
+    return story, model, meta
 
 
 # ------------------------------------------------------------------ episodes
@@ -280,8 +317,28 @@ def text_when(a, b):
     return f"tomorrow at {b:%H:%M}"
 
 
-def clean_scene(s):
-    s = {k: v for k, v in s.items() if k not in ('id', 'rehook', 'ruleChip', 'payoff', 'knock')}
+POSE_TO = ['lookUp', 'coverMouth', 'hunch', 'reachForward', 'crouchHide', 'coverFace']
+FX_FILL = ['vignettePulse', 'lightFlicker', 'zoomPunch', 'glitch']
+
+
+def add_motion(s, i):
+    """Every scene moves: if the writer gave no visible change, add a pose change or a light effect partway in."""
+    words = len(re.findall(r"[A-Za-z0-9']+", s.get('vo', '')))
+    if words < 6 or s.get('scene') == 'black': return s
+    mid = f"w{max(2, min(words - 1, words // 2))}"
+    chars = s.get('chars') or []
+    moving = any(c.get('poseTo') or c.get('appearAt') or c.get('vanishAt') for c in chars) or any((f.get('at') or 'start') != 'start' for f in s.get('fx') or [])
+    if moving or (s.get('phone') or {}).get('thread'): return s
+    you = next((c for c in chars if c.get('id') == 'you'), None)
+    if you and not you.get('poseTo'):
+        you['poseTo'] = POSE_TO[i % len(POSE_TO)]; you['poseAt'] = mid
+    else:
+        s.setdefault('fx', []).append({'name': FX_FILL[i % len(FX_FILL)], 'at': mid})
+    return s
+
+
+def clean_scene(s, i=0):
+    s = add_motion({k: v for k, v in s.items() if k not in ('id', 'rehook', 'ruleChip', 'payoff', 'knock')}, i)
     kind, vo, clock = s.pop('scene', 'black'), s.pop('vo', ''), str(s.pop('clock', '1:00'))
     rest = []
     if s.pop('nochar', False): rest.append({'nochar': True})
@@ -303,7 +360,7 @@ def build_eps(story, plan, night0):
         teaser = f"{spoken_when(a, b)}, you find out {story['reveal'].rstrip('.')}." if i == 0 else f"{spoken_when(b, c)}, you find out {nxt.rstrip('.')}."
         pl = part['poll']
         pl['a']['color'], pl['b']['color'] = 'blue', 'orange'
-        lib.build(eid, ser, part.get('pattern', 'wrongDetail'), [clean_scene(s) for s in part['scenes']], pl, teaser)
+        lib.build(eid, ser, part.get('pattern', 'wrongDetail'), [clean_scene(dict(sc), k) for k, sc in enumerate(part['scenes'])], pl, teaser)
         ids.append(eid)
     return ids
 
@@ -342,7 +399,7 @@ def produce(eid):
             mp = os.path.join(out, 'meta.json'); mt = json.load(open(mp)); mt['publishable'] = True; json.dump(mt, open(mp, 'w'), indent=1)
         else:
             return 'build failed: ' + o[-400:]
-    rc, o = run(['npx', 'tsx', 'scripts/preview.ts', eid], 900)
+    rc, o = run(['npx', 'tsx', 'scripts/preview.ts', eid], 900, env={'POST_ONLY': '1'})
     if rc != 0 or not os.path.exists(os.path.join(out, 'post.mp4')): return 'post file failed: ' + o[-300:]
     rc, o = run(['npx', 'tsx', 'scripts/publish-prep.ts', f'episodes/{eid}.json'], 300)
     if rc != 0: return 'publish-prep failed: ' + o[-300:]
@@ -375,7 +432,7 @@ def vault_doc(eid, story, part, slot, next_slot, is_last_known):
     B = PUBLIC + PREFIX + eid
     return {'status': 'scheduled', 'slotAt': int(slot.timestamp() * 1000), 'part': part, 'night': ep['series']['night'], 'style': ep['series']['style'],
             'title': ep['hook']['screen'].rstrip('.'), 'arcTag': story['tag'], 'teaser': ep['teaser']['vo'], 'creature': False, 'format': 'horror',
-            'episodeId': eid, 'factory': True, 'createdAt': int(time.time() * 1000),
+            'episodeId': eid, 'factory': True, 'factoryMeta': story.get('_meta'), 'createdAt': int(time.time() * 1000),
             'previewUrl': B + '/post.mp4', 'finalUrl': B + '/post.mp4', 'posterUrl': B + '/poster.jpg',
             'instagram': {'caption': cap, 'share_to_feed': True, 'thumbOffsetMs': p['instagram'].get('thumb_offset')},
             'youtubeMeta': {'title': y['title'], 'description': desc, 'tags': y['tags'], 'categoryId': y['categoryId']},
@@ -443,6 +500,11 @@ def main():
 
     avoid = sorted({str(v.get('arcTag')) for v in vault if v.get('arcTag')} | {str(v.get('title')) for v in vault if v.get('title') and v.get('part') == 1})
     rng = random.Random(int(time.time()))
+    recent = {'seeds': [], 'structures': [], 'hooks': [], 'grades': []}
+    for v in sorted([v for v in vault if v.get('factoryMeta') and v.get('part') == 1], key=lambda v: v.get('slotAt') or 0)[-12:]:
+        m = v['factoryMeta']
+        for k, f in (('seeds', 'seed'), ('structures', 'structure'), ('hooks', 'hook'), ('grades', 'grade')):
+            if m.get(f): recent[k].append(m[f])
     w = Writer(key, cfg.get('model'))
     sysp = system_prompt()
 
@@ -461,7 +523,9 @@ def main():
             return errs
         for attempt in range(2):
             try:
-                s, model = write_story(w, sysp, avoid, rng, problems, str(cfg.get('direction') or ''))
+                s, model, meta = write_story(w, sysp, avoid, rng, problems, str(cfg.get('direction') or ''), recent)
+                s['_meta'] = {**meta, 'grade': s['kit'].get('grade'), 'model': model}
+                for k, v in (('seeds', meta['seed']), ('structures', meta['structure']), ('hooks', meta['hook']), ('grades', s['kit'].get('grade'))): recent.setdefault(k, []).append(v)
                 stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
             except Exception as e:
                 log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')

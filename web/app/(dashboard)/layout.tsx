@@ -12,6 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { data, fetchedAt, demo, error } = await loadAll();
   const s = settings(data);
   const queued = openRequests(data).length;
+  const alerts = ((data.health.find((d) => d.id === 'alerts')?.data as any)?.alerts ?? []) as string[];
   const unanswered = comments(data).filter((c) => !c.reply && !c.pendingReply).length;
   return (
     <div className="app">
@@ -29,6 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <TopNav badges={{ '/upcoming': upcoming(data).length, '/comments': unanswered, '/activity': queued }} />
       </header>
       {demo && <div className="banner">Demo data. Connect Supabase to see the live studio.</div>}
+      {!demo && alerts.length > 0 && <div className="banner bad">Needs attention: {alerts.join(' · ')}</div>}
       {error && <div className="banner bad">Could not read the studio database: {error}</div>}
       <main id="content" className="main">{children}</main>
       <Toaster />

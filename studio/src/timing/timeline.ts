@@ -7,6 +7,23 @@ import type { TimedWord } from './align.ts';
 
 const LAMP_SCENES = new Set(['lighthouse', 'lamproom', 'gallery', 'spiral', 'logbook', 'radio']);
 const GLASS_SCENES = new Set(['lamproom', 'gallery']);
+/** When the writer gives no camera move, pick one that suits the shot so no two neighbouring scenes move alike:
+ *  close-ups push in, phones stay steady, places pan, creep or pull out in turn. */
+const PLACE_CAMS = ['panRight', 'creep', 'pullOut', 'panLeft', 'slowPush', 'creep'] as const;
+function autoCam(s: { scene: string; rehook?: boolean }, i: number): string {
+  if (s.scene === 'black') return 'static';
+  if (s.scene.startsWith('phone.') || s.scene === 'split') return 'slowPush';
+  if (s.scene === 'face' || s.scene === 'hand' || s.rehook) return 'pushIn';
+  if (i === 0) return 'creep';
+  return PLACE_CAMS[i % PLACE_CAMS.length];
+}
+/** Time jumps dip to black, re-hooks whip; everything else cuts. */
+function autoTransition(s: { clockReason?: string; rehook?: boolean; scene: string }): 'cut' | 'fade' | 'dip' | 'whip' {
+  if (s.clockReason) return 'dip';
+  if (s.rehook) return 'whip';
+  return 'cut';
+}
+
 export interface Bubble { dir: 'in' | 'out'; text?: string; photo?: string; typing?: boolean; time?: string; at?: string }
 export interface KnockHit { text: string; at?: string }
 export interface SfxSpec { cue: string; at?: string; gainDb?: number ; duckBefore?: number }
@@ -124,8 +141,8 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
     return {
       id: s.id, scene: s.scene, from, dur: to - from, clock: s.clock,
       clockChanged: i > 0 && s.clock !== prev, clockFlash: !!s.clockFlash,
-      hud: s.hud ?? defaultHud(s.scene), accent: s.accent ?? ACCENT_DEFAULT, cam: s.cam ?? 'slowPush',
-      transition: i === 0 ? 'cut' : (s.transition ?? 'cut'),
+      hud: s.hud ?? defaultHud(s.scene), accent: s.accent ?? ACCENT_DEFAULT, cam: s.cam ?? autoCam(s, i),
+      transition: i === 0 ? 'cut' : (s.transition ?? autoTransition(s)),
       wordFrames: blockWords(i).map(w => Math.max(from, Math.min(to - 1, Math.round(w.start * fps)))),
       spec: s,
     };

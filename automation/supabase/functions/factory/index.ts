@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       case 'config': {
         const docs = await rpc<any[]>('night_factory_read', { p_collections: ['vault', 'settings', 'posts'] });
         const settings = docs.find((d) => d.collection === 'settings' && d.id === 'main')?.data ?? {};
-        const vault = docs.filter((d) => d.collection === 'vault').map((d) => ({ id: d.id, status: d.data.status, slotAt: d.data.slotAt, night: d.data.night, part: d.data.part, arcTag: d.data.arcTag, title: d.data.title, teaser: d.data.teaser, format: d.data.format, factory: d.data.factory ?? false }));
+        const vault = docs.filter((d) => d.collection === 'vault').map((d) => ({ id: d.id, status: d.data.status, slotAt: d.data.slotAt, night: d.data.night, part: d.data.part, arcTag: d.data.arcTag, title: d.data.title, teaser: d.data.teaser, format: d.data.format, factory: d.data.factory ?? false, factoryMeta: d.data.factoryMeta ?? null }));
         const posted = docs.filter((d) => d.collection === 'posts').map((d) => d.id);
         return json({ caller, factory: settings.factory ?? {}, vault, posted, gemini: caller === 'github' ? await rpc<string | null>('night_factory_secret', { p_key: 'gemini_api_key' }) : undefined });
       }
