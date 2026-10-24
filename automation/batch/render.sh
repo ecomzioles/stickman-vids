@@ -14,6 +14,8 @@ for e in "$@"; do
       if npx tsx scripts/qa.ts out/$e 2>&1 | grep -q "^0 errors"; then python3 -c "import json;p='out/$e/meta.json';m=json.load(open(p));m['publishable']=True;json.dump(m,open(p,'w'),indent=1)"; rm -f out/$e/error.json; echo "$e fixed by re-mux, QA 0 errors" >> $L; else echo "$e STILL FAILING QA" >> $L; fi
     fi
   fi
-  npx tsx scripts/preview.ts $e > out/$e.preview.log 2>&1; echo "$e preview $? $(date -u +%T)" >> $L
+  npx tsx scripts/preview.ts $e > out/$e.preview.log 2>&1; rc=$?; echo "$e preview $rc $(date -u +%T)" >> $L
+  # free disk: QA frames, stills, the raw mix and the silent picture are not needed once post.mp4 exists
+  [ $rc -eq 0 ] && [ -f out/$e/post.mp4 ] && rm -rf out/$e/qa_frames out/$e/qa_sheet out/$e/stills out/$e/mix_raw.wav out/$e/video.mp4
 done
 echo "QUEUE DONE $*" >> $L
