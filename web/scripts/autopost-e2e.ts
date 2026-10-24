@@ -5,7 +5,7 @@ const PORT = 4555, B = `http://localhost:${PORT}`;
 process.env.SUPABASE_URL = B; process.env.DASHBOARD_TOKEN = 'tok'; process.env.SUPABASE_ANON_KEY = 'anon'; process.env.COMPOSIO_BASE_URL = B;
 const T = Date.UTC(2026, 9, 25, 10, 0); // 10:00 UK (after the YouTube window opens)
 const store: Record<string, Record<string, any>> = {
-  settings: { main: { platforms: { instagram: true, youtube: true }, autopost: { enabled: true, instagram: { accountId: 'ca_ig', igUserId: '123' }, youtube: { accountId: 'ca_yt' } } } },
+  settings: { main: { platforms: { instagram: true, youtube: true }, autopost: { enabled: true, instagram: { accountId: 'ca_ig', igUserId: '123', userId: 'hushfloor' }, youtube: { accountId: 'ca_yt', userId: 'hushfloor' }, tiktok: { accountId: 'ca_tt', userId: 'hushfloor', privacy: 'PUBLIC_TO_EVERYONE' } } } },
   vault: {
     'hf-a': { status: 'scheduled', slotAt: T - 60_000, finalUrl: `${B}/storage/v1/object/public/videos/p/hf-a/post.mp4`, previewUrl: `${B}/storage/v1/object/public/videos/p/hf-a/post.mp4`, instagram: { caption: 'Cap A #horror', thumbOffsetMs: 1200 }, seedComment: 'OPEN or HIDE?', youtubeMeta: { title: 'A' }, platforms: { youtube: { id: 'YT1', status: 'scheduled' } } },
     'hf-b': { status: 'scheduled', slotAt: T + 2 * 86_400_000, finalUrl: `${B}/storage/v1/object/public/videos/p/hf-b/post.mp4`, youtubeMeta: { title: 'B', description: 'd', tags: ['x'], categoryId: '24' } },
@@ -14,7 +14,7 @@ const store: Record<string, Record<string, any>> = {
   posts: {}, health: {}, series: {},
 };
 let locked = false; let ytQuota = false; let igError = false;
-const calls: string[] = []; let statusCalls = 0; const logs: string[] = []; const deleted: string[] = [];
+const calls: string[] = []; let missingUser = 0; let ttStatus = 0; let statusCalls = 0; const logs: string[] = []; const deleted: string[] = [];
 const body = (req: http.IncomingMessage) => new Promise<any>(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => { try { r(JSON.parse(d || '{}')); } catch { r({}); } }); });
 const send = (res: http.ServerResponse, code: number, o: unknown) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
 http.createServer(async (req, res) => {
@@ -41,7 +41,7 @@ http.createServer(async (req, res) => {
   }
   const m = /^\/api\/v3\.1\/tools\/execute\/(\w+)$/.exec(u.pathname);
   if (m) {
-    const b = await body(req), a = b.arguments; calls.push(`${m[1]} ${b.connected_account_id} ${JSON.stringify(a).slice(0, 400)}`);
+    const b = await body(req), a = b.arguments; if (b.user_id !== 'hushfloor') missingUser++; calls.push(`${m[1]} ${b.connected_account_id} ${JSON.stringify(a).slice(0, 400)}`);
     const ok = (data: unknown) => send(res, 200, { successful: true, error: null, data });
     switch (m[1]) {
       case 'INSTAGRAM_POST_IG_USER_MEDIA': return ok({ id: 'C1' });
@@ -49,6 +49,8 @@ http.createServer(async (req, res) => {
       case 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH': return ok({ id: 'M1' });
       case 'INSTAGRAM_GET_IG_MEDIA': return ok({ permalink: 'https://www.instagram.com/reel/TEST/' });
       case 'INSTAGRAM_POST_IG_MEDIA_COMMENTS': return ok({ id: 'cm1' });
+      case 'TIKTOK_UPLOAD_VIDEO': return a.file_to_upload?.s3key === 'k1' && a.publish === true ? ok({ publish_id: 'v_pub_1' }) : send(res, 200, { successful: false, error: 'bad args', data: {} });
+      case 'TIKTOK_FETCH_PUBLISH_STATUS': ttStatus++; return ok({ status: ttStatus < 2 ? 'PROCESSING_UPLOAD' : 'PUBLISH_COMPLETE', publicaly_available_post_id: ['7300000000000000001'] });
       case 'YOUTUBE_UPDATE_VIDEO': return ok({ id: a.video_id, status: { privacyStatus: a.privacy_status } });
       case 'YOUTUBE_MULTIPART_UPLOAD_VIDEO': if (ytQuota) return send(res, 200, { successful: false, error: 'YouTube upload quota exceeded: The user has exceeded the number of videos they may upload.', data: {} }); return a.videoFile?.s3key === 'k1' ? ok({ video: { id: 'YT2' } }) : send(res, 200, { successful: false, error: 'bad s3key', data: {} });
     }
@@ -72,6 +74,8 @@ http.createServer(async (req, res) => {
   check('hf-b uploaded to YouTube and scheduled', b2.platforms?.youtube?.id === 'YT2' && b2.platforms.youtube.status === 'scheduled' && calls.some(c => c.includes('PUT https://www.googleapis.com/youtube/v3/videos?part=status')));
   check('held video untouched', !store.vault['hf-held'].platforms && !store.vault['hf-held'].autopost);
   check('hf-a full file removed after both', deleted.some(d => d.endsWith('hf-a/post.mp4')) && a.finalUrl === null && a.previewUrl === null);
+  check('TikTok posted publicly with the caption', store.vault['hf-a'].platforms?.tiktok?.done === true && store.vault['hf-a'].platforms.tiktok.status === 'published' && calls.some(c => c.startsWith('TIKTOK_UPLOAD_VIDEO') && c.includes('PUBLIC_TO_EVERYONE') && c.includes('Cap A')));
+  check('every tool call carried the user id', missingUser === 0);
   check('health written', typeof store.health.website?.lastRun === 'number');
   // overlap: two runs at once -> only one does work
   const [r1, r2] = await Promise.all([runAutopost(T + 30 * 60_000), runAutopost(T + 30 * 60_000)]);

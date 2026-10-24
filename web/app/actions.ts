@@ -246,10 +246,15 @@ export async function forgetComposioKey(): Promise<ActionResult> {
 
 export async function chooseAccount(platform: unknown, accountId: unknown, label: unknown, igUserId: unknown): Promise<ActionResult> {
   return run(async () => {
-    if (platform !== 'instagram' && platform !== 'youtube') throw new ValidationError('Unknown platform');
+    if (platform !== 'instagram' && platform !== 'youtube' && platform !== 'tiktok') throw new ValidationError('Unknown platform');
     if (!isId(accountId)) throw new ValidationError('Unknown account');
-    const { composioKey, proxy } = await import('@/lib/composio');
+    const { composioKey, proxy, execute, listAccounts } = await import('@/lib/composio');
     const key = await composioKey(); if (!key) throw new ValidationError('Save your Composio key first');
+    // the account's Composio user id has to go with every tool call
+    const acct = (await listAccounts(key, [platform])).find((a) => a.id === accountId);
+    if (!acct) throw new ValidationError('That account is not on this Composio key');
+    const userId = acct.userId || 'hushfloor';
+    const name = typeof label === 'string' ? label.slice(0, 60) : '';
     const { data } = await loadAll();
     const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
     if (platform === 'instagram') {
@@ -261,17 +266,25 @@ export async function chooseAccount(platform: unknown, accountId: unknown, label
       }
       // Instagram accepts 'me' for the signed-in account when the numeric id cannot be read
       if (!ig) ig = 'me';
-      await writeDoc('settings', 'main', { autopost: { ...ap, instagram: { accountId, igUserId: ig, label: typeof label === 'string' ? label.slice(0, 60) : '' } } });
+      await writeDoc('settings', 'main', { autopost: { ...ap, instagram: { accountId, userId, igUserId: ig, label: name } } });
       return `Instagram account set (id ${ig}).`;
     }
-    await writeDoc('settings', 'main', { autopost: { ...ap, youtube: { accountId, label: typeof label === 'string' ? label.slice(0, 60) : '' } } });
+    if (platform === 'tiktok') {
+      // TikTok decides which privacy levels this connection may use; post publicly when it is allowed
+      let options: string[] = [], nick = '';
+      try { const r = await execute(key, 'TIKTOK_QUERY_CREATOR_INFO', accountId, {}, userId); options = (r?.privacy_level_options ?? r?.data?.privacy_level_options ?? []) as string[]; nick = String(r?.creator_nickname ?? r?.data?.creator_nickname ?? ''); } catch { /* keep the safe default */ }
+      const privacy = options.includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : 'SELF_ONLY';
+      await writeDoc('settings', 'main', { autopost: { ...ap, tiktok: { accountId, userId, privacy, label: nick || name } } });
+      return privacy === 'PUBLIC_TO_EVERYONE' ? 'TikTok account set. Videos post publicly.' : 'TikTok account set. TikTok only lets this connection post privately (only you can see them) until its app is approved.';
+    }
+    await writeDoc('settings', 'main', { autopost: { ...ap, youtube: { accountId, userId, label: name } } });
     return 'YouTube account set.';
   });
 }
 
 export async function connectPlatform(platform: unknown): Promise<ActionResult> {
   return run(async () => {
-    if (platform !== 'instagram' && platform !== 'youtube') throw new ValidationError('Unknown platform');
+    if (platform !== 'instagram' && platform !== 'youtube' && platform !== 'tiktok') throw new ValidationError('Unknown platform');
     const { composioKey, connectLink } = await import('@/lib/composio');
     const key = await composioKey(); if (!key) throw new ValidationError('Save your Composio key first');
     try { return await connectLink(key, platform, CONNECT_RETURN); } catch (e) { throw new ValidationError(`Composio could not make a sign-in link: ${(e as Error).message}`); }
@@ -282,7 +295,7 @@ export async function setWebsitePosting(on: unknown): Promise<ActionResult> {
   return run(async () => {
     const { data } = await loadAll();
     const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
-    if (on === true && !(ap.instagram?.accountId || ap.youtube?.accountId)) throw new ValidationError('Pick at least one account first');
+    if (on === true && !(ap.instagram?.accountId || ap.youtube?.accountId || ap.tiktok?.accountId)) throw new ValidationError('Pick at least one account first');
     await writeDoc('settings', 'main', { autopost: { ...ap, enabled: on === true } });
     return on === true ? 'Website posting is on. The site now posts every video itself.' : 'Website posting is off.';
   });

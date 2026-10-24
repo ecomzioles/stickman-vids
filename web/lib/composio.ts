@@ -34,13 +34,15 @@ async function call<T>(key: string, method: string, path: string, body?: unknown
 export interface ExecResult { data: any; error: string | null; successful: boolean }
 
 /** Run one Composio tool for a connected account. Throws on a failed run; quota errors are flagged. */
-export async function execute(key: string, slug: string, connectedAccountId: string, args: Record<string, unknown>): Promise<any> {
+export async function execute(key: string, slug: string, connectedAccountId: string, args: Record<string, unknown>, userId = 'hushfloor'): Promise<any> {
+  // Composio needs the account's user id alongside the connected account id
+  const base = { connected_account_id: connectedAccountId, user_id: userId, arguments: args };
   let r: ExecResult;
   try {
-    r = await call<ExecResult>(key, 'POST', `/tools/execute/${slug}`, { connected_account_id: connectedAccountId, arguments: args, version: 'latest' });
+    r = await call<ExecResult>(key, 'POST', `/tools/execute/${slug}`, { ...base, version: 'latest' });
   } catch (e) {
     // some accounts reject an explicit version; retry without it
-    if (e instanceof ComposioError && /version/i.test(e.message)) r = await call<ExecResult>(key, 'POST', `/tools/execute/${slug}`, { connected_account_id: connectedAccountId, arguments: args });
+    if (e instanceof ComposioError && /version/i.test(e.message)) r = await call<ExecResult>(key, 'POST', `/tools/execute/${slug}`, base);
     else throw e;
   }
   if (!r.successful) throw new ComposioError(scrub(String(r.error ?? 'tool failed'), key), undefined, /quota|exceeded/i.test(String(r.error)));

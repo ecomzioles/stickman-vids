@@ -14,15 +14,17 @@ export default async function Connections() {
   const health = (data.health.find((d) => d.id === 'website')?.data ?? null) as any;
   const key = await composioKey();
   let accounts: Account[] = [], listError = '';
-  if (key) { try { accounts = await listAccounts(key, ['instagram', 'youtube']); } catch (e) { listError = (e as Error).message; } }
+  if (key) { try { accounts = await listAccounts(key, ['instagram', 'youtube', 'tiktok']); } catch (e) { listError = (e as Error).message; } }
   const recent = data.log.filter((d) => String((d.data as any)?.msg ?? '').startsWith('website:')).slice(0, 8);
-  const ready = !!key && !!(ap.instagram?.accountId || ap.youtube?.accountId);
+  const ready = !!key && !!(ap.instagram?.accountId || ap.youtube?.accountId || ap.tiktok?.accountId);
+  const NAME = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok' } as const;
+  const STEP = { instagram: '2. Instagram', youtube: '3. YouTube', tiktok: '4. TikTok' } as const;
   return (
     <div className="stack-lg">
       <div className="page-head"><h1>Website posting</h1></div>
       <section className="card stack">
         <div className="card-head"><h2>How it works</h2><span className={`chip ${ap.enabled ? 'chip-scheduled' : 'chip-held'}`}>{ap.enabled ? 'On' : 'Off'}</span></div>
-        <p className="muted">When this is on, this website posts every video itself at its slot through your own Composio account: Instagram Reels with the seed comment, YouTube going public, the morning YouTube uploads, and storage clean-up. A database timer wakes it every 5 minutes. Claude is not involved and uses none of your Claude usage.</p>
+        <p className="muted">When this is on, this website posts every video itself at its slot through your own Composio account: Instagram Reels with the seed comment, YouTube going public, the morning YouTube uploads, TikTok, and storage clean-up. A database timer wakes it every 5 minutes. Claude is not involved and uses none of your Claude usage.</p>
         <div className="slots">
           {ap.enabled
             ? <ActionButton action={setWebsitePosting} args={[false]} tone="danger" confirm="Turn website posting off?">Turn off</ActionButton>
@@ -45,21 +47,23 @@ export default async function Connections() {
         )}
       </section>
 
-      {key && (['instagram', 'youtube'] as const).map((p) => {
+      {key && (['instagram', 'youtube', 'tiktok'] as const).map((p) => {
         const mine = accounts.filter((a) => a.toolkit === p && /active/i.test(a.status));
+        const pending = accounts.some((a) => a.toolkit === p && /initiated|initializing/i.test(a.status));
         const chosen = ap[p]?.accountId as string | undefined;
         return (
           <section key={p} className="card stack">
-            <div className="card-head"><h2>{p === 'instagram' ? '2. Instagram' : '3. YouTube'}</h2><span className={`chip ${chosen ? 'chip-scheduled' : 'chip-held'}`}>{chosen ? 'Ready' : 'Pick an account'}</span></div>
+            <div className="card-head"><h2>{STEP[p]}</h2><span className={`chip ${chosen ? 'chip-scheduled' : 'chip-held'}`}>{chosen ? 'Ready' : 'Pick an account'}</span></div>
             {listError && <p className="muted small">Could not list accounts: {listError}</p>}
-            {mine.length === 0 && !listError && <p className="muted small">No {p === 'instagram' ? 'Instagram' : 'YouTube'} account is connected to this Composio key yet.</p>}
+            {pending && mine.length === 0 && <p className="muted small">A sign-in was started but not finished. Press Connect again and complete it (allow every permission it asks for).</p>}
+            {mine.length === 0 && !listError && !pending && <p className="muted small">No {NAME[p]} account is connected to this Composio key yet. Press Connect, sign in and allow access, then come back here.</p>}
             {mine.map((a) => (
               <div key={a.id} className="setting-row">
-                <div><div className="strong">{a.label}</div><div className="muted small">{a.id}{chosen === a.id ? ' · in use' : ''}{p === 'instagram' && chosen === a.id ? ` · IG id ${ap.instagram?.igUserId}` : ''}</div></div>
+                <div><div className="strong">{a.label}</div><div className="muted small">{a.id}{chosen === a.id ? ' · in use' : ''}{p === 'instagram' && chosen === a.id ? ` · IG id ${ap.instagram?.igUserId}` : ''}{p === 'tiktok' && chosen === a.id ? (ap.tiktok?.privacy === 'PUBLIC_TO_EVERYONE' ? ' · posts publicly' : ' · TikTok allows private posts only for now') : ''}</div></div>
                 {chosen === a.id ? <span className="chip chip-scheduled">In use</span> : <ChooseAccount platform={p} accountId={a.id} label={a.label} action={chooseAccount} needsIgId={p === 'instagram'} />}
               </div>
             ))}
-            <div><ConnectButton platform={p} action={connectPlatform}>{mine.length ? `Connect another ${p === 'instagram' ? 'Instagram' : 'YouTube'} account` : `Connect ${p === 'instagram' ? 'Instagram' : 'YouTube'}`}</ConnectButton></div>
+            <div><ConnectButton platform={p} action={connectPlatform}>{mine.length ? `Connect another ${NAME[p]} account` : `Connect ${NAME[p]}`}</ConnectButton></div>
           </section>
         );
       })}

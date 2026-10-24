@@ -4,7 +4,7 @@
 // storage clean-up once a video is live everywhere. Every step is idempotent and locked, so a video never posts twice.
 import { callRpc } from './db';
 import { liveConfig } from './config';
-import { composioKey, execute, proxy, stageFile, ComposioError } from './composio';
+import { composioKey, execute as exec, proxy, stageFile, ComposioError } from './composio';
 
 type Doc = { id: string; data: any };
 const MIN = 60_000;
@@ -51,10 +51,21 @@ async function runTick(now: number): Promise<TickResult> {
   const ap = settings.autopost ?? {};
   if (!ap.enabled) return { ok: true, skipped: 'website posting is off', did, errors };
   if (settings.paused) return { ok: true, skipped: 'posting is paused', did, errors };
+  // every tool call goes out with the owning account's Composio user id
+  const userOf = (ca: string) => [ap.instagram, ap.youtube, ap.tiktok].find((x: any) => x?.accountId === ca)?.userId ?? 'hushfloor';
+  const execute = (k: string, slug: string, ca: string, args: Record<string, unknown>) => exec(k, slug, ca, args, userOf(ca));
   const igOn = settings.platforms?.instagram !== false && ap.instagram?.accountId && ap.instagram?.igUserId;
+  const ttOn = settings.platforms?.tiktok !== false && ap.tiktok?.accountId;
   const ytOn = settings.platforms?.youtube !== false && ap.youtube?.accountId;
   const vault = (raw.vault ?? []).filter((d) => d.data && typeof d.data === 'object').sort((a, b) => num(a.data.slotAt) - num(b.data.slotAt));
-  const posts = new Map((raw.posts ?? []).map((d) => [d.id, d.data] as const));
+  const posts = new Map<string, any>((raw.posts ?? []).map((d) => [d.id, d.data] as const));
+  // posted records get the same live-copy treatment: platforms merge, never overwrite
+  const savePost = async (id: string, patch: Record<string, any>) => {
+    const prev = posts.get(id) ?? {};
+    const next = { ...patch, ...(patch.platforms ? { platforms: { ...(prev.platforms ?? {}), ...patch.platforms } } : {}) };
+    posts.set(id, { ...prev, ...next });
+    await put('posts', id, next);
+  };
   // one live copy per video: every write merges into it first, so a later step never writes back stale fields
   const save = async (v: Doc, patch: Record<string, any>) => {
     const next: Record<string, any> = { ...patch };
@@ -118,10 +129,9 @@ async function runTick(now: number): Promise<TickResult> {
       try { url = String(deep(await execute(key, 'INSTAGRAM_GET_IG_MEDIA', ig.accountId, { ig_media_id: mediaId, fields: 'permalink' }), 'permalink') ?? ''); } catch { /* link is optional */ }
       if (v.data.seedComment) { try { await execute(key, 'INSTAGRAM_POST_IG_MEDIA_COMMENTS', ig.accountId, { ig_media_id: mediaId, message: v.data.seedComment }); } catch (e) { errors.push(`${v.id} seed comment: ${(e as Error).message}`); } }
       const igRec = { id: mediaId, url, status: 'published', postedAt: now };
-      const prev = posts.get(v.id) ?? {};
-      await put('posts', v.id, {
+      await savePost(v.id, {
         title: v.data.youtubeMeta?.title ?? v.data.title ?? v.id, postedAt: now, videoUrl: v.data.previewUrl, posterUrl: v.data.posterUrl,
-        platforms: { ...(prev.platforms ?? {}), ...(v.data.platforms ?? {}), instagram: igRec },
+        platforms: { ...(v.data.platforms ?? {}), instagram: igRec },
       });
       await save(v, { status: 'published', platforms: { instagram: igRec }, autopost: { lockAt: 0, igMedia: mediaId, postedAt: now } });
       if (v.data.series) await put('series', 'current', v.data.series).catch(() => undefined);
@@ -143,8 +153,7 @@ async function runTick(now: number): Promise<TickResult> {
           catch (e) { errors.push(`${v.id} youtube comment: ${(e as Error).message}`); }
         }
         const ytRec = { ...y, status: 'public', url: y.url ?? `https://youtube.com/shorts/${y.id}` };
-        const prev = posts.get(v.id) ?? {};
-        await put('posts', v.id, { platforms: { ...(prev.platforms ?? {}), youtube: ytRec } });
+        await savePost(v.id, { platforms: { youtube: ytRec } });
         await save(v, { platforms: { youtube: ytRec }, autopost: { ytDone: true } });
         if (!igOn && v.data.status === 'scheduled') await save(v, { status: 'published' });
         did.push(`${v.id} live on YouTube`); await log(`${v.id} live on YouTube`);
@@ -193,14 +202,55 @@ async function runTick(now: number): Promise<TickResult> {
     }
   }
 
+  // 3b. TikTok: upload the full file at the slot and post it (privacy as TikTok allows this connection), then confirm.
+  if (ttOn) {
+    const tt = ap.tiktok;
+    const live = vault.filter((v) => ['scheduled', 'published'].includes(v.data.status) && !v.data.hold && num(v.data.slotAt) <= now && num(v.data.slotAt) > now - 3 * 86_400_000
+      && !v.data.platforms?.tiktok?.done && (v.data.autopost?.ttErrors ?? 0) < 3);
+    for (const v of live.slice(0, 1)) {
+      const rec = v.data.platforms?.tiktok;
+      try {
+        if (rec?.publishId) {
+          const st = await execute(key, 'TIKTOK_FETCH_PUBLISH_STATUS', tt.accountId, { publish_id: rec.publishId });
+          const code = String(deep(st, 'status') ?? '');
+          if (/PUBLISH_COMPLETE|SEND_TO_USER_INBOX/.test(code)) {
+            const postId = deep(st, 'publicaly_available_post_id') ?? deep(st, 'post_id');
+            const done = { ...rec, done: true, status: code === 'PUBLISH_COMPLETE' ? 'published' : 'inbox', postId: postId ? String(postId) : undefined, postedAt: now };
+            await save(v, { platforms: { tiktok: done } });
+            await savePost(v.id, { platforms: { tiktok: done } }).catch(() => undefined);
+            did.push(`${v.id} live on TikTok (${done.status})`); await log(`${v.id} live on TikTok (${done.status}, ${tt.privacy})`);
+          } else if (/FAILED/.test(code)) {
+            await save(v, { platforms: { tiktok: null }, autopost: { ttErrors: (v.data.autopost?.ttErrors ?? 0) + 1, lastError: `tiktok: ${JSON.stringify(st).slice(0, 200)}` } });
+            errors.push(`${v.id} TikTok failed; retrying next check`);
+          } else did.push(`${v.id} TikTok still processing`);
+          continue;
+        }
+        if (!v.data.finalUrl) continue;
+        const s3key = await stageFile(key, v.data.finalUrl, `${v.id}.mp4`, 'video/mp4', 'tiktok', 'TIKTOK_UPLOAD_VIDEO');
+        const caption = String(v.data.tiktok?.caption ?? v.data.instagram?.caption ?? v.data.title ?? '').replace(/#reels\b/, '#fyp').slice(0, 2200);
+        const r = await execute(key, 'TIKTOK_UPLOAD_VIDEO', tt.accountId, {
+          file_to_upload: { name: `${v.id}.mp4`, mimetype: 'video/mp4', s3key }, caption, publish: true, privacy_level: tt.privacy ?? 'SELF_ONLY',
+          ...(v.data.instagram?.thumbOffsetMs ? { video_cover_timestamp_ms: v.data.instagram.thumbOffsetMs } : {}),
+        });
+        const publishId = String(deep(r, 'publish_id') ?? '');
+        if (!publishId) throw new ComposioError('TikTok did not return a publish id');
+        await save(v, { platforms: { tiktok: { publishId, status: 'processing', privacy: tt.privacy ?? 'SELF_ONLY' } } });
+        did.push(`${v.id} TikTok upload started`); await log(`${v.id} TikTok upload started`);
+      } catch (e) {
+        await save(v, { autopost: { ttErrors: (v.data.autopost?.ttErrors ?? 0) + 1, lastError: `tiktok: ${(e as Error).message}`.slice(0, 300) } });
+        errors.push(`${v.id} tiktok: ${(e as Error).message}`);
+      }
+    }
+  }
+
   // 4. Storage: once a video is live on both platforms, its full file is no longer needed (the preview stays).
-  const finished = vault.filter((v) => v.data.status === 'published' && v.data.finalUrl && (v.data.platforms?.instagram?.url || !igOn) && (v.data.platforms?.youtube?.status === 'public' || v.data.autopost?.ytDone || !ytOn));
+  const finished = vault.filter((v) => v.data.status === 'published' && v.data.finalUrl && (v.data.platforms?.instagram?.url || !igOn) && (v.data.platforms?.youtube?.status === 'public' || v.data.autopost?.ytDone || !ytOn) && (!ttOn || v.data.platforms?.tiktok?.done || (v.data.autopost?.ttErrors ?? 0) >= 3));
   for (const v of finished.slice(0, 3)) {
     if (await deleteStorage(v.data.finalUrl)) {
       // when the full file was also the preview, the posted page links to Instagram / YouTube instead
       const shared = v.data.previewUrl === v.data.finalUrl;
       await save(v, { finalUrl: null, fullFileDeleted: true, ...(shared ? { previewUrl: null } : {}) });
-      if (shared) await put('posts', v.id, { videoUrl: null }).catch(() => undefined);
+      if (shared) await savePost(v.id, { videoUrl: null }).catch(() => undefined);
       did.push(`${v.id} full file removed from storage`);
     }
   }
