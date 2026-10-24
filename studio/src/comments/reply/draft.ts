@@ -6,7 +6,7 @@ import { LABEL_POLICY } from './policy.ts';
 import { MAX_REPLY_CHARS } from './guard.ts';
 
 export const VOICE = [
-  'Channel voice: HUSHFLOOR, a calm narrator of a building with rules after midnight. Quiet, dry, a little uneasy; never cheerful-generic.',
+  'Channel voice: HUSHFLOOR, a calm narrator of stories after midnight. Quiet, dry, a little uneasy; never cheerful-generic.',
   `1-2 short sentences, at most ${MAX_REPLY_CHARS} characters, specific to what this viewer said (reuse one concrete detail from their comment).`,
   'No links, no handles, no hashtags, at most one emoji (prefer none), no all-caps.',
   'No promises ("I will", "tomorrow I\'ll reveal", "you\'ll find out"); the only allowed future statement is the scheduled next-episode time given in context.',

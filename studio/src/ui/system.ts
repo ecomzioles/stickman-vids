@@ -23,7 +23,7 @@ export function snapType(px: number): number {
   return out;
 }
 
-export const BRAND = { navy: '#070B1A', amber: '#F6A94A', paper: '#F4F1EA', name: 'HUSHFLOOR', tagline: 'Rules after midnight.' } as const;
+export const BRAND = { navy: '#070B1A', amber: '#F6A94A', paper: '#F4F1EA', name: 'HUSHFLOOR', tagline: 'Stories after midnight.' } as const;
 
 /** Safe areas as fractions of the frame: the bottom 20 % and the right 12 % carry no important text.
  *  Text is centred in a symmetric column (12 % margins both sides) so it never enters the right band. */
