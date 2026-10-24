@@ -255,7 +255,8 @@ export async function chooseAccount(platform: unknown, accountId: unknown, label
           try { const r = await proxy(key, accountId, 'GET', url); ig = String(r?.user_id ?? r?.data?.[0]?.instagram_business_account?.id ?? ''); if (ig) break; } catch { /* try the next */ }
         }
       }
-      if (!ig) throw new ValidationError('Could not read the Instagram account id; paste it in the box and try again');
+      // Instagram accepts 'me' for the signed-in account when the numeric id cannot be read
+      if (!ig) ig = 'me';
       await writeDoc('settings', 'main', { autopost: { ...ap, instagram: { accountId, igUserId: ig, label: typeof label === 'string' ? label.slice(0, 60) : '' } } });
       return `Instagram account set (id ${ig}).`;
     }

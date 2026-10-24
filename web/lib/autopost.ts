@@ -36,6 +36,13 @@ async function deleteStorage(url: string): Promise<boolean> {
 export interface TickResult { ok: boolean; skipped?: string; did: string[]; errors: string[] }
 
 export async function runAutopost(now = Date.now()): Promise<TickResult> {
+  // one run at a time (the timer and a "Check now" press can overlap); the lock expires by itself after 58 s
+  const got = await callRpc<boolean>('night_bot_lock', { p_name: 'autopost', p_ttl_ms: 58_000 });
+  if (!got) return { ok: true, skipped: 'another check is already running', did: [], errors: [] };
+  try { return await runTick(now); } finally { await callRpc('night_bot_unlock', { p_name: 'autopost' }).catch(() => undefined); }
+}
+
+async function runTick(now: number): Promise<TickResult> {
   const did: string[] = [], errors: string[] = [];
   const key = await composioKey();
   if (!key) return { ok: true, skipped: 'no Composio key saved yet', did, errors };
@@ -48,10 +55,18 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
   const ytOn = settings.platforms?.youtube !== false && ap.youtube?.accountId;
   const vault = (raw.vault ?? []).filter((d) => d.data && typeof d.data === 'object').sort((a, b) => num(a.data.slotAt) - num(b.data.slotAt));
   const posts = new Map((raw.posts ?? []).map((d) => [d.id, d.data] as const));
+  // one live copy per video: every write merges into it first, so a later step never writes back stale fields
+  const save = async (v: Doc, patch: Record<string, any>) => {
+    const next: Record<string, any> = { ...patch };
+    if (patch.autopost) next.autopost = { ...(v.data.autopost ?? {}), ...patch.autopost };
+    if (patch.platforms) next.platforms = { ...(v.data.platforms ?? {}), ...patch.platforms };
+    v.data = { ...v.data, ...next };
+    await put('vault', v.id, next);
+  };
   const fail = async (v: Doc, step: string, e: unknown) => {
     const msg = e instanceof Error ? e.message : String(e);
     errors.push(`${v.id} ${step}: ${msg}`);
-    await put('vault', v.id, { autopost: { ...(v.data.autopost ?? {}), lockAt: 0, lastError: `${step}: ${msg}`.slice(0, 300), errors: (v.data.autopost?.errors ?? 0) + 1 } });
+    await save(v, { autopost: { lockAt: 0, ytLockAt: step.startsWith('youtube') ? Date.now() : v.data.autopost?.ytLockAt, lastError: `${step}: ${msg}`.slice(0, 300), errors: (v.data.autopost?.errors ?? 0) + 1, ...(step === 'youtube upload' ? { ytErrors: (v.data.autopost?.ytErrors ?? 0) + 1 } : {}) } });
     await log(`${v.id} ${step} failed: ${msg}`, 'warn');
   };
 
@@ -62,10 +77,10 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
     if (a.lockAt && now - a.lockAt < 4 * MIN) continue;
     if (!igOn) {
       // Instagram is off or not connected: let YouTube carry the post
-      await put('vault', v.id, { status: 'published', autopost: { ...a, igSkipped: true } });
+      await save(v, { status: 'published', autopost: { igSkipped: true } });
       did.push(`${v.id} marked published (Instagram off)`); continue;
     }
-    await put('vault', v.id, { autopost: { ...a, lockAt: now } });
+    await save(v, { autopost: { lockAt: now } });
     const ig = ap.instagram;
     try {
       if (!a.igContainer || now - (a.igContainerAt ?? 0) > 40 * MIN) {
@@ -75,16 +90,27 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
         });
         const cid = String(deep(r, 'id') ?? '');
         if (!cid) throw new ComposioError('Instagram did not return a container id');
-        await put('vault', v.id, { autopost: { ...a, igContainer: cid, igContainerAt: now, lockAt: 0 } });
+        await save(v, { autopost: { igContainer: cid, igContainerAt: now, lockAt: 0 } });
         did.push(`${v.id} Instagram upload started`); await log(`${v.id} Instagram upload started`);
         continue;
       }
+      // Instagram processes a Reel for 30-120 s; publish only once the container is FINISHED
+      const st = await execute(key, 'INSTAGRAM_GET_POST_STATUS', ig.accountId, { creation_id: a.igContainer }).catch(() => null);
+      const code = String(deep(st, 'status_code') ?? deep(st, 'status') ?? '');
+      if (/IN_PROGRESS|PUBLISHED/.test(code) && !/FINISHED/.test(code)) {
+        if (code === 'PUBLISHED') throw new ComposioError('container already published; check Instagram');
+        await save(v, { autopost: { lockAt: 0 } }); did.push(`${v.id} Instagram still processing`); continue;
+      }
+      if (/ERROR|EXPIRED/.test(code)) {
+        await save(v, { autopost: { lockAt: 0, igContainer: null, lastError: `Instagram could not process the video (${code}); retrying` } });
+        errors.push(`${v.id} Instagram processing ${code}; a new upload starts next check`); continue;
+      }
       let mediaId = '';
       try {
-        mediaId = String(deep(await execute(key, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', ig.accountId, { ig_user_id: ig.igUserId, creation_id: a.igContainer }), 'id') ?? '');
+        mediaId = String(deep(await execute(key, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', ig.accountId, { ig_user_id: ig.igUserId, creation_id: a.igContainer, max_wait_seconds: 20 }), 'id') ?? '');
       } catch (e) {
         const m = e instanceof Error ? e.message : String(e);
-        if (/not ready|not finished|in progress|not available|9007|2207027/i.test(m)) { await put('vault', v.id, { autopost: { ...a, lockAt: 0 } }); did.push(`${v.id} Instagram still processing`); continue; }
+        if (/not ready|not finished|in progress|not available|9007|2207027/i.test(m)) { await save(v, { autopost: { lockAt: 0 } }); did.push(`${v.id} Instagram still processing`); continue; }
         throw e;
       }
       if (!mediaId) throw new ComposioError('Instagram did not return a media id');
@@ -97,7 +123,7 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
         title: v.data.youtubeMeta?.title ?? v.data.title ?? v.id, postedAt: now, videoUrl: v.data.previewUrl, posterUrl: v.data.posterUrl,
         platforms: { ...(prev.platforms ?? {}), ...(v.data.platforms ?? {}), instagram: igRec },
       });
-      await put('vault', v.id, { status: 'published', platforms: { ...(v.data.platforms ?? {}), instagram: igRec }, autopost: { ...a, lockAt: 0, igMedia: mediaId, postedAt: now } });
+      await save(v, { status: 'published', platforms: { instagram: igRec }, autopost: { lockAt: 0, igMedia: mediaId, postedAt: now } });
       if (v.data.series) await put('series', 'current', v.data.series).catch(() => undefined);
       did.push(`${v.id} posted to Instagram ${url}`); await log(`${v.id} posted to Instagram ${url}`);
     } catch (e) { await fail(v, 'instagram', e); }
@@ -105,7 +131,7 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
 
   // 2. YouTube goes public at the slot (it is uploaded ahead as private with publishAt), then gets its seed comment.
   if (ytOn) {
-    const ready = vault.filter((v) => num(v.data.slotAt) <= now && v.data.platforms?.youtube?.id && !v.data.autopost?.ytDone && v.data.status !== 'failed');
+    const ready = vault.filter((v) => num(v.data.slotAt) <= now && !v.data.hold && v.data.platforms?.youtube?.id && !v.data.autopost?.ytDone && v.data.status !== 'failed');
     for (const v of ready.slice(0, 2)) {
       const y = v.data.platforms.youtube;
       try {
@@ -119,8 +145,8 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
         const ytRec = { ...y, status: 'public', url: y.url ?? `https://youtube.com/shorts/${y.id}` };
         const prev = posts.get(v.id) ?? {};
         await put('posts', v.id, { platforms: { ...(prev.platforms ?? {}), youtube: ytRec } });
-        await put('vault', v.id, { platforms: { ...(v.data.platforms ?? {}), youtube: ytRec }, autopost: { ...(v.data.autopost ?? {}), ytDone: true } });
-        if (!igOn && v.data.status === 'scheduled') await put('vault', v.id, { status: 'published' });
+        await save(v, { platforms: { youtube: ytRec }, autopost: { ytDone: true } });
+        if (!igOn && v.data.status === 'scheduled') await save(v, { status: 'published' });
         did.push(`${v.id} live on YouTube`); await log(`${v.id} live on YouTube`);
       } catch (e) {
         if (e instanceof ComposioError && e.quota) { errors.push(`${v.id} youtube: quota`); break; }
@@ -131,11 +157,11 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
     // 3. YouTube uploads: one per tick from 08:00 UK until the shared daily quota runs out (it resets at midnight Pacific).
     const today = pacificDay(now);
     if (londonHour(now) >= 8 && ap.ytBlockedDay !== today) {
-      const next = vault.find((v) => ['scheduled', 'published'].includes(v.data.status) && v.data.finalUrl && !v.data.platforms?.youtube?.id && num(v.data.slotAt) < now + 12 * 86_400_000
+      const next = vault.find((v) => ['scheduled', 'published'].includes(v.data.status) && !v.data.hold && (v.data.autopost?.ytErrors ?? 0) < 3 && v.data.finalUrl && !v.data.platforms?.youtube?.id && num(v.data.slotAt) < now + 12 * 86_400_000
         && !(v.data.autopost?.ytLockAt && now - v.data.autopost.ytLockAt < 15 * MIN));
       if (next) {
         const a = next.data.autopost ?? {}, meta = next.data.youtubeMeta ?? {};
-        await put('vault', next.id, { autopost: { ...a, ytLockAt: now } });
+        await save(next, { autopost: { ytLockAt: now } });
         try {
           const s3key = await stageFile(key, next.data.finalUrl, `${next.id}.mp4`, 'video/mp4', 'youtube', 'YOUTUBE_MULTIPART_UPLOAD_VIDEO');
           const r = await execute(key, 'YOUTUBE_MULTIPART_UPLOAD_VIDEO', ap.youtube.accountId, {
@@ -154,12 +180,12 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
             await execute(key, 'YOUTUBE_UPDATE_VIDEO', ap.youtube.accountId, { video_id: vid, privacy_status: 'public' });
             rec = { ...rec, status: 'public' };
           }
-          await put('vault', next.id, { platforms: { ...(next.data.platforms ?? {}), youtube: rec }, autopost: { ...a, ytLockAt: 0 } });
+          await save(next, { platforms: { youtube: rec }, autopost: { ytLockAt: 0 } });
           did.push(`${next.id} uploaded to YouTube (${rec.status})`); await log(`${next.id} uploaded to YouTube (${rec.status})`);
         } catch (e) {
           if (e instanceof ComposioError && (e.quota || /quota|exceeded|upload limit/i.test(e.message))) {
             await put('settings', 'main', { autopost: { ...ap, ytBlockedDay: today } });
-            await put('vault', next.id, { autopost: { ...a, ytLockAt: 0 } });
+            await save(next, { autopost: { ytLockAt: 0 } });
             did.push('YouTube daily limit reached; uploads resume tomorrow'); await log('YouTube daily limit reached; uploads resume tomorrow');
           } else await fail(next, 'youtube upload', e);
         }
@@ -173,7 +199,7 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
     if (await deleteStorage(v.data.finalUrl)) {
       // when the full file was also the preview, the posted page links to Instagram / YouTube instead
       const shared = v.data.previewUrl === v.data.finalUrl;
-      await put('vault', v.id, { finalUrl: null, fullFileDeleted: true, ...(shared ? { previewUrl: null } : {}) });
+      await save(v, { finalUrl: null, fullFileDeleted: true, ...(shared ? { previewUrl: null } : {}) });
       if (shared) await put('posts', v.id, { videoUrl: null }).catch(() => undefined);
       did.push(`${v.id} full file removed from storage`);
     }

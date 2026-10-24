@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { callRpc } from './db';
 
-const BASE = 'https://backend.composio.dev/api/v3.1';
+const BASE = (process.env.COMPOSIO_BASE_URL?.trim() || 'https://backend.composio.dev') + '/api/v3.1';
 
 export class ComposioError extends Error {
   constructor(message: string, readonly status?: number, readonly quota = false) { super(message); this.name = 'ComposioError'; }
