@@ -2,6 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { callRpcPlain } from '@/lib/db';
 import { SESSION_COOKIE, SESSION_MAX_AGE, authConfigured, checkPassword, createSessionToken } from '@/lib/auth';
 
 export interface LoginState {
@@ -31,6 +32,11 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   const h = await headers();
   const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
   const now = Date.now();
+  // shared limit in the database (every server instance sees it): 5 per IP per 15 min, 20 overall per hour
+  try {
+    const wait = await callRpcPlain<number>('night_login_gate', { p_ip: ip });
+    if (wait && wait > 0) { const m = Math.ceil(wait / 60); return { error: `Too many attempts. Try again in ${m} minute${m === 1 ? '' : 's'}.` }; }
+  } catch { /* database unreachable: fall back to the in-memory limit */ }
   const recent = recentFailures(ip, now);
   if (recent.length >= MAX_FAILS) {
     const wait = Math.ceil((recent[0] + WINDOW_MS - now) / 60000);
@@ -40,6 +46,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (typeof password !== 'string' || !password || password.length > 512 || !(await checkPassword(password))) {
     recent.push(now);
     failures.set(ip, recent);
+    await callRpcPlain('night_login_failed', { p_ip: ip }).catch(() => undefined);
     await new Promise((r) => setTimeout(r, 400));
     const left = MAX_FAILS - recent.length;
     return { error: left > 0 ? `That password is not right. ${left} attempt${left === 1 ? '' : 's'} left.` : 'Too many attempts. Try again in 10 minutes.' };

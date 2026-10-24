@@ -69,6 +69,17 @@ function scrub(msg: string): string {
   return m.slice(0, 300);
 }
 
+/** Plain RPC without the dashboard token (sign-in rate limit only). */
+export async function callRpcPlain<T>(fn: string, body: Record<string, unknown>): Promise<T | null> {
+  const cfg = liveConfig(); if (!cfg) return null;
+  const res = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(8_000),
+  });
+  if (!res.ok) throw new DbError(`HTTP ${res.status}`, res.status);
+  const t = await res.text(); return (t ? JSON.parse(t) : null) as T;
+}
+
 /** Token-guarded RPC (server only). Exported for the website's own posting worker. */
 export async function callRpc<T>(fn: string, body: Record<string, unknown>): Promise<T> { return rpc<T>(fn, body); }
 
