@@ -17,7 +17,20 @@ Every new story uses a setting, theme, look (kit grade),
 bed and scene set not used by the last 5 arcs (check `ledger`): never another apartment/hotel/house story in a row, never a
 repeated twist (no "it was your handwriting", no "your name was already ticked"). Add new scene kinds to studio/src/scenes when
 a setting needs them. One narrator from Night 11 on: the free local Kokoro voice `am_michael` (automation/voice), never another voice, never paid TTS.
-STORY RULES (the owner found earlier stories confusing; follow these, see automation/batch/s7.py for the reference):
+HORROR FORMAT (the owner's choice from Night 82 on; use it for every new story and every dashboard `generate` request unless the
+idea asks for rules). Reference: automation/batch/s9.py, built by make9.py. `series.format: "horror"`: NO rule cards, NO "rule one" lines.
+- A short film: a named cast (2-4 people with looks: child, elder, coat, dress, hair, tall, hoodie), three or four places
+  (basement, kitchen, attic, ward, church, car, nursery, livingroom, plus the older sets), one threat that escalates through set pieces.
+- "She" is the pale long-haired figure: chars `{"look":"pale","appearAt":"w3"}`, or a room's own entrance param (herAt, mirrorAt, tvHer,
+  outside, curtain shadow). Every appearance lands on a sting automatically.
+- Sound does the scares and the narrator never names the sound (no "knock knock", "creak", "bang"): put cues in `sfx`
+  (creak, scream, slam, drip, musicBox, phoneRing, glassBreak, scrape, static, bell, whisper, breath, stepWood/Tile/Concrete).
+- Clocks run forward from about 1 AM (the HUD always reads AM; never 11 PM, never past 12 then back to 1). Jumps over 2 min need clockReason.
+- Part 1 ends on a real choice (poll); Part 2 pays the choice off, explains the threat (a photo, a record, a person who knew), and ends on one
+  quiet image. Calm, clear narration; every scene follows from the one before.
+- Validate with the writer checks (14-24 scenes, 250-380 words, hook <= 9 words) before voicing.
+
+STORY RULES for the older rules format (the owner found earlier stories confusing; follow these, see automation/batch/s7.py for the reference):
 - One place, one protagonist, ONE threat, usually the ten-foot creature (scenes woods, cabin, looming, tracks, window creature/shut; forms antlers, smooth, hollow).
 - The same three rules in BOTH parts, set out early by one clear source (a note, a log, a text). Part 2 re-reads them, then pays each one off.
 - Every scare follows from a rule (the rule is tested, the protagonist obeys it, it works). No new characters or rules appear from nowhere.
@@ -227,7 +240,7 @@ Never post the same episode twice. Never post a build that failed QA or used the
      From then on every slot post also goes to TikTok (step 4.6 / 0b: same post.mp4).
    - `generate {idea, look, schedule}` (the dashboard's Generate page; do these first, they are the owner waiting):
      set `stage` as you go (`writing` → `voicing` → `rendering`) with `night.put('requests','<id>',{"stage":...},true)`.
-     Write ONE standalone episode from the idea in `automation/batch/gen_<request id>.py` following the STORY RULES and s7.py/s8.py
+     Write ONE standalone episode from the idea in `automation/batch/gen_<request id>.py` following the HORROR FORMAT and s9.py
      (one scene list, look = `look` unless "auto"; series tag from the idea, part 1, arc "complete"; poll + a teaser for the next video
      in the queue). Build it with lib.build to `studio/episodes/g-<short id>.json`, validate (`npx tsx scripts/build.ts --validate-only ...`,
      fix until OK), voice it locally (automation/voice/kokoro_voice.py after the build writes tts-request.json), render it NOW in its own
