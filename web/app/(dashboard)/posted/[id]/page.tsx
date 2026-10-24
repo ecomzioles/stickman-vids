@@ -16,7 +16,7 @@ export default async function PostedVideo({ params }: { params: Promise<{ id: st
     <div className="stack-lg">
       <Link href="/posted" className="back">← Posted</Link>
       <div className="detail">
-        <Player src={v.previewUrl} poster={v.posterUrl} title={v.title} />
+        <Player src={v.previewUrl} poster={v.posterUrl} title={v.title} emptyText="This video now lives on Instagram and YouTube (links below)." />
         <div className="stack">
           <div><div className="eyebrow">{episodeLabel(v)}</div><h1 className="title">{v.title}</h1><p className="muted">Posted {dateTime(v.postedAt)} · {duration(v.runtimeSec)}</p></div>
           <div className="actions"><Link className="btn btn-default" href={`/watch?tab=posted&v=${v.id}`}>Watch in player</Link>{v.finalUrl && <a className="btn btn-quiet" href={v.finalUrl} target="_blank" rel="noreferrer" download>Download video</a>}</div>

@@ -170,7 +170,13 @@ export async function runAutopost(now = Date.now()): Promise<TickResult> {
   // 4. Storage: once a video is live on both platforms, its full file is no longer needed (the preview stays).
   const finished = vault.filter((v) => v.data.status === 'published' && v.data.finalUrl && (v.data.platforms?.instagram?.url || !igOn) && (v.data.platforms?.youtube?.status === 'public' || v.data.autopost?.ytDone || !ytOn));
   for (const v of finished.slice(0, 3)) {
-    if (await deleteStorage(v.data.finalUrl)) { await put('vault', v.id, { finalUrl: null, fullFileDeleted: true }); did.push(`${v.id} full file removed from storage`); }
+    if (await deleteStorage(v.data.finalUrl)) {
+      // when the full file was also the preview, the posted page links to Instagram / YouTube instead
+      const shared = v.data.previewUrl === v.data.finalUrl;
+      await put('vault', v.id, { finalUrl: null, fullFileDeleted: true, ...(shared ? { previewUrl: null } : {}) });
+      if (shared) await put('posts', v.id, { videoUrl: null }).catch(() => undefined);
+      did.push(`${v.id} full file removed from storage`);
+    }
   }
 
   await put('health', 'website', { lastRun: now, did, errors: errors.slice(0, 5) }).catch(() => undefined);
