@@ -20,7 +20,8 @@ for e in [a for a in sys.argv[1:] if not a.startswith('--')]:
     y = p['youtube']
     desc = '\n'.join(l for l in y['description'].split('\n') if not l.startswith('Night ') and 'Follow so you' not in l and not l.startswith('New night every day'))
     desc = desc.replace('\n\n#', f"\n{line} Follow so you don't miss it.\n\n#", 1)
-    d = {"status": "scheduled", "previewUrl": B + e + '/preview.mp4', "finalUrl": B + e + '/post.mp4', "posterUrl": B + e + '/poster.jpg',
+    # the full file doubles as the preview (storage is 1 GB); --preview-only keeps the old preview-only upload
+    d = {"status": "scheduled", "previewUrl": B + e + ('/preview.mp4' if PREVIEW_ONLY else '/post.mp4'), "finalUrl": B + e + '/post.mp4', "posterUrl": B + e + '/poster.jpg',
          "instagram": {"caption": cap, "share_to_feed": True, "thumbOffsetMs": p['instagram'].get('thumb_offset')},
          "youtubeMeta": {"title": y['title'], "description": desc, "tags": y['tags'], "categoryId": y['categoryId']},
          "seedComment": f"{ep['poll']['a']['label']} or {ep['poll']['b']['label']}? Pick one below. {line}"}

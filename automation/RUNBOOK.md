@@ -266,13 +266,26 @@ Never post the same episode twice. Never post a build that failed QA or used the
    leave it for the next run (log once per day).
 4. One `night.log` line summarising what was done (skip it if nothing was).
 
+## Website posting (the dashboard posts by itself; no Claude)
+`settings/main.autopost.enabled` = true means the website (hushfloor-ledger.vercel.app/api/autopost, woken every 5 minutes by the
+Supabase pg_cron job `hushfloor-autopost`) posts with the owner's own Composio key: Instagram at the slot + seed comment, YouTube
+public at the slot + comment, the morning YouTube uploads, and storage clean-up. Its status is `health/website`; its log lines start
+with "website:". When it is enabled:
+- Claude NEVER posts to Instagram or YouTube, never uploads to YouTube and never deletes full files (slot run step 0b, check run
+  missed posts, YouTube morning run and step 4c all stand down). The website does all of it.
+- If `health/website.lastRun` is recent (under 30 min), disable the slot-run and YouTube-morning scheduled tasks with update_trigger
+  (enabled=false) so they stop using Claude, and log it once. If it is older than 30 min, the website is down: say so in health/main
+  and post the due item yourself as before (the lock fields in vault.autopost prevent double posts: skip anything with an
+  autopost.igContainer younger than 40 min).
+- Claude still makes the videos (voice, render) and uploads finished renders to the vault (batch import below), and replies to comments.
+
 ## Batch import (every check run, after the requests)
 Posting is fully automatic: slot runs post every `scheduled` vault item at its slotAt without asking anyone. Items still `rendering` or `needs_voice` are never posted; if one is still not ready 2 hours before its slot, set it (and its other part) to `held` and log it.
 The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with its slot times in `automation/batch/slots.json`
 (London local times). Progress is in the scratchpad `batch/render.log` (lines `<id> preview 0`).
 1. Every batch id already has a `vault/<id>` doc (status `needs_voice` → `rendering` → `scheduled`). For each id with status `rendering` and a finished `studio/out/<id>/post.mp4`: `npm run publish:prep -- episodes/<id>.json`,
-   upload preview.mp4 + poster.jpg to Supabase storage (step 3b) right away, and post.mp4 (= finalUrl) only once the slot is within
-   5 days (storage is 1 GB; full files of far-off videos wait on the studio machine). Then write `vault/<id>`
+   upload post.mp4 + poster.jpg to Supabase storage right away; the full file is also the preview (previewUrl = finalUrl), so no
+   separate preview.mp4 is uploaded. Then write `vault/<id>`
    (merge: status "scheduled", previewUrl/finalUrl/posterUrl, synopsis from the episode; `python3 automation/vault_sql.py <ids>` prints this SQL with the right next-part times,
    instagram caption + thumb offset and youtubeMeta from publish.json, series, teaser). Upload at most 6 per run.
 2. A Part 1 whose Part 2 is not yet in the vault two hours before its slot → set it to status "held" and log why.
@@ -286,19 +299,18 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
    `nohup bash automation/batch/render.sh <ids...> >/dev/null 2>&1 &` (it skips finished ones and logs to the scratchpad `batch/render.log`).
    Then start a Bash command with run_in_background (timeout 7200000) that waits while `pgrep -f automation/batch/render.sh` finds it; this keeps
    the machine awake so the renders finish instead of dying when the session goes idle.
-4b. Items with `fullFilePending: true` (scheduled, preview only): once the slot is within 5 days, upload `studio/out/<id>/post.mp4`
-   as post.mp4, set `finalUrl`, and remove `fullFilePending`. Never let a slot arrive without a finalUrl.
+4b. Items with `fullFilePending: true` (old preview-only uploads): upload `studio/out/<id>/post.mp4` as post.mp4, set `finalUrl` and
+   `previewUrl` to it, `fullFilePending: false`, and delete the old preview.mp4. Never let a slot arrive without a finalUrl.
 4c. Storage clean-up (every check run). A full file is only needed until the video is live on BOTH Instagram and YouTube.
    For each `vault` item with status `published`, a `finalUrl`, an Instagram id and `platforms.youtube.status` = `public`:
    delete its post.mp4 in the workbench
    `requests.delete(".../storage/v1/object/videos", json={"prefixes":["hf-u9Kq4mZ2vT7xR3pL/<id>/post.mp4"]}, headers={"apikey":ANON,"Authorization":"Bearer "+ANON})`
    (the response lists what was deleted), then `night.put('vault','<id>', {"finalUrl": null, "fullFileDeleted": true}, true)`.
-   Keep preview.mp4 and poster.jpg: the dashboard plays them for posted videos too.
+   If previewUrl equals finalUrl, also set `previewUrl: null` (and `posts/<id>.videoUrl: null`). Keep poster.jpg.
    Before uploading, re-encode any post.mp4 over 15 MB with the current settings (studio/scripts/preview.ts: x264 slow, crf 28,
    maxrate 1.6M, aac 96k) and check `ssim` >= 0.98 against final.mp4; flat stickman art loses nothing visible.
    Put the bucket total (`select sum((metadata->>'size')::bigint) from storage.objects where bucket_id='videos'`) into
    `health/main.storageMb`; above 850 MB upload previews only and say so in the night.log line.
-5. Storage: after a video is published on Instagram AND YouTube, delete its `post.mp4` from storage (keep preview + poster).
 6. Scripts on the dashboard: after any episode file changes, run `python3 automation/web_scripts.py`, commit web/lib/scripts.json
    and redeploy the dashboard (Vercel create_deployment, see the deploy notes) so the Script panel stays current.
 
