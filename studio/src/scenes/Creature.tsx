@@ -269,11 +269,11 @@ export const Looming: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
 // params: snow (default true), count 2-6, fresh (prints appear one by one)
 export const Tracks: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const pr = ctx.params, snow = pr.snow !== false, n = Math.max(2, Math.min(6, pr.count ?? 4));
-  const ground = snow ? '#343E58' : '#2B2117', dent = snow ? '#121829' : '#120C07';
+  const ground = snow ? '#343E58' : '#5B4B3B', dent = snow ? '#121829' : '#21170D';
   return (
     <SceneSvg>
       <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill={ground} />
-      {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={((hashNoise(i * 2.7) + 1) / 2) * W} cy={((hashNoise(i * 5.9) + 1) / 2) * H} r={2 + (i % 4)} fill={snow ? '#B9C6E0' : '#3A2C1E'} opacity={0.35} />)}
+      {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={((hashNoise(i * 2.7) + 1) / 2) * W} cy={((hashNoise(i * 5.9) + 1) / 2) * H} r={2 + (i % 4)} fill={snow ? '#B9C6E0' : '#7D6A55'} opacity={0.35} />)}
       {Array.from({ length: n }, (_, i) => {
         const y = H * (0.86 - i * (0.7 / n)), x = W * (0.5 + (i % 2 ? 0.12 : -0.12));
         const k = pr.fresh ? EASE.outCubic(ramp(ctx.local, i * Math.round(ctx.dur / (n + 1)), 10)) : 1;
