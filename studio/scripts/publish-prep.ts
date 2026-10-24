@@ -31,7 +31,11 @@ cli(async (a) => {
   const hook = (ep.scenes[0].vo.split(/(?<=[.?!…])\s/)[0] ?? ep.scenes[0].vo).replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim();
   const n = ep.series.night, part = ep.series.part;
   const label = part && part > 1 ? `Night ${n} · Part ${part}` : `Night ${n}`;
-  const rules = ep.scenes.filter(s => s.ruleChip).map(s => `Rule ${s.ruleChip!.n}: ${cap(s.ruleChip!.text.toLowerCase())}`);
+  // rule cards are all caps; keep names the narration capitalises mid-sentence (Sam, row J)
+  const names = new Set<string>();
+  for (const sc of ep.scenes) for (const m of String((sc as any).vo ?? '').matchAll(/[^.!?]\s+([A-Z][\w']*)/g)) names.add(m[1].toLowerCase());
+  const caseRule = (t: string) => t.toLowerCase().replace(/[\w']+/g, w => names.has(w) ? w[0].toUpperCase() + w.slice(1) : w);
+  const rules = ep.scenes.filter(s => s.ruleChip).map(s => `Rule ${s.ruleChip!.n}: ${cap(caseRule(s.ruleChip!.text))}`);
   const poll = `${ep.poll.a.label} or ${ep.poll.b.label}?`;
   const tags = ['horror', 'scary stories', 'creepy', 'stickman', 'rules horror', 'animated horror', 'shorts', ep.series.tag.toLowerCase()];
   const hashtags = ['#horror', '#scarystories', '#creepy', '#stickman', '#rules', '#shorts'];
