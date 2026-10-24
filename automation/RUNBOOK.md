@@ -320,3 +320,13 @@ The 50-video batch (hf-011 … hf-060, 3 slots a day from 27 Oct) is listed with
 `mcp__Vercel__create_deployment` with teamId `team_JYRONrsQ8GQePYV8DmOMfncX`, forceNew "1", requestBody
 `{name: "hushfloor-ledger", project: "prj_ZAztj7MlyG2h9S0wBZfL6SnAcE99", target: "production", gitSource: {type: "github", org: "ecomzioles",
 repo: "stickman-vids", ref: "claude/friendly-franklin-x3rojl", sha: "<pushed commit>"}}`, then poll get_deployment until READY.
+
+## DAILY FACTORY (no Claude)
+- `.github/workflows/factory.yml` runs `automation/factory/run.py` every night (01:17 UTC) on GitHub Actions. Gemini (the
+  owner's free key, saved on the dashboard Automation page) writes horror two-parters; Kokoro voices; Remotion renders; the
+  files upload through the Supabase edge function `factory` (GitHub OIDC login) and vault entries are written with
+  `factory: true`. It fills free slots in `settings/main.factory.slotsLocal` (6 a day) up to `aheadDays` ahead, capped at `perDay`.
+- Storage is locked: anonymous uploads/deletes are OFF. Everything (website deletes, Claude uploads) goes through the
+  `factory` function: actions `sign` (signed upload URLs), `delete`, `put`, `log`, `config`; header `x-factory-key`
+  (night.secrets factory_key) for the website/Claude. From SQL: `net.http_post(url := '<project>/functions/v1/factory', headers := jsonb_build_object('x-factory-key', (select value from night.secrets where key='factory_key'), 'Content-Type','application/json'), body := ...)`.
+- Claude: do not write stories into the factory's slots. Check `health/factory` in the hourly check; report failures.

@@ -309,3 +309,36 @@ export async function runPostingNow(): Promise<ActionResult> {
     return [...r.did, ...r.errors.map((e) => `Problem: ${e}`)].join(' · ') || 'Checked. Nothing is due right now.';
   });
 }
+
+/* ------------------------------------------------------------------ daily video factory (GitHub Actions + Gemini) */
+
+export async function saveGeminiKey(key: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const k = text(key, 'API key', 200);
+    if (!/^[A-Za-z0-9_\-.]{20,200}$/.test(k)) throw new ValidationError('That does not look like a Gemini API key');
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=5', { headers: { 'x-goog-api-key': k }, cache: 'no-store', signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    if (!res || !res.ok) throw new ValidationError('Google rejected the key. Create one at aistudio.google.com (Get API key) and paste it in full.');
+    const { callRpc } = await import('@/lib/db');
+    await callRpc('night_secret_set', { p_key: 'gemini_api_key', p_value: k });
+    return 'Gemini key saved. New videos are made every night.';
+  });
+}
+
+export async function forgetGeminiKey(): Promise<ActionResult> {
+  return run(async () => {
+    const { callRpc } = await import('@/lib/db');
+    await callRpc('night_secret_set', { p_key: 'gemini_api_key', p_value: '' });
+    return 'Gemini key removed. The nightly job will stop making videos.';
+  });
+}
+
+export async function setFactory(on: unknown, perDay: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const { data } = await loadAll();
+    const f = (data.settings.find((d) => d.id === 'main')?.data as any)?.factory ?? {};
+    const n = perDay === undefined || perDay === null ? (f.perDay ?? 6) : Number(perDay);
+    if (![2, 4, 6].includes(n)) throw new ValidationError('Pick 2, 4 or 6 videos a day (an even number: every story has two parts)');
+    await writeDoc('settings', 'main', { factory: { ...f, enabled: on === true, perDay: n } });
+    return on === true ? `Daily videos on: up to ${n} new videos every night.` : 'Daily videos off.';
+  });
+}

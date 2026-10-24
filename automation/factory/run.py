@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""HUSHFLOOR daily factory. Runs on GitHub Actions every night, without Claude:
+  1. asks the Supabase "factory" gateway (GitHub OIDC login, no stored secret) for the vault, the posting slots and
+     the owner's free Gemini key;
+  2. finds the free posting slots in the next few days and pairs them into two-part stories;
+  3. Gemini writes each horror two-parter as JSON; the studio validator checks it and Gemini fixes what fails;
+  4. Kokoro voices it (free, local), Remotion renders it, QA checks it;
+  5. uploads post.mp4 + poster.jpg through signed URLs and schedules the vault entry, which the website posts.
+Usage: python3 automation/factory/run.py [--dry] [--count N]   (--dry: write + validate stories only, no render/upload)
+"""
+import datetime, json, os, random, re, subprocess, sys, time, traceback, urllib.error, urllib.request
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+STUDIO = os.path.join(ROOT, 'studio')
+sys.path.insert(0, os.path.join(ROOT, 'automation', 'batch'))
+import lib  # noqa: E402  (episode builder shared with the hand-written batches)
+lib.OUT = os.path.join(STUDIO, 'episodes') + '/'
+import s9  # noqa: E402  (registers the horror scene kinds and gives two example stories)
+
+FN = os.environ.get('FACTORY_URL', 'https://jlsiabmtwkjehvitfzjt.supabase.co/functions/v1/factory')
+PUBLIC = 'https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/public/videos/'
+PREFIX = 'hf-u9Kq4mZ2vT7xR3pL/'
+LON = ZoneInfo('Europe/London')
+DRY = '--dry' in sys.argv
+DEFAULTS = {'enabled': True, 'perDay': 6, 'slotsLocal': ['09:15', '11:15', '13:15', '16:15', '18:15', '21:15'], 'aheadDays': 3}
+
+
+def say(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+# ------------------------------------------------------------------ gateway
+def oidc():
+    u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=hushfloor-factory'
+    r = urllib.request.Request(u, headers={'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+    return json.load(urllib.request.urlopen(r, timeout=30))['value']
+
+
+def gw(action, **body):
+    h = {'Content-Type': 'application/json'}
+    if os.environ.get('FACTORY_KEY'): h['x-factory-key'] = os.environ['FACTORY_KEY']
+    else: h['Authorization'] = 'Bearer ' + oidc()
+    for i in range(4):
+        try:
+            r = urllib.request.Request(FN, data=json.dumps({'action': action, **body}).encode(), headers=h, method='POST')
+            return json.load(urllib.request.urlopen(r, timeout=60))
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()[:300]
+            if e.code < 500 or i == 3: raise RuntimeError(f'gateway {action}: HTTP {e.code} {msg}')
+        except urllib.error.URLError as e:
+            if i == 3: raise RuntimeError(f'gateway {action}: {e}')
+        time.sleep(2 ** (i + 1))
+
+
+def log(msg, level='info'):
+    say(level.upper(), msg)
+    if not DRY:
+        try: gw('log', level=level, msg=msg)
+        except Exception as e: say('log failed', e)
+
+
+# ------------------------------------------------------------------ Gemini
+GEM = 'https://generativelanguage.googleapis.com/v1beta'
+
+
+def gem_req(key, path, body=None):
+    r = urllib.request.Request(GEM + path, data=json.dumps(body).encode() if body is not None else None,
+                               headers={'x-goog-api-key': key, 'Content-Type': 'application/json'}, method='POST' if body is not None else 'GET')
+    return json.load(urllib.request.urlopen(r, timeout=300))
+
+
+def gem_models(key, prefer=None):
+    """Best text models the key can use: newest first, pro before flash, stable before preview."""
+    names = []
+    try:
+        page = ''
+        for _ in range(5):
+            d = gem_req(key, '/models?pageSize=200' + (f'&pageToken={page}' if page else ''))
+            names += [m['name'].split('/')[-1] for m in d.get('models', []) if 'generateContent' in m.get('supportedGenerationMethods', [])]
+            page = d.get('nextPageToken')
+            if not page: break
+    except Exception as e:
+        say('model list failed', e)
+    ok = []
+    for n in names:
+        m = re.match(r'^gemini-(\d+(?:\.\d+)?)-(pro|flash)(?:-(preview|exp)[\w.-]*|-latest|-\d{3})?$', n)
+        if not m or re.search(r'lite|tts|image|live|audio|embedding|thinking|computer', n): continue
+        ok.append((-float(m.group(1)), 0 if m.group(2) == 'pro' else 1, 1 if m.group(3) else 0, n))
+    ok.sort()
+    out = [n for *_, n in ok]
+    if prefer: out = [prefer] + [n for n in out if n != prefer]
+    return out or ['gemini-2.5-flash']
+
+
+class Writer:
+    def __init__(self, key, prefer=None):
+        self.key, self.models = key, gem_models(key, prefer)
+        self.dead = set()
+        say('gemini models:', ', '.join(self.models[:5]))
+
+    def ask(self, system, contents, temp=0.95):
+        last = None
+        for m in self.models:
+            if m in self.dead: continue
+            body = {'systemInstruction': {'parts': [{'text': system}]}, 'contents': contents,
+                    'generationConfig': {'temperature': temp, 'responseMimeType': 'application/json', 'maxOutputTokens': 32768}}
+            for attempt in range(3):
+                try:
+                    d = gem_req(self.key, f'/models/{m}:generateContent', body)
+                    parts = d['candidates'][0]['content'].get('parts', [])
+                    text = ''.join(p.get('text', '') for p in parts if not p.get('thought'))
+                    if text.strip(): return text, m
+                    last = f'{m}: empty answer ({d["candidates"][0].get("finishReason")})'
+                    break
+                except urllib.error.HTTPError as e:
+                    msg = e.read().decode()[:300]; last = f'{m}: HTTP {e.code} {msg}'
+                    if e.code in (400, 401, 403, 404) or (e.code == 429 and ('limit: 0' in msg or 'per day' in msg.lower() or 'PerDay' in msg)):
+                        self.dead.add(m); break
+                    time.sleep(20 * (attempt + 1))
+                except Exception as e:
+                    last = f'{m}: {e}'; time.sleep(10)
+            say('gemini fallback:', last)
+        raise RuntimeError(f'no Gemini model answered ({last})')
+
+
+def parse_json(t):
+    t = t.strip(); t = re.sub(r'^```(?:json)?\s*|```\s*$', '', t)
+    try: return json.loads(t)
+    except Exception: pass
+    a, b = t.find('{'), t.rfind('}')
+    return json.loads(t[a:b + 1])
+
+
+# ------------------------------------------------------------------ the brief
+def example_json(st):
+    def conv(part):
+        pat, scenes, pl = part
+        out = []
+        for kind, vo, clock, *rest in scenes:
+            d = {'scene': kind, 'vo': vo, 'clock': clock}
+            for r in rest:
+                if r.get('nochar'): d['nochar'] = True
+                else: d.update(r)
+            out.append(d)
+        return {'pattern': pat, 'scenes': out, 'poll': pl}
+    return {'tag': st['tag'], 'unit': st['unit'], 'tease': st['tease'], 'reveal': st['reveal'], 'kit': st['kit'], 'parts': [conv(st['p1']), conv(st['p2'])]}
+
+
+def read(p): return open(os.path.join(STUDIO, p)).read()
+
+
+def system_prompt():
+    ex = [example_json(s9.STORIES[i]) for i in (0, 1)]
+    return f"""You are the head writer of HUSHFLOOR, an animated stickman horror channel (YouTube Shorts, Instagram Reels).
+Every story is a TWO-PART horror short film, told to "you" in the second person, present tense, by a calm, low narrator.
+You write it as JSON that a renderer turns into video. Write like a horror film director: a cast with names and faces,
+three or four places, a threat that escalates through set pieces, sound doing the scares, and an ending you remember.
+
+WHAT MAKES IT GOOD
+- It must make sense. One clear threat with one clear logic, set up in Part 1 and paid off in Part 2. No random twists.
+- Concrete, specific details (names, places, objects, times). Short, spoken sentences. Never purple prose.
+- Part 1 builds dread to a hard choice and ends on it (the poll). Part 2 opens with "You <did the chosen option>." and
+  follows that choice to a real payoff and one final image. The poll option Part 2 follows is your choice.
+- Scary, not gory: suitable for 13+. No self-harm, no sexual content, no real people, no gore detail.
+- The narrator never says sound words ("bang", "you hear a creak"); describe what happens and put the sound in "sfx".
+- Original: never reuse a premise from the AVOID list you are given.
+
+HARD RULES (a validator rejects the story otherwise)
+- Each part: 14 to 18 scenes. Spoken words per part (all scene vo + poll vo) 230 to 340. Each scene vo is 8-30 words.
+- Part 1 scene 1: the first sentence is the hook, at most 9 words, stating the impossible fact (e.g. "Bed four has been
+  empty for eleven years."); it must not start with Imagine/Hey/Hi/Hello/Welcome/You wake up/Let me/This is a story/
+  Today/Have you ever/So/Okay/Picture this/Once upon. Scene 1 needs a second sentence that deepens the question.
+  Part 2 scene 1 follows the same hook rule (its first sentence at most 9 words, e.g. "You pulled back the curtain.").
+- clock is "h:mm", the time on screen (always night, AM): start between 1:00 and 2:30, never use 12:xx, and it never
+  goes backwards. Part 2 starts at or after Part 1's last clock. At least 5 different clock values per part.
+  Whenever the clock moves more than 2 minutes from the previous scene, add "clockReason" (why, e.g. "you wait an
+  hour by the door") and make the narration say that time passed.
+- Banned filler: "something is wrong/off", "you feel a chill", "a chill runs down", "you have a bad feeling",
+  "out of nowhere", "it was so scary", "you are scared", "everything changes", "nothing will ever be the same",
+  "the air feels cold/heavy", "the silence is deafening", "blood runs cold", "your heart pounds/races".
+- A scene longer than about 24 words needs a visual change after its start: a character "poseTo"+"poseAt", an "fx" at a
+  word anchor, or a phone bubble.
+- Anchors ("at", "poseAt", "appearAt", "herAt", "shadowAt"...) are "start" or "w<k>": the k-th word of THAT scene's vo
+  (1-based); k must not exceed the number of words in that vo.
+- poll: "question" max 28 chars, like "OPEN OR HIDE?"; "vo" asks it and ends "X, or Y?"; a/b labels max 14 chars,
+  UPPERCASE, icons only from ICONS, a.color "blue", b.color "orange".
+- No rule cards, no "ruleChip", no "payoff", no "knock" (this is the horror format). Do not write "id" or "rehook".
+- "kit" picks the look: grade (a LOOK name), captionAccent, captionEntrance, ruleCard (any), locationSet,
+  transitionPack, character (the protagonist's look: hoodie|hair|tall), bed (background sound bed), sting (s1-s8).
+  Use the SAME kit for both parts.
+- Scene "params" must use only the params listed for that scene kind in SCENE_PARAMS (strict). Phone scenes use
+  "phone" (thread bubbles, notification, photo params) exactly as in the examples.
+- Characters: "chars" is a list (max 4). The protagonist has id "you" (no look). Other people have a short lowercase id,
+  a "look" (child|elder|coat|dress|hair|hoodie|tall) and a face. The ghost/entity is id "her", look "pale", face "blank",
+  usually with "appearAt" so she flickers in. Scenes of kinds {sorted(lib.CHAR_KINDS)} show "you" automatically unless
+  you give "chars" or set "nochar": true. "x" is 0..1 across the frame.
+- sfx cues only from SFX_CUE_NAMES, fx only from FX_NAMES, poses only from POSES, faces only from FACES.
+
+OUTPUT: one JSON object, no commentary:
+{{"tag": "THE BELL" (max 24 chars, UPPERCASE), "unit": "ST MARY'S" (place on the HUD, max 16 chars, UPPERCASE),
+ "tease": "who rings the bell of St Mary's" (lowercase clause promising this story, used to advertise it the day before),
+ "reveal": "who is behind the curtain at bed four" (lowercase clause: what Part 2 reveals; used in Part 1's teaser),
+ "kit": {{...}}, "parts": [{{"pattern": "wrongDetail"|"constraint"|"countdown"|"inversion", "scenes": [...], "poll": {{...}}}}, {{...}}]}}
+
+THE RENDERER'S CATALOG (src/schema/catalog.ts):
+{read('src/schema/catalog.ts')}
+
+THE EPISODE SCHEMA (src/schema/episode.ts; you only write the scene objects, poll and kit; the rest is filled in):
+{read('src/schema/episode.ts')}
+
+KIT POOLS (src/design/kit.ts) and LOOK names: {read('src/design/kit.ts').split('export type')[0][-1400:]}
+LOOK_NAMES = midnight, crimson, sodium, ice, toxic, vhs, noir, dawn, storm, pine
+
+TWO EXAMPLE STORIES THAT WORKED (match this quality, structure and JSON shape; do not copy their premises):
+{json.dumps(ex[0], ensure_ascii=False)}
+
+{json.dumps(ex[1], ensure_ascii=False)}
+"""
+
+
+IDEA_SEEDS = [
+    'a night bus that keeps stopping at a stop that is not on the map', 'a lighthouse keeper\'s logbook', 'a snowed-in mountain cabin',
+    'a care home on the night shift', 'a motorway service station at 3 AM', 'a lift that goes to a floor that does not exist',
+    'a school residential trip', 'a ferry crossing in fog', 'a hotel night porter', 'a lake house with a dock', 'a farm in a storm',
+    'an underground car park', 'a hospital that closed years ago', 'an old church with a crypt', 'a dog walker on a forest path',
+    'a phone that keeps receiving texts from a dead number', 'a new flat with a locked room', 'a train sleeper carriage',
+    'a power cut on a tower block', 'a night fishing trip', 'a babysitting job in a big old house', 'a sleepover dare',
+    'a radio station night show', 'a museum night guard', 'a petrol station night shift', 'a road trip motel',
+    'a grandparent\'s house in the countryside', 'a camping trip in the woods', 'a tall creature in a forest', 'a frozen lake',
+]
+
+
+def write_story(w, sysp, avoid, rng, problems_cb):
+    seed = rng.choice(IDEA_SEEDS)
+    user = (f"Write one new two-part horror story. Possible starting point (use it or ignore it): {seed}.\n"
+            f"AVOID these premises, titles and places (already made): {'; '.join(avoid[-80:])}.\n"
+            "Return the JSON object only.")
+    contents = [{'role': 'user', 'parts': [{'text': user}]}]
+    text, model = w.ask(sysp, contents)
+    story = parse_json(text)
+    # self-review: does it make sense and is it scary?
+    contents += [{'role': 'model', 'parts': [{'text': json.dumps(story, ensure_ascii=False)}]},
+                 {'role': 'user', 'parts': [{'text': 'Now act as a strict horror editor. Check: does every event follow the threat\'s one logic? '
+                  'Does Part 2 open with the chosen poll option and pay off what Part 1 set up? Is any line vague, generic or confusing? '
+                  'Is it actually scary, with a memorable last image? Are all hard rules met (word counts, hook, clocks, anchors, params)? '
+                  'Fix everything you find and return the complete corrected JSON object only.'}]}]
+    text, model = w.ask(sysp, contents, temp=0.6)
+    story = parse_json(text)
+    for rnd in range(4):
+        errs = problems_cb(story)
+        if not errs: return story, model
+        say(f'  validator round {rnd + 1}: {len(errs)} problems; first: {errs[0][:160]}')
+        contents += [{'role': 'model', 'parts': [{'text': json.dumps(story, ensure_ascii=False)}]},
+                     {'role': 'user', 'parts': [{'text': 'The validator rejected it:\n- ' + '\n- '.join(errs[:30]) +
+                      '\n(scenes[k] counts from 0 within that part.) Fix every problem (keep the story) and return the complete corrected JSON object only.'}]}]
+        text, model = w.ask(sysp, contents, temp=0.4)
+        story = parse_json(text)
+    errs = problems_cb(story)
+    if errs: raise RuntimeError('story still invalid: ' + ' | '.join(errs[:4]))
+    return story, model
+
+
+# ------------------------------------------------------------------ episodes
+WORDS_M = {0: "o'clock", 15: 'fifteen', 30: 'thirty', 45: 'forty five'}
+
+
+def spoken_when(a, b):
+    hh = b.hour % 12 or 12
+    mm = WORDS_M.get(b.minute, str(b.minute))
+    t = f"at {lib.NUMW[hh]}" + ('' if b.minute == 0 else f" {mm}")
+    if a.date() == b.date(): return ('Tonight ' if b.hour >= 17 else 'Today ') + t
+    return 'Tomorrow ' + t
+
+
+def text_when(a, b):
+    if a.date() == b.date(): return ('tonight' if b.hour >= 17 else 'today') + f" at {b:%H:%M}"
+    return f"tomorrow at {b:%H:%M}"
+
+
+def clean_scene(s):
+    s = {k: v for k, v in s.items() if k not in ('id', 'rehook', 'ruleChip', 'payoff', 'knock')}
+    kind, vo, clock = s.pop('scene', 'black'), s.pop('vo', ''), str(s.pop('clock', '1:00'))
+    rest = []
+    if s.pop('nochar', False): rest.append({'nochar': True})
+    if s: rest.append(s)
+    return (kind, vo, clock, *rest)
+
+
+def build_eps(story, plan, night0):
+    """plan = (slotA, slotB, slotNext, nextTease). Writes episodes/hf-NNN.json for both parts; returns ids."""
+    a, b, c, nxt = plan
+    ids = []
+    for i, part in enumerate(story['parts'][:2]):
+        night = night0 + i
+        eid = f'hf-{night:03d}'
+        nslot = b if i == 0 else c
+        hh = nslot.hour % 12 or 12
+        ser = {'tag': story['tag'][:28], 'night': night, 'unit': story['unit'][:16], 'nextTime': f"{hh}:{nslot.minute:02d} {'PM' if nslot.hour >= 12 else 'AM'}",
+               'part': i + 1, 'arc': 'continues' if i == 0 else 'complete', 'format': 'horror', 'style': story['kit']['grade'], 'kit': story['kit']}
+        teaser = f"{spoken_when(a, b)}, you find out {story['reveal'].rstrip('.')}." if i == 0 else f"{spoken_when(b, c)}, you find out {nxt.rstrip('.')}."
+        pl = part['poll']
+        pl['a']['color'], pl['b']['color'] = 'blue', 'orange'
+        lib.build(eid, ser, part.get('pattern', 'wrongDetail'), [clean_scene(s) for s in part['scenes']], pl, teaser)
+        ids.append(eid)
+    return ids
+
+
+def validate(eid):
+    r = subprocess.run(['npx', 'tsx', 'scripts/build.ts', f'episodes/{eid}.json', '--validate-only'], cwd=STUDIO, capture_output=True, text=True, timeout=120)
+    out = re.sub(r'\x1b\[[0-9;]*m', '', r.stdout + r.stderr)
+    errs = [l.strip().replace(f'episodes/{eid}.json', 'episode') for l in out.splitlines()
+            if 'episodes/' in l and not re.match(r'^\s*(WARN|OK)\b', l) and not l.startswith('→')]
+    if r.returncode != 0 and not errs: errs = out.strip().splitlines()[-6:]
+    return errs if r.returncode != 0 else []
+
+
+def run(cmd, timeout, env=None):
+    r = subprocess.run(cmd, cwd=STUDIO, capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
+    return r.returncode, (r.stdout + r.stderr)
+
+
+def produce(eid):
+    """voice + render + QA + post file. Returns None when publishable, else the reason."""
+    out = os.path.join(STUDIO, 'out', eid)
+    rc, o = run(['npx', 'tsx', 'scripts/build.ts', f'episodes/{eid}.json'], 900)   # stops at the voice step (exit 10)
+    rc, o = run(['python3', '-u', os.path.join(ROOT, 'automation/voice/kokoro_voice.py'), eid], 900)
+    if not os.path.exists(os.path.join(out, 'voice', 'raw.mp3')) and 'voiced' not in o: return 'voice failed: ' + o[-300:]
+    rc, o = run(['npx', 'tsx', 'scripts/build.ts', f'episodes/{eid}.json'], 3600)
+    open(os.path.join(STUDIO, 'out', f'{eid}.build.log'), 'w').write(o)
+    if rc != 0:
+        # peak overshoot from the AAC encode: re-mux through a limiter and re-check (same fix as batch/render.sh)
+        v, m = os.path.join(out, 'video.mp4'), os.path.join(out, 'master.wav')
+        if os.path.exists(v) and os.path.exists(m):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', v, '-i', m, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af',
+                            'alimiter=limit=0.82:attack=1:release=50:level=false,apad', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
+                            os.path.join(out, 'final.mp4')], check=False)
+            rc2, o2 = run(['npx', 'tsx', 'scripts/qa.ts', f'out/{eid}'], 600)
+            if not re.search(r'^0 errors', o2, re.M): return 'QA failed: ' + ' '.join(l for l in o.splitlines() if 'QA' in l or 'ERR' in l)[-400:]
+            mp = os.path.join(out, 'meta.json'); mt = json.load(open(mp)); mt['publishable'] = True; json.dump(mt, open(mp, 'w'), indent=1)
+        else:
+            return 'build failed: ' + o[-400:]
+    rc, o = run(['npx', 'tsx', 'scripts/preview.ts', eid], 900)
+    if rc != 0 or not os.path.exists(os.path.join(out, 'post.mp4')): return 'post file failed: ' + o[-300:]
+    rc, o = run(['npx', 'tsx', 'scripts/publish-prep.ts', f'episodes/{eid}.json'], 300)
+    if rc != 0: return 'publish-prep failed: ' + o[-300:]
+    return None
+
+
+def upload(eid):
+    files = {f'{PREFIX}{eid}/post.mp4': ('post.mp4', 'video/mp4'), f'{PREFIX}{eid}/poster.jpg': ('poster.jpg', 'image/jpeg')}
+    urls = gw('sign', paths=list(files))['urls']
+    for p, (f, ct) in files.items():
+        data = open(os.path.join(STUDIO, 'out', eid, f), 'rb').read()
+        for i in range(4):
+            try:
+                r = urllib.request.Request(urls[p], data=data, headers={'Content-Type': ct, 'x-upsert': 'true'}, method='PUT')
+                urllib.request.urlopen(r, timeout=300); break
+            except Exception as e:
+                if i == 3: raise RuntimeError(f'upload {f}: {e}')
+                time.sleep(2 ** (i + 1))
+
+
+def vault_doc(eid, story, part, slot, next_slot, is_last_known):
+    st = os.path.join(STUDIO, 'out', eid)
+    p = json.load(open(os.path.join(st, 'publish.json'))); ep = json.load(open(os.path.join(STUDIO, 'episodes', f'{eid}.json')))
+    when = text_when(slot, next_slot)
+    line = f"Part 2 {when}." if part == 1 else (f"Next story {when}." if is_last_known else 'New story soon.')
+    cap = p['instagram']['caption'].replace('\n\n#', f' {line}\n\n#', 1)
+    y = p['youtube']
+    desc = '\n'.join(l for l in y['description'].split('\n') if not l.startswith('Night ') and 'Follow so you' not in l and not l.startswith('New night every day'))
+    desc = desc.replace('\n\n#', f"\n{line} Follow so you don't miss it.\n\n#", 1)
+    B = PUBLIC + PREFIX + eid
+    return {'status': 'scheduled', 'slotAt': int(slot.timestamp() * 1000), 'part': part, 'night': ep['series']['night'], 'style': ep['series']['style'],
+            'title': ep['hook']['screen'].rstrip('.'), 'arcTag': story['tag'], 'teaser': ep['teaser']['vo'], 'creature': False, 'format': 'horror',
+            'episodeId': eid, 'factory': True, 'createdAt': int(time.time() * 1000),
+            'previewUrl': B + '/post.mp4', 'finalUrl': B + '/post.mp4', 'posterUrl': B + '/poster.jpg',
+            'instagram': {'caption': cap, 'share_to_feed': True, 'thumbOffsetMs': p['instagram'].get('thumb_offset')},
+            'youtubeMeta': {'title': y['title'], 'description': desc, 'tags': y['tags'], 'categoryId': y['categoryId']},
+            'seedComment': f"{ep['poll']['a']['label']} or {ep['poll']['b']['label']}? Pick one below. {line}"}
+
+
+# ------------------------------------------------------------------ plan
+def free_slots(cfg, vault, now):
+    taken = [v['slotAt'] for v in vault if v.get('slotAt') and v.get('status') not in ('deleted', 'failed')]
+    out = []
+    day = now.astimezone(LON).date()
+    for d in range(cfg['aheadDays'] + 1):
+        dd = day + datetime.timedelta(days=d)
+        for hm in cfg['slotsLocal']:
+            h, m = map(int, hm.split(':'))
+            t = datetime.datetime(dd.year, dd.month, dd.day, h, m, tzinfo=LON)
+            ms = t.timestamp() * 1000
+            if t <= now + datetime.timedelta(hours=3): continue
+            if any(abs(ms - x) < 45 * 60_000 for x in taken): continue
+            out.append(t)
+    return out
+
+
+def next_slot_after(cfg, t):
+    for d in range(0, 3):
+        dd = t.date() + datetime.timedelta(days=d)
+        for hm in cfg['slotsLocal']:
+            h, m = map(int, hm.split(':'))
+            c = datetime.datetime(dd.year, dd.month, dd.day, h, m, tzinfo=LON)
+            if c > t: return c
+    return t + datetime.timedelta(days=1)
+
+
+def main():
+    t0 = time.time()
+    conf = gw('config')
+    cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
+    if not cfg.get('enabled', True) and '--force' not in sys.argv:
+        log('turned off on the dashboard; nothing to do'); return 0
+    key = conf.get('gemini') or os.environ.get('GEMINI_API_KEY')
+    if not key:
+        log('no Gemini key yet (add it on the dashboard Posting page)', 'warn'); health(False, [], ['no Gemini key']); return 1
+    vault = conf.get('vault', [])
+    now = datetime.datetime.now(LON)
+    free = free_slots(cfg, vault, now)
+    want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
+    stories_n = min(want // 2, len(free) // 2)
+    if stories_n <= 0:
+        log(f'queue is full for the next {cfg["aheadDays"]} days; nothing to make'); health(True, [], []); return 0
+    say(f'{len(free)} free slots; making {stories_n} stories ({stories_n * 2} videos)')
+    nights = [int(v['night']) for v in vault if isinstance(v.get('night'), (int, float))]
+    ids_used = {v['id'] for v in vault}
+    night = max(nights + [101]) + 1
+    while f'hf-{night:03d}' in ids_used or f'hf-{night + 1:03d}' in ids_used: night += 1
+
+    avoid = sorted({str(v.get('arcTag')) for v in vault if v.get('arcTag')} | {str(v.get('title')) for v in vault if v.get('title') and v.get('part') == 1})
+    rng = random.Random(int(time.time()))
+    w = Writer(key, cfg.get('model'))
+    sysp = system_prompt()
+
+    # write every story first, so each Part 2 can advertise the next story
+    stories = []
+    for i in range(stories_n):
+        def problems(story, _n=night + 2 * i):
+            try:
+                tmp = build_eps(story, (free[0], free[1], free[2] if len(free) > 2 else free[1] + datetime.timedelta(hours=3), 'what happens next'), 900 + _n % 50)
+            except Exception as e:
+                return [f'the JSON does not have the expected shape: {e}']
+            errs = []
+            for j, e in enumerate(tmp):
+                errs += [f'part {j + 1}: ' + x for x in validate(e)]
+                os.remove(os.path.join(STUDIO, 'episodes', f'{e}.json'))
+            return errs
+        for attempt in range(2):
+            try:
+                s, model = write_story(w, sysp, avoid, rng, problems)
+                stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
+            except Exception as e:
+                log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')
+    if not stories:
+        health(False, [], ['no story passed the checks']); return 1
+
+    made, errors = [], []
+    for i, s in enumerate(stories):
+        a, b = free[2 * i], free[2 * i + 1]
+        c = free[2 * i + 2] if 2 * i + 2 < len(free) else next_slot_after(cfg, b)
+        known = i + 1 < len(stories)
+        nxt = stories[i + 1]['tease'] if known else 'what the next story is'
+        ids = build_eps(s, (a, b, c, nxt), night)
+        night += 2
+        if DRY: made += ids; continue
+        for j, eid in enumerate(ids):
+            slot = a if j == 0 else b
+            try:
+                say(f'producing {eid} for {slot:%a %d %b %H:%M}')
+                why = produce(eid)
+                if why: raise RuntimeError(why)
+                upload(eid)
+                gw('put', docs=[{'collection': 'vault', 'id': eid, 'data': vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known)}])
+                made.append(eid); log(f'{eid} ready ({s["tag"]} part {j + 1}), posts {slot:%a %d %b %H:%M}')
+            except Exception as e:
+                errors.append(f'{eid}: {str(e)[:300]}'); log(f'{eid} failed: {str(e)[:300]}', 'error')
+                if j == 0: break   # no Part 2 without its Part 1
+    health(not errors, made, errors, round((time.time() - t0) / 60))
+    say('done', made, errors)
+    return 0 if made else 1
+
+
+def health(ok, made, errors, minutes=0):
+    if DRY: return
+    try: gw('put', docs=[{'collection': 'health', 'id': 'factory', 'merge': False, 'data': {'lastRun': int(time.time() * 1000), 'ok': ok, 'made': made, 'errors': errors[:10], 'minutes': minutes}}])
+    except Exception as e: say('health write failed', e)
+
+
+if __name__ == '__main__':
+    try: sys.exit(main())
+    except Exception as e:
+        traceback.print_exc(); health(False, [], [str(e)[:300]]); log(f'run crashed: {str(e)[:300]}', 'error'); sys.exit(1)

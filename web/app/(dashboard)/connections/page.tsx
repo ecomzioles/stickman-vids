@@ -1,6 +1,7 @@
 import { ActionButton } from '@/components/Client';
 import { KeyForm, ConnectButton, ChooseAccount } from '@/components/Connections';
-import { chooseAccount, connectPlatform, forgetComposioKey, runPostingNow, saveComposioKey, setWebsitePosting } from '@/app/actions';
+import { chooseAccount, connectPlatform, forgetComposioKey, forgetGeminiKey, runPostingNow, saveComposioKey, saveGeminiKey, setFactory, setWebsitePosting } from '@/app/actions';
+import { callRpc } from '@/lib/db';
 import { loadAll } from '@/lib/db';
 import { composioKey, listAccounts, type Account } from '@/lib/composio';
 import { time } from '@/lib/time';
@@ -13,6 +14,12 @@ export default async function Connections() {
   const ap = s.autopost ?? {};
   const health = (data.health.find((d) => d.id === 'website')?.data ?? null) as any;
   const key = await composioKey();
+  const fac = s.factory ?? {};
+  const facOn = fac.enabled !== false;
+  const perDay = Number(fac.perDay ?? 6);
+  const facHealth = (data.health.find((d) => d.id === 'factory')?.data ?? null) as any;
+  let gemini = false; try { gemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }); } catch { /* demo or old database */ }
+  const facLog = data.log.filter((d) => String((d.data as any)?.msg ?? '').startsWith('factory:')).slice(0, 6);
   let accounts: Account[] = [], listError = '';
   if (key) { try { accounts = await listAccounts(key, ['instagram', 'youtube', 'tiktok']); } catch (e) { listError = (e as Error).message; } }
   const recent = data.log.filter((d) => String((d.data as any)?.msg ?? '').startsWith('website:')).slice(0, 8);
@@ -21,7 +28,7 @@ export default async function Connections() {
   const STEP = { instagram: '2. Instagram', youtube: '3. YouTube', tiktok: '4. TikTok' } as const;
   return (
     <div className="stack-lg">
-      <div className="page-head"><h1>Website posting</h1></div>
+      <div className="page-head"><h1>Automation</h1></div>
       <section className="card stack">
         <div className="card-head"><h2>How it works</h2><span className={`chip ${ap.enabled ? 'chip-scheduled' : 'chip-held'}`}>{ap.enabled ? 'On' : 'Off'}</span></div>
         <p className="muted">When this is on, this website posts every video itself at its slot through your own Composio account: Instagram Reels with the seed comment, YouTube going public, the morning YouTube uploads, TikTok, and storage clean-up. A database timer wakes it every 5 minutes. Claude is not involved and uses none of your Claude usage.</p>
@@ -32,6 +39,28 @@ export default async function Connections() {
           {key && <ActionButton action={runPostingNow} args={[]} tone="default">Check now</ActionButton>}
         </div>
         {health?.lastRun ? <p className="hint">Last check {time(health.lastRun)}{health.did?.length ? ` · ${health.did.join(' · ')}` : ' · nothing was due'}{health.errors?.length ? ` · problems: ${health.errors.join(' · ')}` : ''}</p> : null}
+      </section>
+
+      <section className="card stack">
+        <div className="card-head"><h2>Daily videos</h2><span className={`chip ${gemini && facOn ? 'chip-scheduled' : 'chip-held'}`}>{!gemini ? 'Needs a Gemini key' : facOn ? `On · ${perDay} a day` : 'Off'}</span></div>
+        <p className="muted">Every night at about 2 AM a free GitHub server writes new horror stories with Google Gemini, voices them with Kokoro, renders them, checks them and schedules them into the free posting slots (09:15, 11:15, 13:15, 16:15, 18:15, 21:15). Claude is not involved.</p>
+        {gemini ? (
+          <div className="setting-row"><div className="muted small">Your Gemini key is stored in the database's private vault.</div>
+            <ActionButton action={forgetGeminiKey} args={[]} tone="quiet" confirm="Remove the Gemini key? New videos stop being made.">Remove key</ActionButton></div>
+        ) : (
+          <>
+            <p className="muted small">Go to aistudio.google.com, sign in with Google, press Get API key, then Create API key. It is free. Paste it here.</p>
+            <KeyForm action={saveGeminiKey} placeholder="Paste your Gemini API key" label="Gemini API key" />
+          </>
+        )}
+        <div className="slots">
+          {facOn
+            ? <ActionButton action={setFactory} args={[false, perDay]} tone="danger" confirm="Stop making new videos every night?">Turn off</ActionButton>
+            : <ActionButton action={setFactory} args={[true, perDay]} tone="primary">Turn on</ActionButton>}
+          {[2, 4, 6].map((n) => <ActionButton key={n} action={setFactory} args={[facOn, n]} tone={n === perDay ? 'primary' : 'default'}>{n} a day</ActionButton>)}
+        </div>
+        {facHealth?.lastRun ? <p className="hint">Last night's run {time(facHealth.lastRun)} · {facHealth.made?.length ? `made ${facHealth.made.join(', ')}` : 'made nothing'}{facHealth.minutes ? ` · ${facHealth.minutes} min` : ''}{facHealth.errors?.length ? ` · problems: ${facHealth.errors.join(' · ')}` : ''}</p> : <p className="hint">No run yet.</p>}
+        {facLog.map((d) => <div key={d.id} className="muted small">{String((d.data as any).msg).replace(/^factory: /, '')}</div>)}
       </section>
 
       <section className="card stack">

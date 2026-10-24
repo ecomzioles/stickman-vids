@@ -29,7 +29,7 @@ http.createServer(async (req, res) => {
     if (fn === 'night_bot_unlock') { locked = false; return send(res, 200, null); }
     if (fn === 'night_secret_get') return send(res, 200, b.p_key === 'composio_api_key' ? 'ck_test' : 'k');
   }
-  if (u.pathname === '/storage/v1/object/videos' && req.method === 'DELETE') { const b = await body(req); deleted.push(...b.prefixes); return send(res, 200, []); }
+  if (u.pathname === '/functions/v1/factory') { const b = await body(req); if (req.headers['x-factory-key'] !== 'k') return send(res, 401, { error: 'not authorised' }); if (b.action === 'delete') { deleted.push(...b.paths); return send(res, 200, { ok: true }); } return send(res, 400, { error: 'unknown action' }); }
   if (u.pathname.startsWith('/storage/v1/object/public/')) { res.writeHead(200, { 'content-type': 'video/mp4' }); return res.end(Buffer.alloc(2048, 7)); }
   if (u.pathname.startsWith('/put/')) { await body(req); res.writeHead(200); return res.end(); }
   if (req.headers['x-api-key'] !== 'ck_test') return send(res, 401, { error: { message: 'bad key' } });

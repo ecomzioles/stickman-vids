@@ -2,8 +2,8 @@
 // with the owner's Composio key: Instagram Reels at their slot (create the container, then publish on the next tick once
 // Instagram has processed it), the seed comment, YouTube going public with its comment, the daily YouTube uploads, and
 // storage clean-up once a video is live everywhere. Every step is idempotent and locked, so a video never posts twice.
+import { factoryCall } from './factory';
 import { callRpc } from './db';
-import { liveConfig } from './config';
 import { composioKey, execute as exec, proxy, stageFile, ComposioError } from './composio';
 
 type Doc = { id: string; data: any };
@@ -24,13 +24,9 @@ const pacificDay = (t: number) => new Date(t).toLocaleDateString('en-CA', { time
 const londonHour = (t: number) => Number(new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }));
 
 async function deleteStorage(url: string): Promise<boolean> {
-  const cfg = liveConfig(); if (!cfg) return false;
+  // storage is locked to the factory gateway (anonymous deletes are switched off)
   const m = /\/storage\/v1\/object\/public\/videos\/(.+)$/.exec(url); if (!m) return false;
-  const res = await fetch(`${cfg.url}/storage/v1/object/videos`, {
-    method: 'DELETE', headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prefixes: [decodeURIComponent(m[1])] }), signal: AbortSignal.timeout(15_000),
-  });
-  return res.ok;
+  try { await factoryCall('delete', { paths: [decodeURIComponent(m[1])] }); return true; } catch { return false; }
 }
 
 export interface TickResult { ok: boolean; skipped?: string; did: string[]; errors: string[] }

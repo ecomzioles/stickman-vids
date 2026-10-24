@@ -1,0 +1,4 @@
+kokoro-onnx==0.6.1
+soundfile==0.14.0
+pocketsphinx==5.1.1
+numpy
