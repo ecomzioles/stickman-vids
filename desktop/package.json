@@ -8,7 +8,7 @@
   "author": "HUSHFLOOR",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --mac dmg --publish never"
+    "dist": "electron-builder --mac --publish never"
   },
   "devDependencies": {
     "electron": "33.2.1",
@@ -18,20 +18,52 @@
     "appId": "studio.hushfloor.desktop",
     "productName": "HUSHFLOOR",
     "copyright": "MIT licensed",
-    "files": ["main.js", "preload.js", "offline.html", "config.json", "package.json"],
-    "directories": { "buildResources": "build", "output": "dist" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "config.json",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
     "mac": {
       "category": "public.app-category.productivity",
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "darkModeSupport": true,
-      "identity": null
+      "identity": null,
+      "artifactName": "HUSHFLOOR.${ext}"
     },
     "dmg": {
       "title": "HUSHFLOOR",
       "background": "build/dmg-background.png",
-      "window": { "width": 600, "height": 380 },
-      "contents": [{ "x": 160, "y": 200 }, { "x": 440, "y": 200, "type": "link", "path": "/Applications" }]
+      "window": {
+        "width": 600,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 160,
+          "y": 200
+        },
+        {
+          "x": 440,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "artifactName": "HUSHFLOOR.dmg"
     }
   }
 }

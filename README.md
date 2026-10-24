@@ -16,6 +16,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ecomzioles/stickman-vids/releases/latest/download/HUSHFLOOR.dmg"><img src="https://img.shields.io/badge/Download%20for%20Mac-HUSHFLOOR.dmg-E9A23B?style=for-the-badge&logo=apple&logoColor=white" alt="Download HUSHFLOOR for Mac" height="44"></a>
+</p>
+
+<p align="center">
   <a href="#-the-videos">The videos</a> ·
   <a href="#-how-a-video-is-made">How it works</a> ·
   <a href="#-the-dashboard">Dashboard</a> ·
@@ -137,9 +141,13 @@ A private control room: live numbers, the queue, every video ready to watch, com
 The dashboard as a real Mac app: its own window and Dock icon, dark title bar, remembers its size, keeps you signed in,
 **⌘1–⌘6** to jump between pages, and outside links open in your browser. Open source (MIT), in [`desktop/`](desktop).
 
-1. Go to **Actions → Mac app → Run workflow** (pick a version number).
-2. When it's done, download **HUSHFLOOR.dmg** from **Releases**.
-3. Drag it into Applications. First launch: right-click → **Open** → **Open**. It isn't signed with a paid Apple certificate, so macOS asks once.
+<p><a href="https://github.com/ecomzioles/stickman-vids/releases/latest/download/HUSHFLOOR.dmg"><img src="https://img.shields.io/badge/Download-HUSHFLOOR.dmg-E9A23B?style=for-the-badge&logo=apple&logoColor=white" alt="Download HUSHFLOOR.dmg"></a></p>
+
+1. Click **Download** above: the `.dmg` downloads straight away (Apple silicon and Intel).
+2. Open it and drag **HUSHFLOOR** into **Applications**.
+3. First launch only: right-click the app → **Open** → **Open**. It isn't signed with a paid Apple certificate, so macOS asks once.
+
+<sub>New version? Actions → <b>Mac app</b> → Run workflow with a higher number; the Download button always points at the newest one.</sub>
 
 <br>
 
