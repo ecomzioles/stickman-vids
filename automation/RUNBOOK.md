@@ -28,6 +28,8 @@ STORY RULES (the owner found earlier stories confusing; follow these, see automa
 If the run message says "YOUTUBE MORNING RUN", skip to "YouTube morning run". If it says "CHECK RUN", do only "Check run".
 If it says "DRY RUN", do steps 0-3 only and log "Dry run OK: <title>".
 
+Database writes: only `select night.put(...)` / `night.log` / `night.del` (merge with put). Never use raw UPDATE/DELETE statements: the database tool pauses them for the owner's approval and the run stalls.
+
 ## 0. Setup (about 2 minutes)
 ```bash
 git fetch origin claude/friendly-franklin-x3rojl && git checkout claude/friendly-franklin-x3rojl
