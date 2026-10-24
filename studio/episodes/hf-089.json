@@ -1,0 +1,268 @@
+{
+ "series": {
+  "tag": "THE BACK SEAT",
+  "night": 89,
+  "unit": "BRIDGE LANE",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "amber",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "You talked to her.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "car",
+   "vo": "You talked to her. Where do you want to go, you ask, your voice shaking. The wheel stops turning.",
+   "clock": "1:54",
+   "params": {
+    "rain": true,
+    "mirror": true,
+    "wipers": true
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "In the mirror, she points again. Not at the river. Further along. At the lights of a farmhouse on the hill.",
+   "clock": "1:55",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "car",
+   "vo": "You drive her there. Neither of you says a word. The rain stops halfway up the lane.",
+   "clock": "2:02",
+   "clockReason": "the farm is eight minutes up the hill",
+   "params": {
+    "mirror": true
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "door",
+   "vo": "An old man opens the farmhouse door in his dressing gown. He looks past you at the car, and his face just breaks.",
+   "clock": "2:03",
+   "params": {
+    "light": "cone",
+    "warm": 0.9
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "car",
+   "vo": "You look back. The back seat is empty. It is soaked through, and on it lies one white flower.",
+   "clock": "2:03",
+   "params": {
+    "mirror": false
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "My daughter, he says. Forty years ago tonight. She was walking home from a party on Bridge Lane, and nobody stopped for her.",
+   "clock": "2:04",
+   "chars": [
+    {
+     "id": "farmer",
+     "look": "elder",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "coverFace",
+     "poseAt": "w16"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Every year a car goes off that bridge on this night, he says. Every single year.",
+   "clock": "2:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "You're the first one, he says, who ever asked her where she wanted to go.",
+   "clock": "2:05",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "Outside, by your car, the mist on the lane is shaped like a woman for a moment. Then it lifts, and is gone.",
+   "clock": "2:06",
+   "params": {
+    "moon": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "kitchen",
+   "vo": "He makes you tea and shows you her photo on the fridge. Long black hair. A white dress. Smiling.",
+   "clock": "2:20",
+   "clockReason": "you can't drive yet; your hands won't stop shaking",
+   "chars": [
+    {
+     "id": "farmer",
+     "look": "elder",
+     "pose": "sit",
+     "face": "calm",
+     "x": 0.6
+    },
+    {
+     "id": "you",
+     "pose": "sit",
+     "face": "worried",
+     "x": 0.35
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "phone.thread",
+   "vo": "When you finally get home, you text Maya that you're safe. She replies straight away.",
+   "clock": "3:30",
+   "clockReason": "you drive home on the motorway, which is open now",
+   "phone": {
+    "contact": {
+     "name": "Maya"
+    },
+    "thread": [
+     {
+      "dir": "out",
+      "text": "Home. Safe. Tell you tomorrow",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Good. The woman who left with you came back",
+      "at": "w7"
+     },
+     {
+      "dir": "in",
+      "text": "She's been standing in my garden for an hour",
+      "at": "w11"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "You look out of your own window. Down in the road, your car's back door is open.",
+   "clock": "3:31",
+   "params": {
+    "moon": true
+   },
+   "sfx": [
+    {
+     "cue": "doorOpen",
+     "at": "w12",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "You locked it. You know you locked it.",
+   "clock": "3:31",
+   "pauseSec": 0.4,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And the light inside is on, as if someone has just got out.",
+   "clock": "3:32",
+   "pauseSec": 0.9
+  }
+ ],
+ "poll": {
+  "question": "KEEP THE CAR?",
+  "vo": "Would you ever drive that car again? Keep it, or sell it?",
+  "a": {
+   "label": "KEEP IT",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "SELL IT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what is behind the nailed basement door."
+ }
+}

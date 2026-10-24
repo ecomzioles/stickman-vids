@@ -1,0 +1,328 @@
+{
+ "series": {
+  "tag": "NIGHT WARD",
+  "night": 85,
+  "unit": "WARD 7",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "hospital",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "You pulled back the curtain.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "ward",
+   "vo": "You pulled back the curtain. She was sitting on the edge of his bed, holding his hand, her face hidden in her hair.",
+   "clock": "2:56",
+   "params": {
+    "curtain": "open",
+    "flatline": "w20"
+   },
+   "chars": [
+    {
+     "id": "reyes",
+     "look": "elder",
+     "pose": "lieAsleep",
+     "face": "asleep",
+     "x": 0.3
+    },
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "sit",
+     "face": "blank",
+     "x": 0.52,
+     "appearAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "She turns towards you. The monitor beside the bed draws one long flat line.",
+   "clock": "2:57",
+   "sfx": [
+    {
+     "cue": "flatline",
+     "at": "w8",
+     "gainDb": -7
+    }
+   ],
+   "fx": [
+    {
+     "name": "flashRed",
+     "at": "w8"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "You do the only thing you were trained to do. You start compressions, counting out loud, and you do not look at her.",
+   "clock": "2:57",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "kneel",
+     "poseAt": "w16"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "ward",
+   "vo": "Thirty. Breathe. Thirty. Breathe. Something cold rests on your shoulder, light as a hand.",
+   "clock": "2:59",
+   "clockReason": "you work on him for two minutes",
+   "params": {
+    "curtain": "open",
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "breath",
+     "at": "w8",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "ward",
+   "vo": "Then a beep. And another. Mr Reyes coughs, and the line on the screen begins to jump again.",
+   "clock": "3:00",
+   "params": {
+    "curtain": "open"
+   },
+   "chars": [
+    {
+     "id": "reyes",
+     "look": "elder",
+     "pose": "lieAsleep",
+     "face": "asleep",
+     "x": 0.4,
+     "poseTo": "sitUp",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "hallway",
+   "vo": "When you turn round, she is walking away down the corridor, very slowly, towards the lift.",
+   "clock": "3:00",
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "walk",
+     "face": "blank",
+     "x": 0.7,
+     "appearAt": "start",
+     "facing": "right"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "stepTile",
+     "at": "w4",
+     "gainDb": -14
+    },
+    {
+     "cue": "stepTile",
+     "at": "w7",
+     "gainDb": -14
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "elevator",
+   "vo": "The doors close behind her, and the numbers count down. One. Ground. B. Then nothing.",
+   "clock": "3:01",
+   "params": {
+    "floor": "B"
+   },
+   "sfx": [
+    {
+     "cue": "ding",
+     "at": "w9",
+     "gainDb": -10
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Mr Reyes is crying. She's never been stopped before, he says. Not once. Not in all the years I've been coming here.",
+   "clock": "3:02",
+   "chars": [
+    {
+     "id": "reyes",
+     "look": "elder",
+     "pose": "sitUp",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "coverFace",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "hallway",
+   "vo": "At six, Sister Okafor comes back, and goes pale when you tell her. She takes you down to the old records room.",
+   "clock": "6:00",
+   "clockReason": "you sit with Mr Reyes until the day shift",
+   "params": {
+    "grade": "cold"
+   },
+   "chars": [
+    {
+     "id": "okafor",
+     "look": "coat",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.6,
+     "poseTo": "walk",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "phone.photo",
+   "vo": "Ward Seven, nineteen fifty eight. Night Sister Ada Lowe, who sat with the dying so they were never alone. She died on this ward.",
+   "clock": "6:05",
+   "clockReason": "it takes five minutes to find the box",
+   "params": {
+    "photo": "WARD 7 1958",
+    "nowTag": "NIGHT SISTER"
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "She isn't a monster, Okafor says. She's still on her shift. Nobody ever told her it was over.",
+   "clock": "6:06",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "ward",
+   "vo": "The next night, bed four's curtain is open for the first time in eleven years.",
+   "clock": "6:30",
+   "clockReason": "you sleep, and come back for the next shift",
+   "params": {
+    "curtain": "open"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "On the pillow is an old nurse's watch, still ticking. And a note in faded pencil. Thank you for taking over.",
+   "clock": "6:31",
+   "sfx": [
+    {
+     "cue": "click",
+     "at": "w10",
+     "gainDb": -14
+    },
+    {
+     "cue": "click",
+     "at": "w12",
+     "gainDb": -14
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Clipped to the board at the end of the bed, under Night Sister, is a new name. Yours.",
+   "clock": "6:32",
+   "pauseSec": 0.9
+  }
+ ],
+ "poll": {
+  "question": "TAKE THE SHIFT?",
+  "vo": "Would you go back for another night on Ward Seven? Stay, or quit?",
+  "a": {
+   "label": "STAY",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "QUIT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out why the church bell rings when it has no bell."
+ }
+}

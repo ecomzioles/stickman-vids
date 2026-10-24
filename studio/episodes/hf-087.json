@@ -1,0 +1,291 @@
+{
+ "series": {
+  "tag": "THE BELL",
+  "night": 87,
+  "unit": "ST MARY'S",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "church",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "You locked every door.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "You locked every door. Grandad pushed the dresser across the back door, and you sat with Danny between you on the stairs.",
+   "clock": "1:32",
+   "params": {
+    "light": "slit"
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "stairwell",
+   "vo": "At two, the bell starts again. This time it isn't in the church. It is in the house.",
+   "clock": "2:00",
+   "clockReason": "the house is silent for half an hour",
+   "params": {
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "bell",
+     "at": "w9",
+     "gainDb": -5
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "hallway",
+   "vo": "Water is coming in under the front door, black and cold, spreading over the floor in a thin shining sheet.",
+   "clock": "2:01",
+   "params": {
+    "grade": "cold"
+   },
+   "sfx": [
+    {
+     "cue": "drip",
+     "at": "w4",
+     "gainDb": -8
+    },
+    {
+     "cue": "drip",
+     "at": "w10",
+     "gainDb": -9
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Grandad's face goes grey. The night of the flood, he says, she came for the youngest in every house.",
+   "clock": "2:01",
+   "chars": [
+    {
+     "id": "grandad",
+     "look": "elder",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "coverFace",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "My little sister went with her. Rose. She was six. I was holding her hand, and I let go.",
+   "clock": "2:02",
+   "pauseSec": 0.6,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "There is a woman on the other side of the front door. You can see her feet in the gap of light. Bare. Dripping.",
+   "clock": "2:03",
+   "params": {
+    "light": "slit",
+    "shadows": true,
+    "shadowsAt": "w6"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "Danny gets up. Before anyone can stop him, he puts his mouth to the letterbox and says something you cannot hear.",
+   "clock": "2:03",
+   "chars": [
+    {
+     "id": "danny",
+     "look": "child",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.5,
+     "poseTo": "kneel",
+     "poseAt": "w8"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "whisper",
+     "at": "w14",
+     "gainDb": -8
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "black",
+   "vo": "The water stops. The bell stops. Everything stops.",
+   "clock": "2:04",
+   "pauseSec": 0.9
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "What did you say to her, Grandad asks. Danny shrugs. I told her Rose is all grown up now. I told her Rose says sorry.",
+   "clock": "2:05",
+   "chars": [
+    {
+     "id": "danny",
+     "look": "child",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.5,
+     "poseTo": "sit",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Grandad sits down very slowly. Nobody has said that name in seventy years, he whispers. How did you know it?",
+   "clock": "2:06",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Danny points at the window. She told me, he says. She's been waiting for someone to say it.",
+   "clock": "2:06",
+   "chars": [
+    {
+     "id": "danny",
+     "look": "child",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.5,
+     "poseTo": "pointUp",
+     "poseAt": "w2"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "street",
+   "vo": "In the morning, the whole village is talking. In the night the river rose to the church step, then went back down.",
+   "clock": "8:00",
+   "clockReason": "you all fall asleep on the stairs",
+   "params": {},
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "church",
+   "vo": "And in the tower, hanging where nothing has hung since nineteen sixty, is a small bell, green with river weed.",
+   "clock": "8:10",
+   "clockReason": "you walk up to the church after breakfast",
+   "params": {},
+   "sfx": [
+    {
+     "cue": "bell",
+     "at": "w14",
+     "gainDb": -14
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Tied to its rope, in a child's handwriting, is a label. For Rose. Thank you for saying sorry.",
+   "clock": "8:11",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "RING THE BELL?",
+  "vo": "If you climbed the tower, would you ring that bell? Ring it, or leave it?",
+  "a": {
+   "label": "RING IT",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE IT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is sitting in the back seat."
+ }
+}

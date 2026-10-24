@@ -11,6 +11,7 @@ import { resolveStyle } from '../ui/style.ts';
 /** The protagonist (char id 'you') wears the kit's character variant in every scene. */
 export const PROTAGONIST_ID = 'you';
 export function variantFor(ctx: SceneCtx, c: CharSpec) {
+  if ((c as { look?: string }).look) return (c as { look?: string }).look as never;
   return c.id === PROTAGONIST_ID && c.tint !== 'red' ? resolveStyle(ctx.tl).kit.character : undefined;
 }
 
@@ -137,8 +138,14 @@ export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number;
         pose = { ...pose, head: pose.head + eye.tilt };
         const blinkPhase = (ctx.local + i * 37) % 97;
         const footY = (placed ? placed.cy + 0.46 * drawSize : (c.y !== undefined ? c.y * H : floorY));
+        // appear / vanish: a hard flicker over 8 frames, the way a figure snaps in and out in a film
+        const cs = c as { appearAt?: string; vanishAt?: string };
+        const inF = cs.appearAt ? ctx.anchor(cs.appearAt, 0) : -1, outF = cs.vanishAt ? ctx.anchor(cs.vanishAt, ctx.dur) : 1e9;
+        const flick = (d: number) => (d < 0 ? 0 : d >= 8 ? 1 : (d % 3 === 1 ? 0.2 : 0.85));
+        const vis = Math.min(inF < 0 ? 1 : flick(ctx.local - inF), ctx.local < outF ? 1 : 1 - flick(ctx.local - outF));
+        if (vis <= 0) return null;
         return (
-          <g key={c.id + i}>
+          <g key={c.id + i} opacity={vis}>
             {!placed && <ContactShadow id={`cs-${ctx.sc.id}-${i}`} cx={cx} y={footY} size={size} lightX={lightX} />}
             <Stickman pose={pose} size={drawSize} cx={cx} cy={cy} facing={facing} face={(face ?? 'neutral') as Face}
               tint={c.tint} prop={c.prop} color={c.tint === 'red' ? '#C9C2C2' : color} shade={shade} variant={variantFor(ctx, c)} lookSide={eye.side}

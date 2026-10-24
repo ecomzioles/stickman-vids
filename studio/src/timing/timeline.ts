@@ -238,7 +238,7 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
     for (const c of s.chars ?? []) {
       const anim = c.anim ?? (c.pose === 'walk' ? 'walk' : c.pose === 'run' ? 'run' : 'none');
       if (anim === 'none') continue;
-      const surf = ['spiral', 'lamproom', 'gallery'].includes(sc.scene) ? 'ironStep' : ['bathroom', 'kitchenNight', 'laundryRoom'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street', 'woods', 'looming', 'tracks'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
+      const surf = ['spiral', 'lamproom', 'gallery'].includes(sc.scene) ? 'ironStep' : ['bathroom', 'kitchenNight', 'laundryRoom', 'kitchen', 'ward'].includes(sc.scene) ? 'stepTile' : ['stairwell', 'parkingGarage', 'basementCorridor', 'rooftop', 'street', 'woods', 'looming', 'tracks', 'basement', 'church'].includes(sc.scene) ? 'stepConcrete' : 'stepWood';
       const gap = Math.round(fps * (anim === 'run' ? 0.27 : 0.47));
       for (let f2 = sc.from + 4; f2 < sc.from + sc.dur - 4; f2 += gap) addSfx(sc.id, surf, f2, -16);
     }
@@ -277,6 +277,60 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       const prev = scenes[scenes.indexOf(sc) - 1]?.spec;
       const tense = sc.scene === 'black' || (sc.scene === 'face' && (!!prev?.knock?.length || !!(s as { payoff?: number[] }).payoff?.length));
       if (tense) span(0.95, 'heartbeat', sc.scene === 'black' ? -12 : -18, 0.05, 2);
+    }
+    // the horror-film set: each room keeps its own small sounds, and "she" always arrives on a sting
+    {
+      const pr = (s.params ?? {}) as Record<string, any>;
+      const at = (a: string | undefined, d = sc.from + 4) => (a ? resolve(sc.id, a) : d);
+      const every = (cue: string, sec: number, db: number, from = sc.from + 6, to = sc.from + sc.dur - 6) => { for (let f2 = from, k = 0; f2 < to; k++, f2 += Math.round(fps * sec * (0.85 + 0.3 * (((k * 7919 + sc.from) % 100) / 100)))) addSfx(sc.id, cue, f2, db); };
+      const her = (a: string | undefined, whisper = false) => { const f = at(a); addSfx(sc.id, 'sting', f, -7, { duckBefore: 250, cueRef: `her:${sc.id}` }); if (whisper) addSfx(sc.id, 'whisper', f + Math.round(fps * 0.6), -14); };
+      switch (sc.scene) {
+        case 'basement':
+          every('drip', 2.3, -19, sc.from + 12);
+          if (pr.bulbOff) { addSfx(sc.id, 'glassTap', at(pr.bulbOff), -12); addSfx(sc.id, 'thump', at(pr.bulbOff), -14); }
+          if (pr.flicker) addSfx(sc.id, 'buzz', sc.from + 8, -16);
+          if (pr.her) her(pr.herAt, true);
+          break;
+        case 'kitchen':
+          if (pr.fridgeOpen) { addSfx(sc.id, 'doorOpen', at(pr.fridgeAt), -15); addSfx(sc.id, 'cableHum', at(pr.fridgeAt) + 6, -18); }
+          if (pr.outside) { her(pr.outsideAt); addSfx(sc.id, 'glassTap', at(pr.outsideAt) + Math.round(fps * 0.8), -12); }
+          break;
+        case 'attic':
+          if (pr.rocking) every('creak', 1.4, -13, at(pr.rockAt));
+          if (pr.her) her(pr.herAt, true);
+          break;
+        case 'ward': {
+          const flatF = pr.flatline ? at(pr.flatline) : sc.from + sc.dur;
+          every('beep', 1.0, -17, sc.from + 6, Math.min(flatF, sc.from + sc.dur - 6));
+          if (pr.flatline) addSfx(sc.id, 'flatline', flatF, -11, { duckBefore: 200 });
+          if (pr.curtain === 'shadow') her(pr.shadowAt);
+          break;
+        }
+        case 'church':
+          if (sc.dur > fps * 3) addSfx(sc.id, 'bell', sc.from + 6, -16);
+          if (pr.candlesOut) addSfx(sc.id, 'whoosh', at(pr.candlesOut), -13);
+          if (pr.her) her(pr.herAt, true);
+          break;
+        case 'car':
+          addSfx(sc.id, 'motor', sc.from + 2, -22);
+          if (pr.rain) every('drip', 0.5, -24);
+          if (pr.mirror) her(pr.mirrorAt, true);
+          if (pr.figureRoad) her(pr.roadAt);
+          break;
+        case 'nursery':
+          if (pr.mobile !== false) addSfx(sc.id, 'musicBox', sc.from + 4, -15);
+          if (pr.rocking) every('creak', 1.3, -15, at(pr.rockAt));
+          if (pr.her) her(pr.herAt, true);
+          break;
+        case 'livingroom':
+          if ((pr.tv ?? 'static') === 'static') every('static', 1.5, -19, sc.from + 2);
+          if (pr.tvHer) her(pr.tvAt);
+          break;
+      }
+      // any character who flickers into the scene arrives on a sting; one who walks in gets a floorboard creak
+      for (const c of (s.chars ?? []) as { appearAt?: string; look?: string }[]) if (c.appearAt) {
+        if (c.look === 'pale') her(c.appearAt, true); else addSfx(sc.id, 'creak', at(c.appearAt), -14);
+      }
     }
     if (sc.scene === 'radio') addSfx(sc.id, 'squelch', sc.from + 2, -9);
     if (sc.scene === 'lighthouse' && sc.dur > fps * 3) addSfx(sc.id, 'foghorn', sc.from + Math.round(sc.dur * 0.5), -12);

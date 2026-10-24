@@ -15,8 +15,10 @@ export interface StickmanProps {
   lookSide?: 1 | -1;
 }
 
-export type CharacterVariant = 'hoodie' | 'hair' | 'tall';
-export const VARIANT_HEIGHT: Record<CharacterVariant, number> = { hoodie: 1, hair: 1, tall: 1.12 };
+export type CharacterVariant = 'hoodie' | 'hair' | 'tall' | 'child' | 'elder' | 'coat' | 'dress' | 'pale';
+export const VARIANT_HEIGHT: Record<CharacterVariant, number> = { hoodie: 1, hair: 1, tall: 1.12, child: 0.66, elder: 0.95, coat: 1.04, dress: 0.98, pale: 1.1 };
+/** looks that wear long hair (drawn over the crown, hanging behind the shoulders) */
+const LONG_HAIR = new Set<CharacterVariant>(['dress', 'pale']);
 const HOOD = '#4B5269', HOOD_SHADE = '#363C50', HAIR = '#2B2431';
 
 const Seg: React.FC<{ a: V2; b: V2; w: number; c: string }> = ({ a, b, w, c }) => (
@@ -99,11 +101,12 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
   // a taller figure keeps its feet on the same floor
   const lift = (S - p.size) * 0.46;
   const tx = (q: V2): V2 => [p.cx + (q[0] + p.pose.x) * S * facing, p.cy - lift + (q[1] + p.pose.y) * S];
-  const col = p.color ?? C.stick, shade = p.shade ?? C.stickShade;
+  const pale = v === 'pale';
+  const col = p.color ?? (pale ? '#E7E3DA' : C.stick), shade = p.shade ?? (pale ? '#B9B4AA' : C.stickShade);
   const hip = tx(sk.hip), neck = tx(sk.neck), hc = tx(sk.headC);
-  const lw = LIMB_W * S * (v === 'tall' ? 0.8 : 1), tw = TORSO_W * S * (v === 'hoodie' ? 1.45 : v === 'tall' ? 0.85 : 1);
+  const lw = LIMB_W * S * (v === 'tall' || v === 'pale' ? 0.8 : v === 'child' ? 1.15 : 1), tw = TORSO_W * S * (v === 'hoodie' ? 1.45 : v === 'tall' ? 0.85 : 1);
   const rH = tx(sk.rHand);
-  const headR = sk.headR * S;
+  const headR = sk.headR * S * (v === 'child' ? 1.28 : 1);
   const look = p.lookSide ?? facing;
   const tilt = sk.headAngle - 180;
   const headRot = `rotate(${(look * tilt).toFixed(2)} ${hc[0].toFixed(2)} ${hc[1].toFixed(2)})`;
@@ -120,6 +123,13 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
       <Seg a={tx(sk.lKnee)} b={tx(sk.lFoot)} w={lw} c={shade} />
       <Seg a={neck} b={tx(sk.lElbow)} w={lw} c={v === 'hoodie' ? HOOD_SHADE : shade} />
       <Seg a={tx(sk.lElbow)} b={tx(sk.lHand)} w={lw} c={shade} />
+      {(v === 'coat' || v === 'dress' || v === 'pale') && (() => {
+        // a long coat or a dress: a tapered panel from the shoulders to below the knees
+        const kneeY = (tx(sk.lKnee)[1] + tx(sk.rKnee)[1]) / 2, len = v === 'coat' ? 0.55 : v === 'pale' ? 0.95 : 0.6;
+        const hemY = hip[1] + (kneeY - hip[1]) * (1 + len * 0.6), half = S * (v === 'coat' ? 0.085 : 0.11);
+        const fill = pale && p.color ? p.color : v === 'coat' ? '#3A3128' : v === 'pale' ? '#D9D4C9' : '#6B3346';
+        return <path d={`M${neck[0] - S * 0.035} ${neck[1] + S * 0.01} L${neck[0] + S * 0.035} ${neck[1] + S * 0.01} L${hip[0] + half} ${hemY} Q${hip[0]} ${hemY + S * 0.02} ${hip[0] - half} ${hemY} Z`} fill={fill} opacity={pale ? 0.92 : 1} />;
+      })()}
       <Seg a={hip} b={neck} w={tw} c={torsoCol} />
       {v === 'hoodie' && <Seg a={[hip[0] * 0.75 + neck[0] * 0.25, hip[1] * 0.75 + neck[1] * 0.25]} b={[hip[0] * 0.55 + neck[0] * 0.45, hip[1] * 0.55 + neck[1] * 0.45]} w={tw * 0.55} c={HOOD_SHADE} />}
       <Seg a={hip} b={tx(sk.rKnee)} w={lw} c={col} />
@@ -131,6 +141,12 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
           <ellipse cx={hc[0] - look * headR * 0.22} cy={hc[1] - headR * 0.02} rx={headR * 1.26} ry={headR * 1.24} fill={HOOD} />
           <path d={`M${hc[0] - look * headR * 1.3} ${hc[1] + headR * 0.2} Q${hc[0] - look * headR * 1.1} ${hc[1] + headR * 1.35} ${hc[0] + look * headR * 0.2} ${hc[1] + headR * 1.3} L${hc[0] + look * headR * 0.3} ${hc[1] + headR * 0.7} Z`} fill={HOOD} />
           <line x1={hc[0] + look * headR * 0.15} y1={hc[1] + headR * 1.0} x2={hc[0] + look * headR * 0.2} y2={hc[1] + headR * 1.55} stroke="#C9CCD1" strokeWidth={S * 0.008} strokeLinecap="round" opacity={0.8} />
+        </g>
+      )}
+      {v && LONG_HAIR.has(v) && (
+        <g transform={headRot}>
+          {/* long hair: falls behind the head past the shoulders */}
+          <path d={`M${hc[0] - headR * 1.08} ${hc[1] - headR * 0.2} Q${hc[0] - headR * 1.25} ${hc[1] + headR * 2.6} ${hc[0] - headR * 0.9} ${hc[1] + headR * (pale ? 4.2 : 3.0)} L${hc[0] + headR * 0.9} ${hc[1] + headR * (pale ? 4.2 : 3.0)} Q${hc[0] + headR * 1.25} ${hc[1] + headR * 2.6} ${hc[0] + headR * 1.08} ${hc[1] - headR * 0.2} Z`} fill={pale ? '#07080B' : HAIR} />
         </g>
       )}
       <circle cx={hc[0]} cy={hc[1]} r={headR} fill={col} />
@@ -152,8 +168,24 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
         </g>
       )}
       {/* soft top highlight on the head for depth */}
-      {v !== 'hair' && <ellipse cx={hc[0] - look * headR * 0.25} cy={hc[1] - headR * 0.35} rx={headR * 0.55} ry={headR * 0.35} fill="#FFFFFF" opacity={0.10} />}
+      {v !== 'hair' && !(v && LONG_HAIR.has(v)) && <ellipse cx={hc[0] - look * headR * 0.25} cy={hc[1] - headR * 0.35} rx={headR * 0.55} ry={headR * 0.35} fill="#FFFFFF" opacity={0.10} />}
       <FaceMarks face={p.face ?? 'neutral'} c={hc} r={headR} tilt={tilt} facing={look} sweat={p.sweat} blink={p.blink} />
+      {v && LONG_HAIR.has(v) && (
+        <g transform={headRot}>
+          {/* crown and parting; the pale figure's hair hangs straight down over her face, leaving a thin gap for one eye */}
+          <path d={`M${hc[0] - headR * 1.08} ${hc[1] + headR * 0.1} Q${hc[0] - headR * 1.05} ${hc[1] - headR * 1.2} ${hc[0]} ${hc[1] - headR * 1.12} Q${hc[0] + headR * 1.05} ${hc[1] - headR * 1.2} ${hc[0] + headR * 1.08} ${hc[1] + headR * 0.1} Q${hc[0] + headR * 0.4} ${hc[1] - headR * 0.6} ${hc[0]} ${hc[1] - headR * 0.75} Q${hc[0] - headR * 0.4} ${hc[1] - headR * 0.6} ${hc[0] - headR * 1.08} ${hc[1] + headR * 0.1} Z`} fill={pale ? '#07080B' : HAIR} />
+          {pale && <path d={`M${hc[0] - headR * 0.95} ${hc[1] - headR * 0.4} L${hc[0] - look * headR * 0.05} ${hc[1] - headR * 0.55} L${hc[0] - look * headR * 0.02} ${hc[1] + headR * 1.6} L${hc[0] - headR * 0.85} ${hc[1] + headR * 1.9} Z`} fill="#07080B" />}
+          {pale && <path d={`M${hc[0] + look * headR * 0.22} ${hc[1] - headR * 0.55} L${hc[0] + headR * 0.95} ${hc[1] - headR * 0.4} L${hc[0] + headR * 0.85} ${hc[1] + headR * 1.9} L${hc[0] + look * headR * 0.25} ${hc[1] + headR * 1.6} Z`} fill="#07080B" />}
+        </g>
+      )}
+      {v === 'elder' && (
+        <g transform={headRot}>
+          {/* thin white hair around the back of the head, and round glasses */}
+          <path d={`M${hc[0] - look * headR * 1.02} ${hc[1] + headR * 0.3} Q${hc[0] - look * headR * 1.15} ${hc[1] - headR * 0.9} ${hc[0] + look * headR * 0.1} ${hc[1] - headR * 1.05}`} fill="none" stroke="#E8E6E0" strokeWidth={headR * 0.28} strokeLinecap="round" />
+          <circle cx={hc[0] + look * headR * 0.46} cy={hc[1] - headR * 0.08} r={headR * 0.2} fill="none" stroke="#C9C5BB" strokeWidth={headR * 0.06} />
+          <circle cx={hc[0] - look * headR * 0.22} cy={hc[1] - headR * 0.08} r={headR * 0.2} fill="none" stroke="#C9C5BB" strokeWidth={headR * 0.06} />
+        </g>
+      )}
       {p.prop === 'phone' && (
         <g>
           {p.phoneGlow ? <circle cx={rH[0]} cy={rH[1] - S * 0.06} r={S * 0.22} fill="#9CC6FF" opacity={0.12 * p.phoneGlow} /> : null}

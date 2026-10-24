@@ -1,7 +1,8 @@
 // Pure data shared by the validator, the writer prompt and the renderer (no React here).
 import { z } from 'zod';
 
-export const SCENE_KINDS = ['bedroom', 'window', 'building', 'street', 'door', 'doorSide', 'switch', 'bathroom', 'closet', 'mirror', 'hallway', 'elevator', 'stairwell', 'phone.lock', 'phone.thread', 'phone.photo', 'face', 'hand', 'split', 'black', 'lighthouse', 'lamproom', 'spiral', 'radio', 'logbook', 'gallery', 'woods', 'cabin', 'looming', 'tracks'] as const;
+export const SCENE_KINDS = ['bedroom', 'window', 'building', 'street', 'door', 'doorSide', 'switch', 'bathroom', 'closet', 'mirror', 'hallway', 'elevator', 'stairwell', 'phone.lock', 'phone.thread', 'phone.photo', 'face', 'hand', 'split', 'black', 'lighthouse', 'lamproom', 'spiral', 'radio', 'logbook', 'gallery', 'woods', 'cabin', 'looming', 'tracks',
+  'basement', 'kitchen', 'attic', 'ward', 'church', 'car', 'nursery', 'livingroom'] as const;
 export type SceneKind = typeof SCENE_KINDS[number];
 
 export const SCENE_DESCRIPTIONS: Record<SceneKind, string> = {
@@ -34,10 +35,18 @@ export const SCENE_DESCRIPTIONS: Record<SceneKind, string> = {
   cabin: 'log cabin interior: fireplace and a big window onto the trees; params peek legs|face|hand at peekAt (the creature is taller than the window), fire, fireOutAt, form',
   looming: 'low-angle reveal: the 10 ft creature towers over you next to a 7 ft doorframe, with a 10 FT height ruler; params setting forest|room|road, form, lean, leanAt, reachAt, mouthAt, ruler, tilt',
   tracks: 'top-down ground with huge three-toed prints next to your boot for scale; params snow, count, fresh',
+  basement: 'concrete basement: stairs down on the left, a bare bulb swinging on its cord, furnace glow, shelves of jars; params bulbOff (anchor), swing, flicker, furnace, her+herAt (she stands under the stairs)',
+  kitchen: 'kitchen at night: fridge, back door with a glass pane, wall clock, knife block; params fridgeOpen+fridgeAt, outside+outsideAt (her shape behind the glass), knife (one missing)',
+  attic: 'attic under the roof: rafters, round moon window, boxes, a sheet over something, a rocking chair, the lit hatch; params rocking+rockAt, her+herAt (she sits in the chair), hatchOpen',
+  ward: 'hospital ward at night: humming tubes, a curtained bed, heart monitor, drip stand; params curtain open|shut|shadow (+shadowAt: her shadow on the curtain), flatline (anchor), flicker',
+  church: 'empty church nave: stained-glass window, altar candles, pews; params candlesOut (anchor), her+herAt (she sits in the front pew)',
+  car: 'driver seat at night: windscreen onto a dark road, dashboard, wheel, rear-view mirror; params mirror+mirrorAt (her in the back seat), figureRoad+roadAt, rain, wipers, headlights',
+  nursery: 'baby nursery: crib, turning mobile, star wallpaper, nightlight, moon window; params mobile, cribEmpty, rocking+rockAt, her+herAt (she leans over the crib)',
+  livingroom: 'living room lit only by the TV: sofa from behind, curtains; params tv on|static|off, tvHer+tvAt (she appears on the screen), lampOn, sofa',
   gallery: 'outside on the gallery rail high above the sea, slanted rain, beam overhead; params ship/shipLights/approach/turning, stern text + sternAt',
 };
 
-export const POSES = ['stand', 'standHoldPhone', 'sitUp', 'lieAsleep', 'crouchHide', 'reachForward', 'pointUp', 'lookUp', 'grabThroat', 'coverMouth', 'coverFace', 'armsUp', 'hunch', 'kneel', 'walk', 'run'] as const;
+export const POSES = ['stand', 'standHoldPhone', 'sitUp', 'lieAsleep', 'crouchHide', 'reachForward', 'pointUp', 'lookUp', 'grabThroat', 'coverMouth', 'coverFace', 'armsUp', 'hunch', 'kneel', 'walk', 'run', 'sit'] as const;
 export const POSE_ALIASES: Record<string, typeof POSES[number]> = {
   lying: 'lieAsleep', asleep: 'lieAsleep', sit: 'sitUp', sitting: 'sitUp', crouch: 'crouchHide', reach: 'reachForward',
   point: 'pointUp', phone: 'standHoldPhone', holdPhone: 'standHoldPhone', cower: 'hunch', standing: 'stand',
@@ -46,7 +55,8 @@ export const FACES = ['neutral', 'calm', 'worried', 'shock', 'asleep', 'scream',
 
 export const ICONS = ['phone', 'door', 'person', 'fist', 'stairs', 'elevator', 'key', 'light', 'eye', 'car', 'mirror', 'bed', 'moon', 'hand', 'closet', 'run', 'hide'] as const;
 export const FX_NAMES = ['lightOn', 'lightOff', 'lightCascade', 'shake', 'doorOpen', 'handDraw', 'dipToBlack', 'flashRed', 'fogIn', 'bloom', 'sepia', 'coldWhite', 'flash', 'vignettePulse', 'glitch', 'lightFlicker', 'zoomPunch', 'blackout', 'rain', 'dust', 'crossfade', 'lightning'] as const;
-export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'glassTap', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil'] as const;
+export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'glassTap', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil',
+  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell', 'doorOpen', 'deadbolt', 'whisper', 'breath', 'stepWood', 'stepTile', 'stepConcrete', 'sting', 'wind', 'fabric'] as const;
 export const CAM_NAMES = ['static', 'slowPush', 'pushIn', 'pullOut', 'panLeft', 'panRight', 'creep'] as const;
 
 const b = z.boolean().optional();
@@ -83,4 +93,12 @@ export const SCENE_PARAMS: Record<SceneKind, z.ZodTypeAny> = {
   cabin: z.object({ peek: z.enum(['none', 'legs', 'face', 'hand']).optional(), peekAt: z.string().optional(), fire: b, fireOutAt: z.string().optional(), form: z.enum(['antlers', 'smooth', 'hollow']).optional(), tilt: z.number().min(-40).max(40).optional(), mouthAt: z.string().optional() }).strict(),
   looming: z.object({ setting: z.enum(['forest', 'room', 'road']).optional(), form: z.enum(['antlers', 'smooth', 'hollow']).optional(), lean: n01, leanAt: z.string().optional(), reachAt: z.string().optional(), mouthAt: z.string().optional(), ruler: b, tilt: z.number().min(-40).max(40).optional(), creatureAt: z.string().optional() }).strict(),
   tracks: z.object({ snow: b, count: z.number().int().min(2).max(6).optional(), fresh: b }).strict(),
+  basement: z.object({ bulbOff: z.string().optional(), swing: b, flicker: b, furnace: b, her: b, herAt: z.string().optional() }).strict(),
+  kitchen: z.object({ fridgeOpen: b, fridgeAt: z.string().optional(), outside: b, outsideAt: z.string().optional(), knife: b }).strict(),
+  attic: z.object({ rocking: b, rockAt: z.string().optional(), her: b, herAt: z.string().optional(), hatchOpen: b }).strict(),
+  ward: z.object({ curtain: z.enum(['open', 'shut', 'shadow']).optional(), shadowAt: z.string().optional(), flatline: z.string().optional(), flicker: b }).strict(),
+  church: z.object({ candlesOut: z.string().optional(), her: b, herAt: z.string().optional() }).strict(),
+  car: z.object({ mirror: b, mirrorAt: z.string().optional(), figureRoad: b, roadAt: z.string().optional(), rain: b, wipers: b, headlights: b }).strict(),
+  nursery: z.object({ mobile: b, cribEmpty: b, nightlight: b, her: b, herAt: z.string().optional(), rocking: b, rockAt: z.string().optional() }).strict(),
+  livingroom: z.object({ tv: z.enum(['on', 'static', 'off']).optional(), tvHer: b, tvAt: z.string().optional(), lampOn: b, sofa: b }).strict(),
 };

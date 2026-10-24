@@ -5,17 +5,18 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import {
   SR, type Buf, rng, hash32, uni, secs, zeros, dbToLin, peak, gain, normalizePeak, addInto, fade, white, pink, brown,
-  modal, sweep, env, expDecay, lp, hp, bp, echo, tanhSat, writeWav, readMono, peakDb,
+  modal, sweep, env, expDecay, lp, hp, bp, echo, tanhSat, writeWav, readMono, peakDb, lpSweep,
 } from './dsp.ts';
 
 type R = () => number;
 export const FOLEY_CUES = ['knock', 'doorOpen', 'doorClose', 'deadbolt', 'stepTile', 'stepWood', 'stepConcrete', 'ding', 'cableHum', 'buzz',
   'switch', 'vibrate', 'notify', 'sent', 'typing', 'breath', 'fabric', 'thump', 'heartbeat', 'whisper', 'wind', 'glassTap', 'keyLock',
-  'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil'] as const;
+  'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil',
+  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell'] as const;
 export type FoleyCue = typeof FOLEY_CUES[number];
-export const VARIANTS: Partial<Record<FoleyCue, number>> = { waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
-export const IMPACTS = new Set<string>(['stomp', 'branch', 'ironStep', 'knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click']);
-export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea', 'forest'] as const;
+export const VARIANTS: Partial<Record<FoleyCue, number>> = { waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, creak: 8, scream: 4, drip: 8, musicBox: 3, glassBreak: 4, scrape: 4, slam: 4, bell: 2, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
+export const IMPACTS = new Set<string>(['stomp', 'branch', 'ironStep', 'knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click', 'slam', 'glassBreak']);
+export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea', 'forest', 'house', 'hospital', 'church'] as const;
 
 const burst = (r: R, ms: number, f: number, q = 1) => bp(env(white(secs(ms / 1000), r), expDecay(1000 / ms * 3)), f, q);
 
@@ -170,6 +171,80 @@ function snowStep(r: R): Buf { const x = zeros(0.5); addInto(x, bp(env(white(sec
 function pencil(r: R): Buf { const x = zeros(1.4); let t = 0; while (t < 1.25) { const d = uni(r, 0.06, 0.16); addInto(x, bp(env(white(secs(d), r), u => Math.sin(Math.PI * u / d)), uni(r, 3200, 5200), 1.4), secs(t), uni(r, 0.3, 0.6)); t += d + uni(r, 0.02, 0.08); } return x; }
 
 /** Render one cue variant (deterministic for cue + variant). Peak normalised to -6 dBFS. */
+
+// ---- horror-film set: floorboards, a distant scream, water, a music box, an old phone, glass, a drag, static,
+// a heart monitor, a slammed door and a church bell
+function creak(r: R): Buf {
+  // stick-slip: a train of tiny clicks whose rate glides, through a wooden body resonance
+  const d = uni(r, 0.5, 1.1), x = zeros(d + 0.1);
+  let t = 0.01; const f0 = uni(r, 35, 70), f1 = f0 * uni(r, 1.4, 2.4);
+  while (t < d) { const k = t / d; addInto(x, burst(r, 3, uni(r, 500, 900), 3), secs(t), Math.sin(Math.PI * k) * uni(r, 0.6, 1)); t += 1 / (f0 + (f1 - f0) * k + 8 * Math.sin(k * 20)); }
+  return lp(bp(x, uni(r, 600, 1000), 1.4), 3000);
+}
+function scream(r: R): Buf {
+  // a woman's scream far down a corridor: a bright harmonic voice through two formants, gliding up then cracking down
+  const d = uni(r, 1.4, 2.0), n = secs(d), x = new Float32Array(n);
+  const base = uni(r, 620, 760); let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR, k = t / d;
+    const f = base * (1 + 0.35 * Math.min(1, k * 3) - 0.45 * Math.max(0, k - 0.6)) * (1 + 0.025 * Math.sin(2 * Math.PI * 6.5 * t));
+    ph += 2 * Math.PI * f / SR;
+    let v = 0; for (let h = 1; h <= 10; h++) v += Math.sin(ph * h) / h;
+    x[i] = v * Math.min(1, t / 0.08) * Math.min(1, (d - t) / 0.5);
+  }
+  const y = zeros(d); addInto(y, bp(Float32Array.from(x), 1000, 2), 0, 1); addInto(y, bp(Float32Array.from(x), 2900, 3), 0, 0.6);
+  addInto(y, env(bp(white(n, r), 2500, 0.8), t => 0.15 * Math.min(1, t / 0.1) * Math.min(1, (d - t) / 0.4)), 0, 1);
+  return echo(lp(tanhSat(y, 1.6), 4200), 0.8, 0.7, [90, 190, 330], [0.4, 0.25, 0.14]);
+}
+function drip(r: R): Buf {
+  const x = zeros(0.6), f = uni(r, 700, 1100);
+  addInto(x, env(sweep(secs(0.05), t => f + 9000 * t, () => 0.6), expDecay(60)), 0, 1);
+  addInto(x, burst(r, 4, 5000, 2), secs(0.002), 0.2);
+  return echo(x, 1, 0.8, [60, 130, 240], [0.35, 0.22, 0.12]);
+}
+function musicBox(r: R, v: number): Buf {
+  // a slow minor lullaby on a worn music-box comb, slightly out of tune, winding down at the end
+  const tunes = [[76, 79, 83, 81, 79, 76, 74, 76], [72, 76, 79, 78, 76, 72, 71, 72], [81, 79, 76, 74, 76, 72, 74, 69]];
+  const notes = tunes[v % tunes.length], x = zeros(4.2); let t = 0.02, gap = 0.42;
+  for (const m of notes) {
+    const f = 440 * Math.pow(2, (m - 69) / 12) * uni(r, 0.988, 1.008);
+    addInto(x, modal(secs(1.4), [{ f, decay: 3.2, amp: 0.5 }, { f: f * 2.01, decay: 5, amp: 0.18 }, { f: f * 3.98, decay: 9, amp: 0.08 }]), secs(t), uni(r, 0.7, 1));
+    t += gap; gap *= 1.06;
+  }
+  return echo(x, 1, 0.8, [40, 85], [0.25, 0.12]);
+}
+function phoneRing(r: R): Buf {
+  // an old landline: a bell hammered at 20 Hz, ring-ring, pause
+  const x = zeros(3.0);
+  for (const [a, b] of [[0, 0.4], [0.6, 1.0]] as const) {
+    const n = secs(b - a), y = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const t = i / SR; y[i] = (Math.sin(2 * Math.PI * 1150 * t) * 0.6 + Math.sin(2 * Math.PI * 2310 * t) * 0.3 + Math.sin(2 * Math.PI * 3420 * t) * 0.12) * (0.5 + 0.5 * Math.sign(Math.sin(2 * Math.PI * 20 * t))); }
+    addInto(x, fade(y, 0.005, 0.05), secs(a), 1);
+  }
+  return echo(x, 1, 0.8, [30, 70], [0.2, 0.1]);
+}
+function glassBreak(r: R): Buf {
+  const x = zeros(1.5);
+  addInto(x, hp(env(white(secs(0.25), r), expDecay(14)), 1800), 0, 0.9);
+  for (let i = 0; i < 26; i++) addInto(x, modal(secs(0.5), [{ f: uni(r, 2500, 7500), decay: uni(r, 15, 40), amp: 0.25 }]), secs(uni(r, 0, 0.9) ** 2), uni(r, 0.3, 1));
+  addInto(x, lp(env(brown(secs(0.3), r), expDecay(12)), 300), 0, 0.6);
+  return x;
+}
+function scrape(r: R): Buf {
+  // something heavy dragged across boards, or nails down a wall
+  const d = uni(r, 1.0, 1.8), n = secs(d), y = white(n, r);
+  return fade(tanhSat(env(lpSweepFn(bp(y, uni(r, 900, 1600), 3), t => 1200 + 800 * Math.sin(t * uni(r, 4, 9))), t => (0.4 + 0.6 * Math.abs(Math.sin(t * uni(r, 11, 19)))) * Math.min(1, t / 0.1)), 2), 0.05, 0.3);
+}
+function lpSweepFn(x: Buf, fc: (t: number) => number): Buf { return lpSweep(x, fc); }
+const staticHiss = (r: R) => fade(env(lp(hp(white(secs(1.6), r), 1500), 7000), t => 0.45 + 0.2 * Math.sin(t * 50) * Math.sin(t * 3.1)), 0.02, 0.2);
+const beep = () => fade(modal(secs(0.16), [{ f: 980, decay: 0.01, amp: 0.4 }]), 0.003, 0.02);
+const flatline = () => fade(modal(secs(3.2), [{ f: 980, decay: 0.01, amp: 0.4 }]), 0.003, 0.15);
+function slam(r: R): Buf { const x = doorClose(r); addInto(x, thump(r), 0, 0.8); return echo(tanhSat(x, 1.8), 1, 0.85, [70, 160, 290], [0.38, 0.24, 0.12]); }
+function bell(r: R): Buf {
+  const f = uni(r, 150, 190);
+  return lp(modal(secs(5), [{ f, decay: 0.7, amp: 0.5 }, { f: f * 2, decay: 1.1, amp: 0.3 }, { f: f * 2.4, decay: 1.6, amp: 0.25 }, { f: f * 3, decay: 2.2, amp: 0.15 }, { f: f * 4.2, decay: 3, amp: 0.1 }, { f: f * 0.5, decay: 0.5, amp: 0.3 }]), 3500);
+}
+
 export function renderCue(cue: string, variant: number): Buf {
   const r = rng(hash32(`${cue}#${variant}`));
   const map: Record<string, () => Buf> = {
@@ -183,6 +258,8 @@ export function renderCue(cue: string, variant: number): Buf {
     waves: () => waves(r), foghorn: () => foghorn(r), squelch: () => squelch(r), thunder: () => thunder(r, variant), ironStep: () => ironStep(r), motor: () => motor(r),
     stomp: () => stomp(r), growl: () => growl(r), branch: () => branch(r),
     crackle: () => crackle(r), snowStep: () => snowStep(r), pencil: () => pencil(r),
+    creak: () => creak(r), scream: () => scream(r), drip: () => drip(r), musicBox: () => musicBox(r, variant), phoneRing: () => phoneRing(r),
+    glassBreak: () => glassBreak(r), scrape: () => scrape(r), static: () => staticHiss(r), beep: () => beep(), flatline: () => flatline(), slam: () => slam(r), bell: () => bell(r),
   };
   const f = map[cue] ?? map.click;
   return normalizePeak(f(), -6);
@@ -213,6 +290,26 @@ export function renderBed(kind: string, sec: number, seed = 1): Buf {
       addInto(x, lp(drone(r, sec), 200), 0, 0.25);
       break;
     }
+    case 'house': {
+      // a still house at night: the fridge hum two rooms away and a slow clock
+      x = gain(lp(addInto2(modal(n, [{ f: 50, decay: 0.001, amp: 0.25 }, { f: 100, decay: 0.001, amp: 0.1 }]), brown(n, r), 0.4), 300), 0.9);
+      for (let t = 0.3; t < sec - 0.3; t += 1) addInto(x, burst(r, 3, t % 2 < 1 ? 3200 : 2700, 4), secs(t), 0.08);
+      break;
+    }
+    case 'hospital': {
+      // a ward at night: fluorescent hum, air handling, and a heart monitor far down the corridor
+      x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR; x[i] = 0.12 * Math.sin(2 * Math.PI * 100 * t) + 0.05 * Math.sin(2 * Math.PI * 200 * t); }
+      addInto(x, lp(pink(n, r), 500), 0, 0.3);
+      for (let t = 0.4; t < sec - 0.3; t += 1.05) addInto(x, modal(secs(0.14), [{ f: 980, decay: 30, amp: 0.05 }]), secs(t), 1);
+      break;
+    }
+    case 'church': {
+      // a cold stone nave: a low organ-like chord that swells slowly, and wind at the doors
+      x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR, sw2 = 0.6 + 0.4 * Math.sin(t * 0.21); x[i] = sw2 * (0.2 * Math.sin(2 * Math.PI * 73.4 * t) + 0.14 * Math.sin(2 * Math.PI * 110 * t) + 0.1 * Math.sin(2 * Math.PI * 87.3 * t) + 0.05 * Math.sin(2 * Math.PI * 146.8 * t)); }
+      addInto(x, gain(bp(env(pink(n, r), t => 0.4 + 0.3 * Math.sin(t * 0.4)), 500, 0.7), 0.6), 0, 1);
+      x = echo(x, 1, 0.8, [120, 260], [0.3, 0.15]);
+      break;
+    }
     case 'pulse': { x = drone(r, sec); for (let t = 0.5; t < sec - 0.5; t += 1.6) addInto(x, modal(secs(0.4), [{ f: 50, decay: 12, amp: 0.25 }]), secs(t), 1); break; }
     default: x = drone(r, sec);
   }
@@ -229,7 +326,8 @@ export type Room = keyof typeof ROOMS;
 export function roomFor(sceneKind: string, explicit?: string): Room {
   if (explicit && explicit in ROOMS) return explicit as Room;
   if (['hallway', 'elevator', 'basementCorridor', 'lobbyDesk', 'parkingGarage', 'laundryRoom'].includes(sceneKind)) return 'hallway';
-  if (['stairwell', 'atticHatch', 'spiral'].includes(sceneKind)) return 'stairwell';
+  if (['stairwell', 'atticHatch', 'spiral', 'basement', 'church'].includes(sceneKind)) return 'stairwell';
+  if (['ward'].includes(sceneKind)) return 'hallway';
   if (['lighthouse', 'gallery', 'woods', 'looming', 'tracks'].includes(sceneKind)) return 'outdoors';
   if (['street', 'building', 'rooftop', 'busInterior'].includes(sceneKind)) return sceneKind === 'busInterior' ? 'small' : 'outdoors';
   return 'small';

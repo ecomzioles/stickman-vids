@@ -1,0 +1,332 @@
+{
+ "series": {
+  "tag": "FLAT 9B",
+  "night": 94,
+  "unit": "THE BLOCK",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "apartment",
+   "transitionPack": "glitch",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "A woman stands in the window opposite every night.",
+  "pattern": "countdown"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "building",
+   "vo": "A woman stands in the window opposite every night. Each night she is one floor closer.",
+   "clock": "1:00",
+   "params": {
+    "litWindow": {
+     "col": 2,
+     "row": 6
+    },
+    "rows": 10
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "window",
+   "vo": "You live in flat nine B. Across the street is the old tower block, empty since the fire. Every window is dark but one.",
+   "clock": "1:00",
+   "params": {
+    "moon": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.4,
+     "poseTo": "lookUp",
+     "poseAt": "w10"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "building",
+   "vo": "On Monday she was on the top floor. On Tuesday, the floor below. Tonight she is on the ninth. Your floor.",
+   "clock": "1:01",
+   "params": {
+    "litWindow": {
+     "col": 2,
+     "row": 3
+    },
+    "rows": 10
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "phone.thread",
+   "vo": "You text your flatmate Priya, who is working nights. She thinks you're joking.",
+   "clock": "1:02",
+   "phone": {
+    "contact": {
+     "name": "Priya"
+    },
+    "thread": [
+     {
+      "dir": "out",
+      "text": "The woman in the window is on our floor now",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Lol stop. That building has no power",
+      "at": "w7"
+     },
+     {
+      "dir": "in",
+      "text": "Shut the curtains and go to sleep",
+      "at": "w11"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "window",
+   "vo": "You close the curtains. Through the fabric, a tall thin shadow stays right where it is, facing you.",
+   "clock": "1:03",
+   "params": {
+    "shut": true
+   },
+   "fx": [
+    {
+     "name": "vignettePulse",
+     "at": "w12"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "livingroom",
+   "vo": "You put the TV on for company. It's the news. A fire, thirty years ago, in the tower block across the street.",
+   "clock": "1:10",
+   "clockReason": "you keep checking the curtains",
+   "params": {
+    "tv": "on",
+    "lampOn": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sit",
+     "face": "worried",
+     "x": 0.5
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "One woman was never found, the newsreader says. She was last seen at her window, on the ninth floor, waving for help.",
+   "clock": "1:11",
+   "sfx": [
+    {
+     "cue": "static",
+     "at": "w14",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "livingroom",
+   "vo": "Then the picture changes. It is your own living room, from behind. Your sofa. And a woman standing behind it.",
+   "clock": "1:12",
+   "params": {
+    "tv": "on",
+    "tvHer": true,
+    "tvAt": "w12"
+   },
+   "fx": [
+    {
+     "name": "glitch",
+     "at": "w12"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "You turn round. Nobody is behind the sofa. But the curtains are moving, as if the window is open.",
+   "clock": "1:12",
+   "sfx": [
+    {
+     "cue": "wind",
+     "at": "w12",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "Then, at your flat door. Polite. Patient. And Priya's voice. It's me. I forgot my key. Let me in.",
+   "clock": "1:13",
+   "sfx": [
+    {
+     "cue": "knock",
+     "at": "w2",
+     "gainDb": -5
+    },
+    {
+     "cue": "knock",
+     "at": "w3",
+     "gainDb": -5
+    },
+    {
+     "cue": "knock",
+     "at": "w4",
+     "gainDb": -5
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "phone.lock",
+   "vo": "Your phone buzzes in your hand at the same moment.",
+   "clock": "1:13",
+   "phone": {
+    "notification": {
+     "from": "Priya",
+     "text": "Still at work till 6. Did you go to sleep?"
+    }
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "You stare at the screen. At the door, Priya's voice says it again, closer to the wood.",
+   "clock": "1:14",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "standHoldPhone",
+     "face": "shock",
+     "prop": "phone",
+     "poseTo": "coverMouth",
+     "poseAt": "w10"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Please. It's so hot out here.",
+   "clock": "1:14",
+   "pauseSec": 0.8,
+   "sfx": [
+    {
+     "cue": "crackle",
+     "at": "w4",
+     "gainDb": -10
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "hallway",
+   "vo": "Under your door, a thin line of grey smoke is creeping across the floor.",
+   "clock": "1:14",
+   "params": {
+    "grade": "night"
+   },
+   "fx": [
+    {
+     "name": "fogIn",
+     "at": "w4"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "OPEN OR HIDE?",
+  "vo": "Do you open the door, or hide in the bathroom? Open, or hide?",
+  "a": {
+   "label": "OPEN",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HIDE",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out how the woman across the street got into your building."
+ }
+}

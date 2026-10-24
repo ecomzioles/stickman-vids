@@ -1,0 +1,309 @@
+{
+ "series": {
+  "tag": "THE BELL",
+  "night": 86,
+  "unit": "ST MARY'S",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "ice",
+  "kit": {
+   "grade": "ice",
+   "captionAccent": "cyan",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "church",
+   "sting": "s6"
+  }
+ },
+ "hook": {
+  "screen": "The church bell rang thirteen times at one.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "church",
+   "vo": "The church bell rang thirteen times at one. St Mary's has had no bell since nineteen sixty.",
+   "clock": "1:00",
+   "params": {},
+   "sfx": [
+    {
+     "cue": "bell",
+     "at": "w5",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "street",
+   "vo": "You and your little brother Danny are walking home from the village bonfire, and the sound rolls over the rooftops.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried",
+     "x": 0.35
+    },
+    {
+     "id": "danny",
+     "look": "child",
+     "pose": "walk",
+     "face": "calm",
+     "x": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Danny counts the strokes under his breath, the way Grandad taught him. Eleven. Twelve. Thirteen.",
+   "clock": "1:01",
+   "sfx": [
+    {
+     "cue": "bell",
+     "at": "w12",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "church",
+   "vo": "The church door is open. Inside, every candle on the altar is lit, and someone is sitting in the front pew.",
+   "clock": "1:05",
+   "clockReason": "Danny runs ahead to the gate",
+   "params": {
+    "her": true,
+    "herAt": "w14"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Danny calls out hello before you can stop him. His voice goes up into the roof, and does not come back down.",
+   "clock": "1:05",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "church",
+   "vo": "The woman in the pew does not turn round. The candles go out, one at a time, from left to right.",
+   "clock": "1:06",
+   "params": {
+    "her": true,
+    "candlesOut": "w8"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "black",
+   "vo": "In the dark, the bell rings once more, right above your heads.",
+   "clock": "1:06",
+   "pauseSec": 0.7,
+   "sfx": [
+    {
+     "cue": "bell",
+     "at": "w7",
+     "gainDb": -4
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "street",
+   "vo": "You drag Danny out and run. Behind you, the door slams by itself.",
+   "clock": "1:07",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "run",
+     "face": "shock",
+     "x": 0.3
+    },
+    {
+     "id": "danny",
+     "look": "child",
+     "pose": "run",
+     "face": "shock",
+     "x": 0.45
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "slam",
+     "at": "w9",
+     "gainDb": -5
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "At home, Grandad is still up by the fire. When you tell him, he puts his tea down very carefully.",
+   "clock": "1:20",
+   "clockReason": "you run the whole way home",
+   "params": {
+    "light": "cone",
+    "warm": 0.8
+   }
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "Thirteen, he says. That bell was melted down, because it rang thirteen the night before the flood.",
+   "clock": "1:21",
+   "chars": [
+    {
+     "id": "grandad",
+     "look": "elder",
+     "pose": "sit",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "coverMouth",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "She rang it, he says. The woman from the river. Every time, she came for a child.",
+   "clock": "1:21",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "window",
+   "vo": "Danny is at the window. Across the field, a light is climbing the church tower, step by step, up to where the bell used to hang.",
+   "clock": "1:30",
+   "clockReason": "Grandad tells you about the flood",
+   "params": {
+    "moon": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Danny isn't frightened. He's smiling. She's waving at me, he says. She wants me to come and ring it.",
+   "clock": "1:31",
+   "chars": [
+    {
+     "id": "danny",
+     "look": "child",
+     "pose": "stand",
+     "face": "smile",
+     "x": 0.5,
+     "poseTo": "pointUp",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And then you notice. Danny's shoes are wet. Wet with river water.",
+   "clock": "1:31",
+   "pauseSec": 0.8,
+   "sfx": [
+    {
+     "cue": "drip",
+     "at": "w4",
+     "gainDb": -6
+    },
+    {
+     "cue": "drip",
+     "at": "w7",
+     "gainDb": -8
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "FOLLOW OR LOCK?",
+  "vo": "Do you follow Danny to the church, or lock every door? Follow, or lock?",
+  "a": {
+   "label": "FOLLOW",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LOCK",
+   "icon": "key",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who rings the bell of St Mary's."
+ }
+}

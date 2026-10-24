@@ -1,0 +1,325 @@
+{
+ "series": {
+  "tag": "THE BASEMENT",
+  "night": 91,
+  "unit": "ELM ROW",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "You ran for Dad.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "You ran for Dad. He was already on the landing in his dressing gown, holding the cricket bat, his face white.",
+   "clock": "2:08",
+   "chars": [
+    {
+     "id": "dad",
+     "look": "coat",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.6,
+     "poseTo": "walk",
+     "poseAt": "w14"
+    },
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "door",
+   "vo": "He shoulders Lily's door once, twice. The third time, it bursts open.",
+   "clock": "2:08",
+   "params": {
+    "light": "cone"
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w4"
+    },
+    {
+     "name": "shake",
+     "at": "w6"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "thump",
+     "at": "w4",
+     "gainDb": -5
+    },
+    {
+     "cue": "thump",
+     "at": "w6",
+     "gainDb": -5
+    },
+    {
+     "cue": "slam",
+     "at": "w11",
+     "gainDb": -4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "bedroom",
+   "vo": "Lily is asleep in her bed. Her window is wide open. There is nobody else in the room.",
+   "clock": "2:09",
+   "params": {
+    "lampOn": true,
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "lily",
+     "look": "child",
+     "pose": "lieAsleep",
+     "face": "asleep",
+     "x": 0.45
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "But the floorboards beside the bed have been lifted, and laid neatly to one side.",
+   "clock": "2:09",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "basement",
+   "vo": "Under them is a gap, and the gap goes down between the walls. All the way to the basement.",
+   "clock": "2:10",
+   "params": {
+    "swing": true,
+    "bulbOff": "w16"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "phone.thread",
+   "vo": "Mum calls the police. While you wait, you search the old address.",
+   "clock": "2:30",
+   "clockReason": "the police are twenty minutes away",
+   "phone": {
+    "contact": {
+     "name": "Search"
+    },
+    "thread": [
+     {
+      "dir": "out",
+      "text": "14 Elm Row 1994",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "LODGER MISSING. Never found. Family moved out within a week.",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "basement",
+   "vo": "The police find a mattress behind the furnace. A radio. And thirty years of crossed off calendars.",
+   "clock": "3:30",
+   "clockReason": "they search the house for an hour",
+   "params": {
+    "furnace": true,
+    "swing": true
+   },
+   "chars": [
+    {
+     "id": "officer",
+     "look": "coat",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.66,
+     "poseTo": "hunch",
+     "poseAt": "w8"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "He never left, the officer says. He has lived in the walls of this house since nineteen ninety four.",
+   "clock": "3:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "We'll find him, she says. But she doesn't sound sure.",
+   "clock": "3:31",
+   "pauseSec": 0.4,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "kitchen",
+   "vo": "They don't find him. You all sleep at a hotel. Dad sells the house the next week.",
+   "clock": "9:00",
+   "clockReason": "you don't sleep at all",
+   "chars": [
+    {
+     "id": "dad",
+     "look": "coat",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "hunch",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "bedroom",
+   "vo": "Three months later, in your new house, you hear Lily say goodnight to someone under her bed.",
+   "clock": "9:10",
+   "clockReason": "it is the first night in the new house",
+   "params": {
+    "lampOn": true,
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "lily",
+     "look": "child",
+     "pose": "sitUp",
+     "face": "smile",
+     "x": 0.45,
+     "poseTo": "lieAsleep",
+     "poseAt": "w14"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "You stand in the doorway, frozen. It's just a game, you tell yourself. Children talk to nobody all the time.",
+   "clock": "9:11",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Then, from under the floor, very quietly, a man says goodnight back.",
+   "clock": "9:11",
+   "pauseSec": 0.9,
+   "sfx": [
+    {
+     "cue": "scrape",
+     "at": "w8",
+     "gainDb": -10
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "bedroom",
+   "vo": "And on Lily's pillow, folded neatly, is a page from a calendar. Today's date. Crossed off.",
+   "clock": "9:12",
+   "params": {
+    "lampOn": true,
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "TELL OR CHECK?",
+  "vo": "Would you tell your parents, or check under the bed yourself? Tell, or check?",
+  "a": {
+   "label": "TELL",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "CHECK",
+   "icon": "eye",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who rocks the chair in Grandma's attic."
+ }
+}

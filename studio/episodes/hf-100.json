@@ -1,0 +1,292 @@
+{
+ "series": {
+  "tag": "THE LAST VISITOR",
+  "night": 100,
+  "unit": "LONG HOUSE",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "wind",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "A stranger at the door knew your name.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "A stranger at the door knew your name. Nobody knows you are here.",
+   "clock": "1:00",
+   "params": {
+    "light": "slit",
+    "shadows": true,
+    "shadowsAt": "w3"
+   },
+   "sfx": [
+    {
+     "cue": "knock",
+     "at": "w0",
+     "gainDb": -5
+    },
+    {
+     "cue": "knock",
+     "at": "w1",
+     "gainDb": -5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "kitchen",
+   "vo": "You are house sitting at Long House, a farm at the end of four miles of track. Your uncle left a list, a dog and no signal.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.55,
+     "poseTo": "hunch",
+     "poseAt": "w16"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "The dog, Biscuit, won't go near the front door. He lies in the kitchen with his ears flat and growls at the hall.",
+   "clock": "1:01",
+   "sfx": [
+    {
+     "cue": "growl",
+     "at": "w14",
+     "gainDb": -16
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "door",
+   "vo": "Through the frosted glass you can see her shape. A woman, very still, long hair, standing far too close.",
+   "clock": "1:02",
+   "params": {
+    "light": "slit",
+    "peephole": "glow"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Through the letterbox, she says your full name. Your middle name. The name only your mother ever used.",
+   "clock": "1:02",
+   "sfx": [
+    {
+     "cue": "whisper",
+     "at": "w8",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "livingroom",
+   "vo": "You don't open the door. You back into the living room, and the old television comes on by itself.",
+   "clock": "1:04",
+   "clockReason": "you stand in the hall for two minutes",
+   "params": {
+    "tv": "static"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "coverMouth",
+     "poseAt": "w14"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "phone.lock",
+   "vo": "Your phone, which has had no signal all night, lights up with one message.",
+   "clock": "1:05",
+   "phone": {
+    "notification": {
+     "from": "Mum",
+     "text": "Don't let her in. Whatever she says. I love you."
+    }
+   }
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Your mother has been dead for two years.",
+   "clock": "1:05",
+   "pauseSec": 0.9,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "window",
+   "vo": "At the kitchen window, a pale face presses against the glass. Smiling. The woman at the door is still at the door.",
+   "clock": "1:07",
+   "clockReason": "you read the message twenty times",
+   "params": {
+    "moon": true
+   },
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "stand",
+     "face": "blank",
+     "x": 0.5,
+     "appearAt": "w2",
+     "scale": 0.9
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "There are two of them. One at the door, saying your name. One at the window, saying nothing at all.",
+   "clock": "1:07",
+   "sfx": [
+    {
+     "cue": "glassTap",
+     "at": "w12",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "Then, from upstairs, where nobody should be, your mother's voice. Up here, love. Quickly. Before they get in.",
+   "clock": "1:08",
+   "sfx": [
+    {
+     "cue": "stepWood",
+     "at": "w4",
+     "gainDb": -12
+    },
+    {
+     "cue": "creak",
+     "at": "w12",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "It's her voice. Exactly her voice. The way she said love, like it had two syllables.",
+   "clock": "1:08",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Biscuit runs up the stairs, tail wagging, the way he only does for people he loves.",
+   "clock": "1:09",
+   "pauseSec": 0.8
+  },
+  {
+   "id": "s14",
+   "scene": "door",
+   "vo": "And at the front door, the handle begins to turn.",
+   "clock": "1:09",
+   "params": {
+    "light": "slit",
+    "thumbTurn": 60
+   }
+  }
+ ],
+ "poll": {
+  "question": "UPSTAIRS OR STAY?",
+  "vo": "Do you follow the voice upstairs, or stay by the door? Upstairs, or stay?",
+  "a": {
+   "label": "UPSTAIRS",
+   "icon": "stairs",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "door",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out who the last visitor is."
+ }
+}

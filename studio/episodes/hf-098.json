@@ -1,0 +1,342 @@
+{
+ "series": {
+  "tag": "THE DARE",
+  "night": 98,
+  "unit": "MERCY HOUSE",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "storm",
+  "kit": {
+   "grade": "storm",
+   "captionAccent": "red",
+   "captionEntrance": "type",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "The dare was one night in Mercy House.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "The dare was one night in Mercy House. The front door locked behind you.",
+   "clock": "1:00",
+   "params": {
+    "light": "none"
+   },
+   "sfx": [
+    {
+     "cue": "deadbolt",
+     "at": "w11",
+     "gainDb": -4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "You, Sam and Tasha, with sleeping bags and a camera. The family who lived here vanished in a single night.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.3
+    },
+    {
+     "id": "sam",
+     "look": "tall",
+     "pose": "standHoldPhone",
+     "face": "smile",
+     "x": 0.5,
+     "prop": "phone"
+    },
+    {
+     "id": "tasha",
+     "look": "hair",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.7
+    }
+   ],
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Sam films everything. Tasha keeps saying she can hear a baby. You both tell her it's the wind in the chimney.",
+   "clock": "1:05",
+   "clockReason": "you set up in the hall",
+   "sfx": [
+    {
+     "cue": "wind",
+     "at": "w12",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "nursery",
+   "vo": "Then you find the nursery. The mobile above the crib is turning. Slowly. In a house with no power.",
+   "clock": "1:20",
+   "clockReason": "you explore downstairs for fifteen minutes",
+   "params": {
+    "mobile": true,
+    "cribEmpty": true
+   },
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "livingroom",
+   "vo": "Downstairs, the old television is on. Static. Sam is staring at his camera with his mouth open.",
+   "clock": "1:30",
+   "clockReason": "you run back down",
+   "params": {
+    "tv": "static"
+   },
+   "chars": [
+    {
+     "id": "sam",
+     "look": "tall",
+     "pose": "standHoldPhone",
+     "face": "shock",
+     "x": 0.4,
+     "prop": "phone"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "phone.photo",
+   "vo": "On the camera, in every room you filmed, there is a woman behind you. Always just behind you. Closer every room.",
+   "clock": "1:31",
+   "params": {
+    "photo": "SAM'S CAMERA",
+    "nowTag": "EVERY ROOM"
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "Tasha is gone. Her sleeping bag is empty, and wet footprints go up the stairs.",
+   "clock": "1:33",
+   "clockReason": "you turn round and she is not there",
+   "params": {
+    "grade": "cold"
+   },
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "stand",
+     "face": "blank",
+     "x": 0.85,
+     "appearAt": "w12",
+     "scale": 0.75
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "drip",
+     "at": "w10",
+     "gainDb": -9
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "basement",
+   "vo": "But her voice is coming from below. The basement. She's singing a lullaby down there, in the dark.",
+   "clock": "1:35",
+   "clockReason": "you search upstairs first",
+   "params": {
+    "swing": true,
+    "her": true,
+    "herAt": "w14"
+   },
+   "sfx": [
+    {
+     "cue": "musicBox",
+     "at": "w12",
+     "gainDb": -12
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "When your torch finds her, she is sitting on the floor, rocking. In her arms is a bundle of old blankets.",
+   "clock": "1:36",
+   "chars": [
+    {
+     "id": "tasha",
+     "look": "hair",
+     "pose": "kneel",
+     "face": "blank",
+     "x": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "She looks up at you, and her eyes are not her eyes. Hush, she says, in a voice that isn't hers. You'll wake the baby.",
+   "clock": "1:36",
+   "fx": [
+    {
+     "name": "zoomPunch",
+     "at": "w12"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "basement",
+   "vo": "The bulb above you flickers on by itself. And under the stairs, the woman from the camera is watching you all.",
+   "clock": "1:37",
+   "params": {
+    "flicker": true,
+    "her": true,
+    "herAt": "w12"
+   },
+   "sfx": [
+    {
+     "cue": "buzz",
+     "at": "w4",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Sam whispers that he can open the cellar window. But Tasha won't let go of the bundle.",
+   "clock": "1:37",
+   "chars": [
+    {
+     "id": "sam",
+     "look": "tall",
+     "pose": "crouchHide",
+     "face": "shock",
+     "x": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "She is singing to it. And something inside the blankets is moving.",
+   "clock": "1:38",
+   "pauseSec": 0.4,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "The woman under the stairs takes one step towards you.",
+   "clock": "1:38",
+   "pauseSec": 0.8,
+   "sfx": [
+    {
+     "cue": "stepConcrete",
+     "at": "w4",
+     "gainDb": -6
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "TAKE THE BUNDLE?",
+  "vo": "Do you take the bundle off Tasha, or leave it with her? Take it, or leave it?",
+  "a": {
+   "label": "TAKE IT",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "LEAVE IT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who locked the doors of Mercy House behind you."
+ }
+}

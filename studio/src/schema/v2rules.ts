@@ -78,8 +78,10 @@ export function v2Checks(ep: Episode, file = 'episode.json'): V2Result {
 
   // rules 3-5 + payoff
   const rules = ep.scenes.flatMap((s, i) => (s.ruleChip ? [{ n: s.ruleChip.n, text: s.ruleChip.text, i }] : []));
-  const [rl, rh] = ENVELOPE.rules;
-  if (rules.length < rl || rules.length > rh) errors.push(`${file}: V2 episodes have ${rl}-${rh} rule chips (has ${rules.length})`);
+  // a "horror" episode is a straight scary story: no rule cards at all, and knocks are optional
+  const horror = (ep.series as { format?: string }).format === 'horror';
+  const [rl, rh] = horror ? [0, 0] : ENVELOPE.rules;
+  if (rules.length < rl || rules.length > rh) errors.push(horror ? `${file}: horror episodes have no rule cards (has ${rules.length})` : `${file}: V2 episodes have ${rl}-${rh} rule chips (has ${rules.length})`);
   for (const r of rules) {
     const later = ep.scenes.map((s, i) => ({ s, i })).filter(x => x.i > r.i && (x.s.payoff ?? []).includes(r.n));
     if (!later.length) errors.push(`${at(r.i, 'ruleChip')}: rule ${r.n} ("${r.text}") is never paid off; mark the later scene that obeys, breaks or turns it with "payoff": [${r.n}]`);
@@ -89,7 +91,7 @@ export function v2Checks(ep: Episode, file = 'episode.json'): V2Result {
 
   // knocks 2-4 beats, each with a cause
   const knockBeats = ep.scenes.map((s, i) => ({ s, i })).filter(x => x.s.knock?.length);
-  const [kl, kh] = ENVELOPE.knockBeats;
+  const [kl, kh] = horror ? [0, ENVELOPE.knockBeats[1]] : ENVELOPE.knockBeats;
   if (knockBeats.length < kl || knockBeats.length > kh) errors.push(`${file}: V2 episodes have ${kl}-${kh} knock beats (has ${knockBeats.length})`);
   for (const k of knockBeats) if (!k.s.knock!.some(x => typeof x !== 'string' && x.cause)) errors.push(`${at(k.i, 'knock')}: every knock needs a story cause ("cause": who or what knocks and why; the audience learns it by the end or through a named open thread)`);
 

@@ -1,0 +1,307 @@
+{
+ "series": {
+  "tag": "GRANDMA'S HOUSE",
+  "night": 93,
+  "unit": "THE ATTIC",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "paper",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "You pulled away and ran to the phone.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "hallway",
+   "vo": "You pulled away and ran to the phone. The line is dead, and there is singing coming from the attic.",
+   "clock": "1:28",
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w10"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "musicBox",
+     "at": "w12",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Grandma climbs the ladder. Slowly. Talking softly to the hatch. I know, I know. I'm bringing them.",
+   "clock": "1:28",
+   "sfx": [
+    {
+     "cue": "creak",
+     "at": "w4",
+     "gainDb": -10
+    },
+    {
+     "cue": "creak",
+     "at": "w9",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "bedroom",
+   "vo": "You lock yourself in the spare room and push the bed against the door. On the bedside table is Grandad's diary.",
+   "clock": "1:30",
+   "clockReason": "you hide for two minutes",
+   "params": {
+    "lampOn": true
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w8"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "logbook",
+   "vo": "The last page, in his shaking hand. She is not evil. She is lonely. She only takes the ones who fear her.",
+   "clock": "1:31",
+   "params": {
+    "lines": [
+     "SHE IS LONELY",
+     "SHE TAKES THE AFRAID",
+     "BE KIND TO HER"
+    ],
+    "date": "ARTHUR, MARCH"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Be kind to her. You read it twice. Then you go back up the ladder, alone, before you can change your mind.",
+   "clock": "1:35",
+   "clockReason": "you read the diary for four minutes",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "walk",
+     "poseAt": "w16"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "attic",
+   "vo": "She is in the chair, with Grandma kneeling beside her. You sit on the floor. You say hello. You are not afraid.",
+   "clock": "1:36",
+   "params": {
+    "her": true,
+    "rocking": true,
+    "hatchOpen": true
+   },
+   "chars": [
+    {
+     "id": "grandma",
+     "look": "elder",
+     "pose": "kneel",
+     "face": "calm",
+     "x": 0.3
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "You talk to her for an hour. About school. About Grandad. She never speaks, but the chair rocks slower, and slower.",
+   "clock": "2:36",
+   "clockReason": "you talk until your voice is tired",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "attic",
+   "vo": "When the chair finally stops, she is gone. The sheet in the corner lies flat on the boards. Just a sheet.",
+   "clock": "2:37",
+   "params": {
+    "hatchOpen": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "kitchen",
+   "vo": "In the morning, Grandma is herself again. She remembers nothing. She makes you cocoa, and says thank you, and doesn't know why.",
+   "clock": "8:00",
+   "clockReason": "you sleep on the sofa until the sun comes up",
+   "chars": [
+    {
+     "id": "grandma",
+     "look": "elder",
+     "pose": "stand",
+     "face": "smile",
+     "x": 0.55,
+     "poseTo": "hunch",
+     "poseAt": "w16"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "You don't tell her. You just drink the cocoa, and watch the ceiling.",
+   "clock": "8:01",
+   "pauseSec": 0.4,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "attic",
+   "vo": "Later, while she naps, you climb up once more in daylight. The chair is facing the window now, towards the garden.",
+   "clock": "8:20",
+   "clockReason": "Grandma naps after lunch",
+   "params": {
+    "hatchOpen": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "attic",
+   "vo": "That night, at one, the chair rocks once, very gently. Like a goodnight.",
+   "clock": "8:30",
+   "clockReason": "the day passes quietly; you go up at bedtime",
+   "params": {
+    "rocking": true,
+    "rockAt": "w8"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Goodnight, you say, to the hatch. And for the first time in your life, you understand why Grandad always did.",
+   "clock": "8:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "On the top step of the ladder is Grandad's torch, and a pressed flower, and a note. Same time tomorrow.",
+   "clock": "8:31",
+   "pauseSec": 0.9
+  }
+ ],
+ "poll": {
+  "question": "VISIT HER?",
+  "vo": "Would you visit her in the attic again next half term? Visit, or never?",
+  "a": {
+   "label": "VISIT",
+   "icon": "moon",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is in the window across the street."
+ }
+}

@@ -1,0 +1,403 @@
+{
+ "series": {
+  "tag": "THE BABYSITTER",
+  "night": 82,
+  "unit": "14 HALE ROAD",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "The television turned itself on at one.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "livingroom",
+   "vo": "The television turned itself on at one. Ellie said the lady inside it wanted to come out.",
+   "clock": "1:00",
+   "params": {
+    "tv": "static"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sit",
+     "face": "worried",
+     "x": 0.42,
+     "poseTo": "stand",
+     "poseAt": "w10"
+    },
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.6,
+     "poseTo": "pointUp",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "door",
+   "vo": "You are babysitting for the Hales. Mrs Hale kissed Ellie goodbye at eight, and promised they would be home by three.",
+   "clock": "1:00",
+   "params": {
+    "light": "slit"
+   },
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "livingroom",
+   "vo": "Ellie is six. She points at the grey snow on the screen and smiles, the way children smile at a friend.",
+   "clock": "1:01",
+   "params": {
+    "tv": "static",
+    "tvHer": true,
+    "tvAt": "w12"
+   },
+   "chars": [
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "stand",
+     "face": "smile",
+     "x": 0.55,
+     "poseTo": "pointUp",
+     "poseAt": "w3"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "You switch it off at the wall. In the black glass, for a second, there are three of you in the room.",
+   "clock": "1:01",
+   "fx": [
+    {
+     "name": "glitch",
+     "at": "w14"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "nursery",
+   "vo": "You carry Ellie up to bed. Across the landing, the baby's mobile is turning, though there is no baby here tonight.",
+   "clock": "1:10",
+   "clockReason": "you read Ellie two stories first",
+   "params": {
+    "mobile": true,
+    "cribEmpty": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "bedroom",
+   "vo": "Ellie holds your sleeve. She sings to me, she whispers. She used to live here.",
+   "clock": "1:11",
+   "params": {
+    "lampOn": true,
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "lieAsleep",
+     "face": "worried",
+     "x": 0.42
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "She lost her little girl. She says I can be her little girl now.",
+   "clock": "1:11",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "hallway",
+   "vo": "At twenty to two, the floor above you groans, slowly, from one end of the attic to the other.",
+   "clock": "1:40",
+   "clockReason": "Ellie falls asleep and the house goes quiet",
+   "sfx": [
+    {
+     "cue": "creak",
+     "at": "w3",
+     "gainDb": -8
+    },
+    {
+     "cue": "creak",
+     "at": "w12",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "livingroom",
+   "vo": "Downstairs, the television is on again. You never plugged it back in.",
+   "clock": "1:41",
+   "params": {
+    "tv": "static",
+    "tvHer": true,
+    "tvAt": "w4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "coverMouth",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "phone.thread",
+   "vo": "You text Mrs Hale. She answers at once.",
+   "clock": "1:42",
+   "phone": {
+    "contact": {
+     "name": "Mrs Hale"
+    },
+    "thread": [
+     {
+      "dir": "out",
+      "text": "Is it normal for the TV to come on by itself?",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Don't let Ellie near it. Coming home now.",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "Then the baby monitor on the hall table crackles, and a woman's voice, very close to the microphone, starts to hum.",
+   "clock": "1:43",
+   "sfx": [
+    {
+     "cue": "static",
+     "at": "w2",
+     "gainDb": -9
+    },
+    {
+     "cue": "musicBox",
+     "at": "w14",
+     "gainDb": -10
+    }
+   ],
+   "fx": [
+    {
+     "name": "vignettePulse",
+     "at": "w14"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "nursery",
+   "vo": "You run up the stairs. The mobile is turning faster now, and the empty crib is rocking by itself.",
+   "clock": "1:44",
+   "params": {
+    "mobile": true,
+    "cribEmpty": true,
+    "rocking": true,
+    "rockAt": "w3"
+   },
+   "fx": [
+    {
+     "name": "zoomPunch",
+     "at": "w5"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s13",
+   "scene": "bedroom",
+   "vo": "Ellie's bed is empty. The blanket is still warm.",
+   "clock": "1:44",
+   "params": {
+    "lampOn": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.6,
+     "poseTo": "coverMouth",
+     "poseAt": "w3"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "kitchen",
+   "vo": "You find her in the kitchen, in the light of the open fridge, talking to the glass in the back door.",
+   "clock": "1:45",
+   "params": {
+    "fridgeOpen": true,
+    "outside": true,
+    "outsideAt": "w14"
+   },
+   "chars": [
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "stand",
+     "face": "smile",
+     "x": 0.33,
+     "facing": "left",
+     "poseTo": "reachForward",
+     "poseAt": "w16"
+    },
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.78
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "face",
+   "vo": "Behind the glass, a woman with long black hair presses her hand flat to the pane. Ellie is reaching for the lock.",
+   "clock": "1:45",
+   "sfx": [
+    {
+     "cue": "glassTap",
+     "at": "w12",
+     "gainDb": -6
+    },
+    {
+     "cue": "breath",
+     "at": "w18",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "scene": "black",
+   "vo": "If I let her in, Ellie says, she will take me home.",
+   "clock": "1:46",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "OPEN OR HIDE?",
+  "vo": "Do you let Ellie open the door, or grab her and hide? Open, or hide?",
+  "a": {
+   "label": "OPEN",
+   "icon": "door",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HIDE",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the lady in the television wants with Ellie."
+ }
+}

@@ -37,8 +37,9 @@ cli(async (a) => {
   const caseRule = (t: string) => t.toLowerCase().replace(/[\w']+/g, w => names.has(w) ? w[0].toUpperCase() + w.slice(1) : w);
   const rules = ep.scenes.filter(s => s.ruleChip).map(s => `Rule ${s.ruleChip!.n}: ${cap(caseRule(s.ruleChip!.text))}`);
   const poll = `${ep.poll.a.label} or ${ep.poll.b.label}?`;
-  const tags = ['horror', 'scary stories', 'creepy', 'stickman', 'rules horror', 'animated horror', 'shorts', ep.series.tag.toLowerCase()];
-  const hashtags = ['#horror', '#scarystories', '#creepy', '#stickman', '#rules', '#shorts'];
+  const horror = (ep.series as { format?: string }).format === 'horror';
+  const tags = ['horror', 'scary stories', 'creepy', 'stickman', horror ? 'horror story' : 'rules horror', 'animated horror', 'shorts', ep.series.tag.toLowerCase()];
+  const hashtags = ['#horror', '#scarystories', '#creepy', '#stickman', horror ? '#horrorstory' : '#rules', '#shorts'];
   const fitTitle = (base: string, suffix: string, max: number) => {
     base = base.replace(/[.…,]+$/, '');
     if ((base + suffix).length <= max) return base + suffix;
@@ -48,9 +49,10 @@ cli(async (a) => {
   };
   const longSuffix = ` | ${ep.series.tag} ${label}`;
   const ytTitle = (hook.length + longSuffix.length <= 92 ? fitTitle(hook, longSuffix, 92) : fitTitle(hook, ` | ${label}`, 92)) + ' #shorts';
-  const body = [hook, '', ...rules, '', `Comment: ${poll}`, ep.series.arc === 'continues' ? `${label} continues tomorrow. Follow so you don't miss it.` : 'New night every day. Follow for the next one.'].join('\n');
+  const body = [hook, '', ...(rules.length ? [...rules, ''] : []), `Comment: ${poll}`, ep.series.arc === 'continues' ? `${label} continues tomorrow. Follow so you don't miss it.` : 'New night every day. Follow for the next one.'].join('\n');
   // cover: the first rule card or knock (most striking), else 1.2 s
-  const c = tl.cues.find(x => x.kind === 'ruleChip') ?? tl.cues.find(x => x.kind === 'knock');
+  const herSting = tl.sfx.find(x => (x as { cueRef?: string }).cueRef?.startsWith('her:'));
+  const c = tl.cues.find(x => x.kind === 'ruleChip') ?? (herSting ? { frame: herSting.frame + 6 } : undefined) ?? tl.cues.find(x => x.kind === 'knock');
   const coverMs = Math.round(((c ? c.frame + 18 : 36) / tl.fps) * 1000);
   const thumb = path.join(out, 'thumb.jpg');
   execFileSync(ffmpeg(), ['-v', 'error', '-y', '-ss', (coverMs / 1000).toFixed(2), '-i', final, '-frames:v', '1', '-vf', 'scale=240:-2', '-q:v', '6', thumb]);
@@ -58,7 +60,7 @@ cli(async (a) => {
     episode: epName(file), series: ep.series, hook, poll, durationSec: meta.durationSec,
     file: final, fileName: `${epName(file)}.mp4`, mimetype: 'video/mp4', sizeBytes: statSync(final).size, coverMs,
     youtube: { title: ytTitle, description: `${body}\n\n${hashtags.join(' ')}`, tags, categoryId: '24', privacyStatus: 'public' },
-    instagram: { caption: `${hook}\n\n${rules.join('\n')}\n\nComment: ${poll}\n\n${hashtags.filter(h => h !== '#shorts').join(' ')} #reels`, share_to_feed: true, thumb_offset: coverMs },
+    instagram: { caption: `${hook}\n\n${rules.length ? rules.join('\n') + '\n\n' : ''}Comment: ${poll}\n\n${hashtags.filter(h => h !== '#shorts').join(' ')} #reels`, share_to_feed: true, thumb_offset: coverMs },
     tiktok: { caption: `${hook} ${poll} ${hashtags.filter(h => h !== '#shorts').join(' ')} #fyp`.slice(0, 2200), video_cover_timestamp_ms: coverMs },
     thumbJpegBase64: readFileSync(thumb).toString('base64'),
     qa: meta.qa, loudness: meta.loudness, voice: meta.voice, builtAt: meta.builtAt,

@@ -1,0 +1,308 @@
+{
+ "series": {
+  "tag": "THE LAST VISITOR",
+  "night": 101,
+  "unit": "LONG HOUSE",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "wind",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You went upstairs.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "stairwell",
+   "vo": "You went upstairs. The landing is dark, and Biscuit is sitting at the end of it, wagging, at a closed bedroom door.",
+   "clock": "1:10",
+   "params": {
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "creak",
+     "at": "w4",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "door",
+   "vo": "Your mother's voice, behind it. Lock it behind you, love. They can't come in here. They never could.",
+   "clock": "1:10",
+   "params": {
+    "light": "cone",
+    "warm": 0.9
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "bedroom",
+   "vo": "Inside, the room is warm and smells of her perfume. There is nobody there. But the bed is made the way she made beds.",
+   "clock": "1:11",
+   "params": {
+    "lampOn": true,
+    "dim": 0.3
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "sit",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Downstairs, it starts again, louder. On the door. On the windows. On every wall of the house at once.",
+   "clock": "1:12",
+   "sfx": [
+    {
+     "cue": "knock",
+     "at": "w4",
+     "gainDb": -6
+    },
+    {
+     "cue": "knock",
+     "at": "w5",
+     "gainDb": -7
+    },
+    {
+     "cue": "thump",
+     "at": "w12",
+     "gainDb": -6
+    },
+    {
+     "cue": "thump",
+     "at": "w14",
+     "gainDb": -7
+    }
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w12"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "You sit on the bed with Biscuit and you talk to her. About the funeral you were too scared to go to. About everything.",
+   "clock": "1:20",
+   "clockReason": "you hold the dog and wait",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "bedroom",
+   "vo": "The lamp flickers every time you say something true. Like she's nodding. And the noise downstairs gets quieter, and quieter.",
+   "clock": "1:40",
+   "clockReason": "you talk for twenty minutes",
+   "params": {
+    "lampOn": true
+   },
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w4"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "I'm sorry I didn't come, you tell her. I couldn't. I didn't want it to be real.",
+   "clock": "1:41",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "bedroom",
+   "vo": "The lamp glows, very warm, and stays on. And the house goes completely silent.",
+   "clock": "1:42",
+   "params": {
+    "lampOn": true
+   },
+   "fx": [
+    {
+     "name": "bloom",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Biscuit puts his head on your knee and falls asleep, and so, at last, do you.",
+   "clock": "1:43",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "window",
+   "vo": "At dawn, there are two words in the frost on the window, written from the outside. They're gone.",
+   "clock": "6:30",
+   "clockReason": "you fall asleep holding Biscuit",
+   "params": {
+    "moon": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "phone.thread",
+   "vo": "Your uncle rings at nine. You tell him everything. There is a very long silence.",
+   "clock": "9:00",
+   "clockReason": "you sleep until the phone rings",
+   "phone": {
+    "contact": {
+     "name": "Uncle Ray"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "That room was hers when she was little",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "She always said she'd come back for you if you needed her",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s12",
+   "scene": "mirror",
+   "vo": "In the bathroom, the steam on the mirror spells out one more word, in her neat handwriting, before it fades.",
+   "clock": "9:05",
+   "clockReason": "you go to wash your face",
+   "params": {
+    "text": "ALWAYS"
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "kitchen",
+   "vo": "And downstairs, Biscuit is sitting by an empty chair at the table, wagging his tail.",
+   "clock": "9:06"
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Waiting for someone to scratch his ears. Someone only he can see.",
+   "clock": "9:06",
+   "pauseSec": 0.9
+  }
+ ],
+ "poll": {
+  "question": "TELL ANYONE?",
+  "vo": "Would you tell anyone what happened at Long House? Tell, or keep it?",
+  "a": {
+   "label": "TELL",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "KEEP IT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the studio has written next."
+ }
+}

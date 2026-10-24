@@ -1,0 +1,303 @@
+{
+ "series": {
+  "tag": "THE CAMPSITE",
+  "night": 97,
+  "unit": "HOLLOW LAKE",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "pine",
+  "kit": {
+   "grade": "pine",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "forest",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "You stopped him.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "cabin",
+   "vo": "You stopped him. You and Jade dragged Marcus back from the door, and the voice outside stopped, halfway through a word.",
+   "clock": "2:17",
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "marcus",
+     "look": "hoodie",
+     "pose": "kneel",
+     "face": "shock",
+     "x": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "cabin",
+   "vo": "In the big window, something bends down to look in. Its face is long and smooth and has nothing on it at all.",
+   "clock": "2:18",
+   "params": {
+    "peek": "face",
+    "peekAt": "w5",
+    "fire": true,
+    "form": "smooth"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "It tilts its head. And in Leo's voice, perfectly, it says. One. Two. Three.",
+   "clock": "2:18",
+   "sfx": [
+    {
+     "cue": "whisper",
+     "at": "w10",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "cabin",
+   "vo": "The fire goes out. In the dark, the hut shakes, once, as something leans its whole weight on the walls.",
+   "clock": "2:19",
+   "params": {
+    "fire": true,
+    "fireOutAt": "w4"
+   },
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w12"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "thump",
+     "at": "w12",
+     "gainDb": -4
+    },
+    {
+     "cue": "stomp",
+     "at": "w14",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Jade starts singing. Loud. The camp song from when you were all kids. You and Marcus join in, shouting it.",
+   "clock": "2:20",
+   "chars": [
+    {
+     "id": "jade",
+     "look": "hair",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "armsUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "Because the story has an ending nobody tells. It can only count you when you're quiet.",
+   "clock": "2:21",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "face",
+   "vo": "It counts the silence.",
+   "clock": "2:21",
+   "pauseSec": 0.6,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "woods",
+   "vo": "You sing until your voices crack. At dawn, the woods are full of birds, and the thing is gone.",
+   "clock": "5:30",
+   "clockReason": "you sing for three hours",
+   "params": {
+    "creature": "none"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "woods",
+   "vo": "Leo is on the jetty, shivering, alive. He spent the night up a tree, he says, listening to it count. And counting back.",
+   "clock": "5:40",
+   "clockReason": "you search the shore for ten minutes",
+   "chars": [
+    {
+     "id": "leo",
+     "look": "hoodie",
+     "pose": "sit",
+     "face": "worried",
+     "x": 0.55
+    },
+    {
+     "id": "jade",
+     "look": "hair",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.3,
+     "poseTo": "walk",
+     "poseAt": "w10"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "face",
+   "vo": "You all hug him at once. He is freezing. He keeps saying the same thing. It knew all our names.",
+   "clock": "5:41",
+   "chars": [
+    {
+     "id": "leo",
+     "look": "hoodie",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "coverFace",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "tracks",
+   "vo": "But around the jetty are new prints. Yours. Jade's. Marcus's. Leo's. Walking down to the water.",
+   "clock": "5:41",
+   "params": {
+    "snow": false,
+    "count": 5,
+    "fresh": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "And a fifth set. Small, and bare. Walking into the lake, and not coming out.",
+   "clock": "5:42",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Nobody says anything. You pack the tents in silence, and then you remember, and you all start talking at once.",
+   "clock": "5:50",
+   "clockReason": "it takes eight minutes to pack",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "On the drive home, Marcus counts the people in the car. Five, he says. And he can't stop counting.",
+   "clock": "7:00",
+   "clockReason": "you leave as soon as it is light",
+   "pauseSec": 0.9
+  }
+ ],
+ "poll": {
+  "question": "GO BACK?",
+  "vo": "Would you ever camp at Hollow Lake again? Go back, or never?",
+  "a": {
+   "label": "GO BACK",
+   "icon": "moon",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what happened to the family at Mercy House."
+ }
+}

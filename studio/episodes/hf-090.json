@@ -1,0 +1,324 @@
+{
+ "series": {
+  "tag": "THE BASEMENT",
+  "night": 90,
+  "unit": "ELM ROW",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "crimson",
+  "kit": {
+   "grade": "crimson",
+   "captionAccent": "red",
+   "captionEntrance": "pop",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s7"
+  }
+ },
+ "hook": {
+  "screen": "The basement door was nailed shut from this side.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "door",
+   "vo": "The basement door was nailed shut from this side. The nails were new.",
+   "clock": "1:00",
+   "params": {
+    "light": "none"
+   },
+   "fx": [
+    {
+     "name": "vignettePulse",
+     "at": "w6"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "kitchen",
+   "vo": "Your family moved in on Friday. Dad says the house was cheap because it sat empty for years.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "dad",
+     "look": "coat",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.6
+    },
+    {
+     "id": "mum",
+     "look": "dress",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.42,
+     "poseTo": "hunch",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "bedroom",
+   "vo": "Your sister Lily is seven. On the first night, she tells you the man under the floor says goodnight to her.",
+   "clock": "1:01",
+   "params": {
+    "lampOn": true,
+    "bedOccupied": true
+   },
+   "chars": [
+    {
+     "id": "lily",
+     "look": "child",
+     "pose": "sitUp",
+     "face": "calm",
+     "x": 0.45
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "You laugh it off. Then, at two, you hear it too. A slow scraping under your bed, back and forth.",
+   "clock": "2:00",
+   "clockReason": "you lie awake for an hour after Lily sleeps",
+   "sfx": [
+    {
+     "cue": "scrape",
+     "at": "w12",
+     "gainDb": -7
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "kitchen",
+   "vo": "You go down for water. Every cupboard in the kitchen is open. The knife block is one knife short.",
+   "clock": "2:02",
+   "clockReason": "you lie still for two minutes first",
+   "params": {
+    "knife": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.7,
+     "poseTo": "coverMouth",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "The basement door is open. The nails are on the floor, bent, as if they were pushed out from the other side.",
+   "clock": "2:03",
+   "params": {
+    "ajar": 0.3,
+    "light": "none"
+   },
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "basement",
+   "vo": "You take your phone torch and go down. A bare bulb hangs from its cord, still swinging, as if someone just walked past it.",
+   "clock": "2:04",
+   "params": {
+    "swing": true,
+    "furnace": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.62,
+     "poseTo": "hunch",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "basement",
+   "vo": "On the wall is a calendar from nineteen ninety four. Every day is crossed off. Every single day, for thirty years.",
+   "clock": "2:05",
+   "params": {
+    "swing": true
+   },
+   "fx": [
+    {
+     "name": "zoomPunch",
+     "at": "w16"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Then Lily's voice upstairs. Laughing. Talking to someone. And a man's voice, low and patient, answering her.",
+   "clock": "2:05",
+   "sfx": [
+    {
+     "cue": "whisper",
+     "at": "w12",
+     "gainDb": -8
+    },
+    {
+     "cue": "stepWood",
+     "at": "w15",
+     "gainDb": -12
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "stairwell",
+   "vo": "You run up. Lily's door is shut, and something is holding it from the inside.",
+   "clock": "2:06",
+   "params": {
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "deadbolt",
+     "at": "w11",
+     "gainDb": -7
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "You pull the handle with both hands. It won't move. Somebody on the other side is breathing.",
+   "clock": "2:06",
+   "sfx": [
+    {
+     "cue": "breath",
+     "at": "w14",
+     "gainDb": -7
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Lily, you shout. Lily, open the door. Inside, Lily giggles.",
+   "clock": "2:07",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "Through the door, the man says, very calmly. She's mine now. I was here first.",
+   "clock": "2:07",
+   "pauseSec": 0.8
+  },
+  {
+   "id": "s14",
+   "scene": "hallway",
+   "vo": "Behind you, down the landing, Dad's bedroom light snaps on.",
+   "clock": "2:07",
+   "fx": [
+    {
+     "name": "lightOn",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "BREAK IN OR GET DAD?",
+  "vo": "Do you break the door down, or run for Dad? Break it, or Dad?",
+  "a": {
+   "label": "BREAK IT",
+   "icon": "fist",
+   "color": "blue"
+  },
+  "b": {
+   "label": "GET DAD",
+   "icon": "person",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who has been living under the new house."
+ }
+}

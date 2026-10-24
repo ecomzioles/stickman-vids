@@ -1,0 +1,310 @@
+{
+ "series": {
+  "tag": "FLAT 9B",
+  "night": 95,
+  "unit": "THE BLOCK",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "noir",
+  "kit": {
+   "grade": "noir",
+   "captionAccent": "red",
+   "captionEntrance": "type",
+   "ruleCard": "terminal",
+   "locationSet": "apartment",
+   "transitionPack": "glitch",
+   "character": "tall",
+   "bed": "hum",
+   "sting": "s8"
+  }
+ },
+ "hook": {
+  "screen": "You hid in the bathroom.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "bathroom",
+   "vo": "You hid in the bathroom. You locked the door and sat in the empty bath, knees up, holding your phone.",
+   "clock": "1:15",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock",
+     "x": 0.45
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "deadbolt",
+     "at": "w6",
+     "gainDb": -6
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Out in the flat, the front door opens. You never unlocked it. Footsteps cross the living room, and stop outside.",
+   "clock": "1:15",
+   "sfx": [
+    {
+     "cue": "doorOpen",
+     "at": "w5",
+     "gainDb": -8
+    },
+    {
+     "cue": "stepWood",
+     "at": "w10",
+     "gainDb": -12
+    },
+    {
+     "cue": "stepWood",
+     "at": "w12",
+     "gainDb": -12
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "mirror",
+   "vo": "The mirror over the sink fogs up all at once, though the tap isn't running. Letters appear in the steam.",
+   "clock": "1:16",
+   "params": {
+    "text": "IT WAS SO HOT",
+    "ghost": true
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Smoke. You can smell smoke. Under the door, the grey line is creeping across the tiles towards you.",
+   "clock": "1:17",
+   "sfx": [
+    {
+     "cue": "crackle",
+     "at": "w4",
+     "gainDb": -10
+    },
+    {
+     "cue": "crackle",
+     "at": "w9",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "And you understand. She was trapped up there. Nobody let her out. Nobody opened a door for her.",
+   "clock": "1:17",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "door",
+   "vo": "So you stand up, and you unlock the bathroom door, and you open it. Wide.",
+   "clock": "1:18",
+   "params": {
+    "light": "cone",
+    "ajar": 1
+   },
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w11"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "hallway",
+   "vo": "She is right there. Burned, and tall, and shaking. She looks at the open door. Then past you, at your open front door.",
+   "clock": "1:18",
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "stand",
+     "face": "blank",
+     "x": 0.55,
+     "appearAt": "start"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "hallway",
+   "vo": "And she walks out of it. Down the corridor, to the stairs, and out.",
+   "clock": "1:19",
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "walk",
+     "face": "blank",
+     "x": 0.5,
+     "appearAt": "start",
+     "facing": "right",
+     "vanishAt": "w12"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "stepWood",
+     "at": "w6",
+     "gainDb": -14
+    },
+    {
+     "cue": "stepWood",
+     "at": "w9",
+     "gainDb": -14
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "For the first time in thirty years, someone let her out.",
+   "clock": "1:19",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "building",
+   "vo": "Across the street, the last light in the tower block goes out.",
+   "clock": "1:20",
+   "params": {
+    "litWindow": {
+     "col": 2,
+     "row": 3
+    },
+    "rows": 10,
+    "lightOffAt": "w8"
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "phone.thread",
+   "vo": "At six, Priya comes home and finds you asleep in the hall, the front door open. She has something to show you.",
+   "clock": "6:00",
+   "clockReason": "you fall asleep in the hallway",
+   "phone": {
+    "contact": {
+     "name": "Priya"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Look what was on our doorstep",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "[a burned key, tag: FLAT 9B, 1994]",
+      "at": "w7"
+     }
+    ]
+   },
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "It's a key to your flat. Burned black. Thirty years old.",
+   "clock": "6:01",
+   "pauseSec": 0.4,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "window",
+   "vo": "You open the curtains. The tower block across the street is just a tower block. Every window dark. Every window empty.",
+   "clock": "6:02",
+   "params": {
+    "moon": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Before they built your block, Priya says quietly, the tower that burned stood right here. On this spot.",
+   "clock": "6:02",
+   "pauseSec": 0.9
+  }
+ ],
+ "poll": {
+  "question": "STAY IN 9B?",
+  "vo": "Would you keep living in flat nine B? Stay, or move out?",
+  "a": {
+   "label": "STAY",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "MOVE OUT",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out what walks around the tents at Hollow Lake."
+ }
+}

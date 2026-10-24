@@ -22,6 +22,11 @@ export const CharSchema = z.object({
   tint: z.enum(['grey', 'red']).optional(),
   prop: z.enum(['phone', 'bandage', 'none']).optional(),
   anim: z.enum(['walk', 'run', 'none']).optional(),
+  /** how this character looks (the protagonist defaults to the style kit's look) */
+  look: z.enum(['hoodie', 'hair', 'tall', 'child', 'elder', 'coat', 'dress', 'pale']).optional(),
+  /** the character is not there until this anchor (flickers in), or leaves at vanishAt */
+  appearAt: anchor.optional(),
+  vanishAt: anchor.optional(),
 }).strict();
 
 export const BubbleSchema = z.object({
@@ -82,6 +87,8 @@ export const EpisodeSchema = z.object({
     part: z.number().int().min(1).max(4).optional(),
     arc: z.enum(['complete', 'continues']).optional(),
     title: z.string().trim().max(60).optional(),
+    /** rules (default): a rules story with rule cards; horror: a straight scary story with no rules */
+    format: z.enum(['rules', 'horror']).optional(),
     style: z.enum(LOOK_NAMES).optional(),
     kit: z.object({
       grade: z.enum(LOOK_NAMES), captionAccent: z.enum(KIT_POOLS.captionAccent), captionEntrance: z.enum(KIT_POOLS.captionEntrance),

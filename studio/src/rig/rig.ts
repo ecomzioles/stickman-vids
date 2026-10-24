@@ -52,6 +52,8 @@ export const POSES: Record<string, Pose> = {
   coverFace: base({ torso: 172, head: 10, lArm: [30, 170], rArm: [50, 175] }),
   armsUp: base({ torso: 180, lArm: [-155, -170], rArm: [155, 170] }),
   hunch: base({ torso: 158, head: 18, lArm: [-10, -4], rArm: [10, 4] }),
+  // sitting on a chair or pew: thighs forward, shins straight down
+  sit: base({ y: 0.16, torso: 176, head: 2, lArm: [-6, 40], rArm: [8, 46], lLeg: [86, -86], rLeg: [94, -94] }),
   kneel: base({ y: 0.23, torso: 176, head: 6, lLeg: [0, -90], rLeg: [90, 0], lArm: [-8, 10], rArm: [20, 60] }),
 };
 

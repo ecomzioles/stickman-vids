@@ -6,6 +6,7 @@ import { Door, DoorSide, Switch, Closet } from './Door.tsx';
 import { Bathroom, Mirror, Hallway, Elevator, Stairwell, FaceScene, Hand, Black } from './Interior.tsx';
 import { LighthouseScene, LampRoom, SpiralStairs, RadioDesk, Logbook, Gallery } from './Lighthouse.tsx';
 import { Woods, Cabin, Looming, Tracks } from './Creature.tsx';
+import { Basement, Kitchen, Attic, Ward, Church, CarInterior, Nursery, LivingRoom } from './Horror.tsx';
 import { PhoneLock, PhoneThread, PhonePhoto, Split } from './PhoneScenes.tsx';
 
 export const SCENES: Record<SceneKind, React.FC<{ ctx: SceneCtx }>> = {
@@ -16,6 +17,7 @@ export const SCENES: Record<SceneKind, React.FC<{ ctx: SceneCtx }>> = {
   face: FaceScene, hand: Hand, split: Split, black: Black,
   lighthouse: LighthouseScene, lamproom: LampRoom, spiral: SpiralStairs, radio: RadioDesk, logbook: Logbook, gallery: Gallery,
   woods: Woods, cabin: Cabin, looming: Looming, tracks: Tracks,
+  basement: Basement, kitchen: Kitchen, attic: Attic, ward: Ward, church: Church, car: CarInterior, nursery: Nursery, livingroom: LivingRoom,
 };
 
 /** Tension beats get a heavier vignette. */

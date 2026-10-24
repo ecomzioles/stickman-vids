@@ -1,0 +1,338 @@
+{
+ "series": {
+  "tag": "THE CAMPSITE",
+  "night": 96,
+  "unit": "HOLLOW LAKE",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "pine",
+  "kit": {
+   "grade": "pine",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "sticky",
+   "locationSet": "outside",
+   "transitionPack": "breath",
+   "character": "hoodie",
+   "bed": "forest",
+   "sting": "s1"
+  }
+ },
+ "hook": {
+  "screen": "Four of you went camping at Hollow Lake.",
+  "pattern": "countdown"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "woods",
+   "vo": "Four of you went camping at Hollow Lake. By two, there were three.",
+   "clock": "1:00",
+   "params": {
+    "fire": true,
+    "creature": "none"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "woods",
+   "vo": "You, Marcus, Jade and Leo, round a fire, telling the story everyone tells here. The tall thing that counts the campers.",
+   "clock": "1:00",
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "sit",
+     "face": "calm",
+     "x": 0.3
+    },
+    {
+     "id": "marcus",
+     "look": "hoodie",
+     "pose": "sit",
+     "face": "smile",
+     "x": 0.5
+    },
+    {
+     "id": "jade",
+     "look": "hair",
+     "pose": "sit",
+     "face": "calm",
+     "x": 0.7,
+     "poseTo": "lookUp",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Leo goes into the trees for more wood. He laughs, and shouts back that something is copying his voice.",
+   "clock": "1:10",
+   "clockReason": "the stories go on for ten minutes",
+   "sfx": [
+    {
+     "cue": "branch",
+     "at": "w6",
+     "gainDb": -8
+    },
+    {
+     "cue": "whisper",
+     "at": "w14",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "Then he stops laughing.",
+   "clock": "1:10",
+   "pauseSec": 0.6,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "woods",
+   "vo": "You find his torch at the edge of the trees, still on, pointing up into the branches.",
+   "clock": "1:30",
+   "clockReason": "you call his name for twenty minutes",
+   "params": {
+    "torch": true,
+    "creature": "far",
+    "eyesOnly": true,
+    "form": "hollow"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "High in the pines, two eyes catch the torchlight. Far too high for a person. They blink, slowly, and are gone.",
+   "clock": "1:31",
+   "sfx": [
+    {
+     "cue": "growl",
+     "at": "w14",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "tracks",
+   "vo": "Around the tents, the mud is full of footprints. Huge ones. Walking in a circle round where you were sitting.",
+   "clock": "1:35",
+   "clockReason": "you run back to the tents",
+   "params": {
+    "snow": false,
+    "count": 6
+   },
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "woods",
+   "vo": "Marcus wants to run for the car. Jade says no. If it's counting us, she says, we stay together.",
+   "clock": "1:40",
+   "clockReason": "you argue in whispers",
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "marcus",
+     "look": "hoodie",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.4,
+     "poseTo": "run",
+     "poseAt": "w10"
+    },
+    {
+     "id": "jade",
+     "look": "hair",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.62
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "cabin",
+   "vo": "You all crawl into the ranger's hut by the water and bar the door. Through the big window, the trees are perfectly still.",
+   "clock": "2:00",
+   "clockReason": "the hut is a twenty minute walk",
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "cabin",
+   "vo": "At quarter past two, a long grey hand slides down the outside of the glass. The fingers are as long as your arm.",
+   "clock": "2:15",
+   "clockReason": "the hut is quiet for fifteen minutes",
+   "params": {
+    "peek": "hand",
+    "peekAt": "w10",
+    "fire": true
+   },
+   "sfx": [
+    {
+     "cue": "glassTap",
+     "at": "w12",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "Then Leo's voice, outside the door. Guys, let me in. I got lost. Please. It's right behind me.",
+   "clock": "2:16",
+   "sfx": [
+    {
+     "cue": "knock",
+     "at": "w12",
+     "gainDb": -6
+    },
+    {
+     "cue": "knock",
+     "at": "w13",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Marcus is already at the door, dragging at the bar. It's him, he shouts. We can't leave him out there.",
+   "clock": "2:17",
+   "chars": [
+    {
+     "id": "marcus",
+     "look": "hoodie",
+     "pose": "reachForward",
+     "face": "shock",
+     "x": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "Jade grabs your arm. Look at the window, she whispers.",
+   "clock": "2:17",
+   "chars": [
+    {
+     "id": "jade",
+     "look": "hair",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "pointUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "Leo is standing out in the trees. Shivering. Waving. He is not the one at the door.",
+   "clock": "2:17",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "STOP MARCUS?",
+  "vo": "Do you stop Marcus opening the door, or help him? Stop him, or help?",
+  "a": {
+   "label": "STOP HIM",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "HELP",
+   "icon": "door",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out what is counting the campers at Hollow Lake."
+ }
+}

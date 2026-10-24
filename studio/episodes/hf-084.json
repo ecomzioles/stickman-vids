@@ -1,0 +1,344 @@
+{
+ "series": {
+  "tag": "NIGHT WARD",
+  "night": 84,
+  "unit": "WARD 7",
+  "nextTime": "9:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "toxic",
+  "kit": {
+   "grade": "toxic",
+   "captionAccent": "lime",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "nightshift",
+   "transitionPack": "hard",
+   "character": "tall",
+   "bed": "hospital",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "Bed four has been empty for eleven years.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "ward",
+   "vo": "Bed four has been empty for eleven years. Tonight its curtain is drawn.",
+   "clock": "2:10",
+   "params": {
+    "curtain": "shut"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "hallway",
+   "vo": "It is your first night shift on Ward Seven. Sister Okafor hands you the keys and goes down to the canteen.",
+   "clock": "2:10",
+   "params": {
+    "grade": "cold"
+   },
+   "chars": [
+    {
+     "id": "okafor",
+     "look": "coat",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.62,
+     "poseTo": "walk",
+     "poseAt": "w12"
+    },
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "ward",
+   "vo": "Mr Reyes in bed three is eighty nine and wide awake. He is watching the curtain beside him, and he will not blink.",
+   "clock": "2:11",
+   "params": {
+    "curtain": "shut"
+   },
+   "chars": [
+    {
+     "id": "reyes",
+     "look": "elder",
+     "pose": "sitUp",
+     "face": "worried",
+     "x": 0.66,
+     "poseTo": "lookUp",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "She comes at three, he says. She sits with whoever is going to go. Last week it was Mrs Price.",
+   "clock": "2:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "Tonight, he says, she is choosing.",
+   "clock": "2:12",
+   "pauseSec": 0.6,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "phone.lock",
+   "vo": "You check the board at the nurses' desk. Bed four, it says. No patient. Closed in twenty fourteen.",
+   "clock": "2:14",
+   "clockReason": "you walk back to the desk",
+   "phone": {
+    "notification": {
+     "from": "Ward 7 board",
+     "text": "BED 4: closed 2014. No patient."
+    }
+   }
+  },
+  {
+   "id": "s7",
+   "scene": "ward",
+   "vo": "At ten to three, the monitors in the empty bays come on, one by one. Every screen shows the same heartbeat.",
+   "clock": "2:50",
+   "clockReason": "you do your rounds for half an hour",
+   "params": {
+    "curtain": "shut",
+    "flicker": true
+   },
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "ward",
+   "vo": "Then a shadow stands up behind the curtain at bed four. Tall. Thin. Hair down to her waist.",
+   "clock": "2:52",
+   "clockReason": "the heartbeats go on for two minutes",
+   "params": {
+    "curtain": "shadow",
+    "shadowAt": "w4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Mr Reyes grips your wrist so hard it hurts. Don't let her see you looking, he whispers.",
+   "clock": "2:52",
+   "chars": [
+    {
+     "id": "reyes",
+     "look": "elder",
+     "pose": "sitUp",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "reachForward",
+     "poseAt": "w2"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "elevator",
+   "vo": "You call for help on the ward phone. Instead, the lift at the end of the corridor opens. Floor B. The morgue.",
+   "clock": "2:54",
+   "clockReason": "nobody answers the phone",
+   "params": {
+    "floor": "B",
+    "open": true
+   },
+   "sfx": [
+    {
+     "cue": "ding",
+     "at": "w12",
+     "gainDb": -8
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "scene": "hallway",
+   "vo": "Someone is standing in the lift, with her back to you, waiting for you to get in.",
+   "clock": "2:54",
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "stand",
+     "face": "blank",
+     "x": 0.78,
+     "appearAt": "w2"
+    }
+   ],
+   "fx": [
+    {
+     "name": "lightFlicker",
+     "at": "w8"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "ward",
+   "vo": "When you look back, the curtain round bed three is closed. Mr Reyes is behind it, and he is not alone.",
+   "clock": "2:55",
+   "params": {
+    "curtain": "shadow",
+    "shadowAt": "w10"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "You hear him talking, very softly. Not yet, he is saying. Please. Not yet.",
+   "clock": "2:55",
+   "sfx": [
+    {
+     "cue": "whisper",
+     "at": "w6",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "ward",
+   "vo": "Then every monitor on the ward goes quiet, except one. His.",
+   "clock": "2:56",
+   "params": {
+    "curtain": "shut"
+   },
+   "sfx": [
+    {
+     "cue": "beep",
+     "at": "w8",
+     "gainDb": -6
+    },
+    {
+     "cue": "beep",
+     "at": "w10",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "black",
+   "vo": "And it begins to slow down.",
+   "clock": "2:56",
+   "pauseSec": 0.8,
+   "sfx": [
+    {
+     "cue": "heartbeat",
+     "at": "w2",
+     "gainDb": -8
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "CURTAIN OR RUN?",
+  "vo": "Do you pull back the curtain, or run for the stairs? Curtain, or run?",
+  "a": {
+   "label": "CURTAIN",
+   "icon": "hand",
+   "color": "blue"
+  },
+  "b": {
+   "label": "RUN",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who is behind the curtain at bed four."
+ }
+}

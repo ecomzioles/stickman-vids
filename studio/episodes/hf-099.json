@@ -1,0 +1,341 @@
+{
+ "series": {
+  "tag": "THE DARE",
+  "night": 99,
+  "unit": "MERCY HOUSE",
+  "nextTime": "9:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "storm",
+  "kit": {
+   "grade": "storm",
+   "captionAccent": "red",
+   "captionEntrance": "type",
+   "ruleCard": "stamp",
+   "locationSet": "home",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s5"
+  }
+ },
+ "hook": {
+  "screen": "You took the bundle.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "basement",
+   "vo": "You took the bundle. You pulled it out of Tasha's arms, and the woman under the stairs screamed.",
+   "clock": "1:38",
+   "params": {
+    "her": true,
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "scream",
+     "at": "w14",
+     "gainDb": -3
+    }
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w14"
+    },
+    {
+     "name": "flashRed",
+     "at": "w14"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Every door in the house slams at once, top to bottom. Tasha blinks, and gasps, and is herself again, crying.",
+   "clock": "1:38",
+   "sfx": [
+    {
+     "cue": "slam",
+     "at": "w5",
+     "gainDb": -4
+    },
+    {
+     "cue": "slam",
+     "at": "w8",
+     "gainDb": -6
+    },
+    {
+     "cue": "slam",
+     "at": "w11",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "The blankets in your hands are heavy. Something is wrapped inside them. Something small, and hard, and very old.",
+   "clock": "1:39",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "phone.photo",
+   "vo": "It's a jewellery box. Inside, a baby's bracelet with a name, and a note. They took her away from me. I will wait.",
+   "clock": "1:40",
+   "params": {
+    "photo": "THE BOX",
+    "nowTag": "LILLIAN, 1931"
+   }
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "Sam forces the cellar window open, and you climb out into the rain, all three of you, and run.",
+   "clock": "1:45",
+   "clockReason": "the window is rusted and takes five minutes",
+   "params": {
+    "flicker": true
+   },
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w10"
+    },
+    {
+     "name": "rain",
+     "at": "start"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "street",
+   "vo": "At the end of the drive you look back. Every window of Mercy House is lit. In every one, a woman is standing.",
+   "clock": "1:47",
+   "params": {
+    "tall": false
+   },
+   "fx": [
+    {
+     "name": "lightning",
+     "at": "w8"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "phone.thread",
+   "vo": "At home, you look it up. The family didn't vanish. They fostered a baby in nineteen thirty one, then sent her back.",
+   "clock": "3:00",
+   "clockReason": "you can't sleep",
+   "phone": {
+    "contact": {
+     "name": "Search"
+    },
+    "thread": [
+     {
+      "dir": "out",
+      "text": "Mercy House 1931 Lillian",
+      "at": "w3"
+     },
+     {
+      "dir": "in",
+      "text": "Baby returned to the orphanage. Foster mother found in the basement days later.",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "She never stopped waiting. She takes anyone who comes in. She's looking for someone to give her baby back.",
+   "clock": "3:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "street",
+   "vo": "So on Sunday, in daylight, you go back with the box. All three of you. Holding hands, like children.",
+   "clock": "3:30",
+   "clockReason": "you wait until Sunday afternoon",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried",
+     "x": 0.3
+    },
+    {
+     "id": "tasha",
+     "look": "hair",
+     "pose": "walk",
+     "face": "worried",
+     "x": 0.45
+    },
+    {
+     "id": "sam",
+     "look": "tall",
+     "pose": "walk",
+     "face": "worried",
+     "x": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "door",
+   "vo": "You leave the box on the step. The front door opens by itself, just a crack, and a pale hand reaches out.",
+   "clock": "3:31",
+   "params": {
+    "ajar": 0.2,
+    "arm": true,
+    "light": "slit"
+   },
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "It takes the box, gently. And the door closes, without a sound.",
+   "clock": "3:31",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Tasha cries all the way home. Not because she is scared, she says. Because it felt like being hugged.",
+   "clock": "3:40",
+   "clockReason": "you walk home slowly",
+   "chars": [
+    {
+     "id": "tasha",
+     "look": "hair",
+     "pose": "walk",
+     "face": "worried",
+     "x": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "nursery",
+   "vo": "Sam's camera is still in your bag. On the last clip there is a woman in the nursery, rocking the crib.",
+   "clock": "4:00",
+   "clockReason": "you watch the footage at home",
+   "params": {
+    "mobile": true,
+    "her": true,
+    "herAt": "w12",
+    "rocking": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And she's smiling. And from inside the crib, very faintly, a baby laughs.",
+   "clock": "4:01",
+   "pauseSec": 0.9,
+   "sfx": [
+    {
+     "cue": "musicBox",
+     "at": "w8",
+     "gainDb": -14
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "DARE AGAIN?",
+  "vo": "Would you spend one more night in Mercy House? Dare, or never?",
+  "a": {
+   "label": "DARE",
+   "icon": "moon",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at nine fifteen, you find out who knocks on the farmhouse door at night."
+ }
+}

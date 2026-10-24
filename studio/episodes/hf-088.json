@@ -1,0 +1,304 @@
+{
+ "series": {
+  "tag": "THE BACK SEAT",
+  "night": 88,
+  "unit": "BRIDGE LANE",
+  "nextTime": "1:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "sodium",
+  "kit": {
+   "grade": "sodium",
+   "captionAccent": "amber",
+   "captionEntrance": "pop",
+   "ruleCard": "terminal",
+   "locationSet": "outside",
+   "transitionPack": "hard",
+   "character": "hoodie",
+   "bed": "rain",
+   "sting": "s4"
+  }
+ },
+ "hook": {
+  "screen": "There is someone in your back seat.",
+  "pattern": "constraint"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "car",
+   "vo": "There is someone in your back seat. You are the only one in the car.",
+   "clock": "1:40",
+   "params": {
+    "rain": true,
+    "wipers": true,
+    "mirror": true,
+    "mirrorAt": "w6"
+   }
+  },
+  {
+   "id": "s2",
+   "scene": "phone.thread",
+   "vo": "You are driving home from Maya's party on Bridge Lane, the long way round, because the motorway is shut.",
+   "clock": "1:40",
+   "phone": {
+    "contact": {
+     "name": "Maya"
+    },
+    "thread": [
+     {
+      "dir": "in",
+      "text": "Text me when you're home x",
+      "at": "w3"
+     },
+     {
+      "dir": "out",
+      "text": "Will do. Long way round. Road's shut",
+      "at": "w7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "scene": "car",
+   "vo": "You look again, and the mirror is empty. Just the dark back seat, and the rain on the rear window.",
+   "clock": "1:41",
+   "params": {
+    "rain": true,
+    "wipers": true
+   }
+  },
+  {
+   "id": "s4",
+   "scene": "face",
+   "vo": "You turn the radio up. Every station is the same old song, a woman singing slowly about the river.",
+   "clock": "1:42",
+   "sfx": [
+    {
+     "cue": "static",
+     "at": "w4",
+     "gainDb": -10
+    },
+    {
+     "cue": "musicBox",
+     "at": "w12",
+     "gainDb": -14
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "car",
+   "vo": "At the bridge, a woman is standing in the road in a white dress, soaking wet, with her hand out.",
+   "clock": "1:50",
+   "clockReason": "you drive eight miles of empty lanes",
+   "params": {
+    "rain": true,
+    "wipers": true,
+    "figureRoad": true,
+    "roadAt": "w10"
+   }
+  },
+  {
+   "id": "s6",
+   "scene": "face",
+   "vo": "You brake hard. The car slides, and stops a few feet from where she was. There is nobody there.",
+   "clock": "1:50",
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w2"
+    },
+    {
+     "name": "zoomPunch",
+     "at": "w4"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "scrape",
+     "at": "w2",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "car",
+   "vo": "Then the back door opens and shuts, and the car sinks a little, the way it does when someone gets in.",
+   "clock": "1:51",
+   "params": {
+    "rain": true,
+    "mirror": true,
+    "mirrorAt": "w15"
+   },
+   "sfx": [
+    {
+     "cue": "doorOpen",
+     "at": "w4",
+     "gainDb": -6
+    },
+    {
+     "cue": "slam",
+     "at": "w7",
+     "gainDb": -7
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "car",
+   "vo": "In the mirror, she is sitting right behind you, her wet hair over her face, her hands folded in her lap.",
+   "clock": "1:51",
+   "params": {
+    "rain": true,
+    "mirror": true
+   },
+   "fx": [
+    {
+     "name": "vignettePulse",
+     "at": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "face",
+   "vo": "Water is running off her onto the seat. You can hear it. You can smell the river.",
+   "clock": "1:52",
+   "sfx": [
+    {
+     "cue": "drip",
+     "at": "w2",
+     "gainDb": -8
+    },
+    {
+     "cue": "drip",
+     "at": "w5",
+     "gainDb": -8
+    },
+    {
+     "cue": "drip",
+     "at": "w9",
+     "gainDb": -9
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "phone.lock",
+   "vo": "Your phone lights up on the dashboard. It's Maya.",
+   "clock": "1:52",
+   "phone": {
+    "notification": {
+     "from": "Maya",
+     "text": "Where are you?? Who was the woman who walked out with you?"
+    }
+   },
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "You never left with anyone. You walked to your car alone. You are sure you did.",
+   "clock": "1:53",
+   "pauseSec": 0.4,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "car",
+   "vo": "In the mirror, very slowly, the woman lifts one hand and points ahead, through the windscreen, at the river.",
+   "clock": "1:53",
+   "params": {
+    "rain": true,
+    "mirror": true,
+    "wipers": true
+   }
+  },
+  {
+   "id": "s13",
+   "scene": "face",
+   "vo": "You keep your hands on the wheel. Your knuckles are white. She is still pointing.",
+   "clock": "1:54",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "poseTo": "hunch",
+     "poseAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "black",
+   "vo": "And the steering wheel begins to turn by itself, towards the edge of the bridge.",
+   "clock": "1:54",
+   "pauseSec": 0.8,
+   "sfx": [
+    {
+     "cue": "scrape",
+     "at": "w5",
+     "gainDb": -8
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "FIGHT OR TALK?",
+  "vo": "Do you fight the wheel, or talk to her? Fight, or talk?",
+  "a": {
+   "label": "FIGHT",
+   "icon": "car",
+   "color": "blue"
+  },
+  "b": {
+   "label": "TALK",
+   "icon": "person",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out where the woman in the back seat wants to go."
+ }
+}

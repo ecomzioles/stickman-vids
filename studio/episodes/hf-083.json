@@ -1,0 +1,365 @@
+{
+ "series": {
+  "tag": "THE BABYSITTER",
+  "night": 83,
+  "unit": "14 HALE ROAD",
+  "nextTime": "6:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "vhs",
+  "kit": {
+   "grade": "vhs",
+   "captionAccent": "amber",
+   "captionEntrance": "type",
+   "ruleCard": "sticky",
+   "locationSet": "home",
+   "transitionPack": "glitch",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You grabbed her and hid.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "kitchen",
+   "vo": "You grabbed her and hid. You pulled Ellie into the pantry and held the door shut with both hands.",
+   "clock": "1:46",
+   "params": {
+    "fridgeOpen": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock",
+     "x": 0.6
+    },
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "crouchHide",
+     "face": "worried",
+     "x": 0.72
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "face",
+   "vo": "Through the gap, the back door opens. Slow bare feet on the tiles. The fridge door swinging shut.",
+   "clock": "1:47",
+   "sfx": [
+    {
+     "cue": "doorOpen",
+     "at": "w4",
+     "gainDb": -7
+    },
+    {
+     "cue": "stepTile",
+     "at": "w8",
+     "gainDb": -12
+    },
+    {
+     "cue": "stepTile",
+     "at": "w10",
+     "gainDb": -12
+    },
+    {
+     "cue": "slam",
+     "at": "w15",
+     "gainDb": -9
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "hallway",
+   "vo": "Then the footsteps go up the stairs, one at a time, towards the nursery.",
+   "clock": "1:48",
+   "chars": [
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "stand",
+     "face": "blank",
+     "x": 0.82,
+     "appearAt": "w4"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "stepWood",
+     "at": "w6",
+     "gainDb": -12
+    },
+    {
+     "cue": "stepWood",
+     "at": "w8",
+     "gainDb": -12
+    },
+    {
+     "cue": "stepWood",
+     "at": "w10",
+     "gainDb": -12
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "nursery",
+   "vo": "You leave Ellie hidden and follow. The woman is leaning over the empty crib, her hair hanging down inside it.",
+   "clock": "1:50",
+   "clockReason": "you wait until the footsteps stop",
+   "params": {
+    "her": true,
+    "herAt": "w8",
+    "cribEmpty": true,
+    "mobile": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "face",
+   "vo": "She is searching. She lifts the blanket. She is looking for a girl who is not there.",
+   "clock": "1:50",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "nursery",
+   "vo": "Then she turns her head, all the way round, and looks at you through her hair.",
+   "clock": "1:51",
+   "params": {
+    "her": true,
+    "cribEmpty": true,
+    "rocking": true,
+    "rockAt": "w2"
+   },
+   "fx": [
+    {
+     "name": "zoomPunch",
+     "at": "w8"
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "scream",
+     "at": "w11",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "scene": "black",
+   "vo": "The landing light goes out.",
+   "clock": "1:51",
+   "fx": [
+    {
+     "name": "blackout",
+     "at": "w2"
+    }
+   ],
+   "pauseSec": 0.6,
+   "rehook": true
+  },
+  {
+   "id": "s8",
+   "scene": "kitchen",
+   "vo": "You find your way back to the pantry in the dark, and hold Ellie, and you do not let go.",
+   "clock": "1:53",
+   "clockReason": "the house is silent for two minutes",
+   "params": {
+    "fridgeOpen": false
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "worried",
+     "x": 0.6
+    },
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "crouchHide",
+     "face": "asleep",
+     "x": 0.72
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "door",
+   "vo": "At three, headlights. The front door. Mr and Mrs Hale, out of breath, an old photograph in her hand.",
+   "clock": "3:00",
+   "clockReason": "you sit in the pantry with Ellie for an hour",
+   "params": {
+    "light": "cone"
+   },
+   "fx": [
+    {
+     "name": "doorOpen",
+     "at": "w5"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "phone.photo",
+   "vo": "The family who lived here in nineteen eighty. A mother with long black hair, and a little girl. The girl drowned in the bath.",
+   "clock": "3:01",
+   "params": {
+    "photo": "HALE ROAD 1980",
+    "nowTag": "THE SAME HOUSE"
+   }
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "She never left, Mrs Hale whispers. She thinks every little girl in this house is hers. We should have told you.",
+   "clock": "3:02",
+   "chars": [
+    {
+     "id": "mrshale",
+     "look": "dress",
+     "pose": "stand",
+     "face": "worried",
+     "x": 0.5,
+     "poseTo": "coverMouth",
+     "poseAt": "w10"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s12",
+   "scene": "livingroom",
+   "vo": "You all sleep downstairs with the lamp on. The television stays dark until dawn.",
+   "clock": "6:20",
+   "clockReason": "nobody sleeps much",
+   "params": {
+    "tv": "off",
+    "lampOn": true
+   },
+   "chars": [
+    {
+     "id": "ellie",
+     "look": "child",
+     "pose": "lieAsleep",
+     "face": "asleep",
+     "x": 0.5,
+     "y": 0.82
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "livingroom",
+   "vo": "At half past six, as the sun comes up, it clicks on by itself, just once.",
+   "clock": "6:30",
+   "clockReason": "the sun comes up ten minutes later",
+   "params": {
+    "tv": "on",
+    "tvHer": true,
+    "tvAt": "w9"
+   },
+   "sfx": [
+    {
+     "cue": "click",
+     "at": "w9",
+     "gainDb": -6
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "scene": "face",
+   "vo": "On the screen is a little girl with wet hair, waving goodbye. And behind her, holding her hand at last, the woman.",
+   "clock": "6:31",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "scene": "black",
+   "vo": "The screen goes black. Ellie, still asleep, waves back.",
+   "clock": "6:32",
+   "pauseSec": 0.8
+  }
+ ],
+ "poll": {
+  "question": "BABYSIT AGAIN?",
+  "vo": "Would you ever babysit at fourteen Hale Road again? Yes, or never?",
+  "a": {
+   "label": "YES",
+   "icon": "bed",
+   "color": "blue"
+  },
+  "b": {
+   "label": "NEVER",
+   "icon": "run",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who visits ward seven at three in the morning."
+ }
+}
