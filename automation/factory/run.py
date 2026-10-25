@@ -68,7 +68,7 @@ GEM = 'https://generativelanguage.googleapis.com/v1beta'
 def gem_req(key, path, body=None):
     r = urllib.request.Request(GEM + path, data=json.dumps(body).encode() if body is not None else None,
                                headers={'x-goog-api-key': key, 'Content-Type': 'application/json'}, method='POST' if body is not None else 'GET')
-    return json.load(urllib.request.urlopen(r, timeout=300))
+    return json.load(urllib.request.urlopen(r, timeout=180))
 
 
 def gem_models(key, prefer=None):
@@ -101,27 +101,33 @@ class Writer:
         say('gemini models:', ', '.join(self.models[:5]))
 
     def ask(self, system, contents, temp=0.95):
+        """Try the model that last worked first; on a busy or failed model move to the next one straight away."""
         last = None
-        for m in self.models:
-            if m in self.dead: continue
-            body = {'systemInstruction': {'parts': [{'text': system}]}, 'contents': contents,
-                    'generationConfig': {'temperature': temp, 'responseMimeType': 'application/json', 'maxOutputTokens': 32768}}
-            for attempt in range(3):
+        body = {'systemInstruction': {'parts': [{'text': system}]}, 'contents': contents,
+                'generationConfig': {'temperature': temp, 'responseMimeType': 'application/json', 'maxOutputTokens': 32768}}
+        for rnd in range(4):
+            order = ([self.good] if getattr(self, 'good', None) else []) + [m for m in self.models if m != getattr(self, 'good', None)]
+            for m in order:
+                if m in self.dead: continue
                 try:
                     d = gem_req(self.key, f'/models/{m}:generateContent', body)
                     parts = d['candidates'][0]['content'].get('parts', [])
                     text = ''.join(p.get('text', '') for p in parts if not p.get('thought'))
-                    if text.strip(): return text, m
+                    if text.strip():
+                        if m != getattr(self, 'good', None): say('gemini now using', m)
+                        self.good = m
+                        return text, m
                     last = f'{m}: empty answer ({d["candidates"][0].get("finishReason")})'
-                    break
                 except urllib.error.HTTPError as e:
-                    msg = e.read().decode()[:300]; last = f'{m}: HTTP {e.code} {msg}'
+                    msg = e.read().decode()[:300]; last = f'{m}: HTTP {e.code} {msg[:120]}'
                     if e.code in (400, 401, 403, 404) or (e.code == 429 and ('limit: 0' in msg or 'per day' in msg.lower() or 'PerDay' in msg)):
-                        self.dead.add(m); break
-                    time.sleep(20 * (attempt + 1))
+                        self.dead.add(m)
                 except Exception as e:
-                    last = f'{m}: {e}'; time.sleep(10)
-            say('gemini fallback:', last)
+                    last = f'{m}: {e}'
+                say('gemini fallback:', last)
+                if getattr(self, 'good', None) == m: self.good = None
+            if all(m in self.dead for m in self.models): break
+            time.sleep(15 * (rnd + 1))
         raise RuntimeError(f'no Gemini model answered ({last})')
 
 
