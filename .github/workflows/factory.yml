@@ -15,13 +15,30 @@ on:
         description: 'Render test only: an episode id to voice and render (nothing is uploaded)'
         required: false
         default: ''
+      prompt:
+        description: 'Generate: your own story idea (the dashboard Generate button fills this in)'
+        required: false
+        default: ''
+      characters:
+        description: 'Generate: characters to use'
+        required: false
+        default: ''
+      look:
+        description: 'Generate: colour look (auto, pine, midnight, crimson, sodium, ice, toxic, vhs, noir, dawn, storm)'
+        required: false
+        default: ''
+      request:
+        description: 'Generate: dashboard request id'
+        required: false
+        default: ''
 
 permissions:
   contents: read
   id-token: write
 
 concurrency:
-  group: factory
+  # nightly runs queue one after another; a Generate request starts straight away in its own lane
+  group: ${{ github.event.inputs.prompt != '' && format('generate-{0}', github.run_id) || 'factory' }}
   cancel-in-progress: false
 
 jobs:
@@ -66,9 +83,14 @@ jobs:
         env:
           IN_COUNT: ${{ github.event.inputs.count }}
           IN_TEST: ${{ github.event.inputs.test }}
+          FACTORY_PROMPT: ${{ github.event.inputs.prompt }}
+          FACTORY_CHARACTERS: ${{ github.event.inputs.characters }}
+          FACTORY_LOOK: ${{ github.event.inputs.look }}
+          FACTORY_REQUEST: ${{ github.event.inputs.request }}
         run: |
           ARGS=""
           if [[ "$IN_COUNT" =~ ^[0-9]{1,2}$ ]]; then ARGS="--count=$IN_COUNT --force"; fi
+          if [ -n "$FACTORY_PROMPT" ]; then ARGS="--force"; fi
           if [[ "$IN_TEST" =~ ^[a-z0-9-]{3,20}$ ]]; then ARGS="--test=$IN_TEST"; fi
           python3 -u automation/factory/run.py $ARGS
 

@@ -177,11 +177,11 @@ export function overdue(c: Collections, now: number): Video[] {
   return upcoming(c).filter(v => v.status === 'scheduled' && v.slotAt && v.slotAt < now - 15 * 60_000);
 }
 
-export interface GenRequest { id: string; idea: string; status: string; createdAt?: number; doneAt?: number; error?: string; vaultId?: string; look?: string; schedule?: boolean; stage?: string }
+export interface GenRequest { id: string; idea: string; status: string; createdAt?: number; doneAt?: number; error?: string; vaultId?: string; look?: string; schedule?: boolean; stage?: string; characters?: string }
 export function generateRequests(c: Collections): GenRequest[] {
   return requests(c).filter(r => r.type === 'generate').map(r => {
     const x = r as unknown as Record<string, any>;
-    return { id: r.id, idea: x.idea ?? '', status: r.status, createdAt: r.createdAt, doneAt: r.doneAt, error: r.error, vaultId: x.result?.vaultId ?? x.vaultId, look: x.look, schedule: x.schedule, stage: x.stage };
+    return { id: r.id, idea: x.idea ?? '', status: r.status, createdAt: r.createdAt, doneAt: r.doneAt, error: r.error, vaultId: x.result?.vaultId ?? x.vaultId, look: x.look, schedule: x.schedule, stage: x.stage, characters: x.characters };
   });
 }
 

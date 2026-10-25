@@ -105,7 +105,6 @@ export async function moveVideo(vaultId: unknown, dir: unknown): Promise<ActionR
     await writeDoc('vault', a.id, { slotAt: b.slotAt });
     await writeDoc('vault', b.id, { slotAt: a.slotAt });
     const yt = [a, b].filter((v) => v.platforms.youtube?.id);
-    if (yt.length) await writeDoc('requests', newId('req'), { type: 'reschedule_youtube', vaultIds: yt.map((v) => v.id), status: 'pending', createdAt: Date.now() }, false);
     return `Swapped with "${b.title}".`;
   });
 }
@@ -114,8 +113,11 @@ export async function moveVideo(vaultId: unknown, dir: unknown): Promise<ActionR
 
 export async function refreshStats(): Promise<ActionResult> {
   return run(async () => {
-    await writeDoc('requests', newId('req'), { type: 'sync_metrics', status: 'pending', createdAt: Date.now() }, false);
-    return `Stats refresh queued. ${pickup().replace('It goes out', 'Numbers update')}`;
+    const { runEngage } = await import('@/lib/engage');
+    const r = await runEngage(Date.now(), { forceStats: true });
+    if (r.skipped) throw new ValidationError(`Could not refresh: ${r.skipped}`);
+    const st = r.did.find((d) => d.startsWith('stats:'));
+    return st ? `Stats refreshed: ${st.replace('stats: ', '')}.` : `Could not refresh stats${r.errors[0] ? `: ${r.errors[0]}` : ''}.`;
   });
 }
 
@@ -123,8 +125,19 @@ export async function replyToComment(commentId: unknown, platform: unknown, repl
   return run(async () => {
     if (!isId(commentId) || (platform !== 'instagram' && platform !== 'youtube')) throw new ValidationError('Unknown comment');
     const body = text(reply, 'Reply', platform === 'instagram' ? 2200 : 10000);
-    await writeDoc('requests', newId('req'), { type: 'reply', commentId, platform, text: body, status: 'pending', createdAt: Date.now() }, false);
-    return `Reply queued. ${pickup().replace('It goes out', 'It is sent')}`;
+    // sent straight from the website through your Composio connection
+    const { composioKey, execute } = await import('@/lib/composio');
+    const key = await composioKey(); if (!key) throw new ValidationError('Connect Composio on the Posting page first');
+    const { data } = await loadAll();
+    const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
+    const acct = platform === 'instagram' ? ap.instagram : ap.youtube;
+    if (!acct?.accountId) throw new ValidationError(`Pick your ${platform === 'instagram' ? 'Instagram' : 'YouTube'} account on the Posting page first`);
+    const parent = String(commentId).replace(/^(instagram|youtube)_/, '');
+    const r = platform === 'instagram'
+      ? await execute(key, 'INSTAGRAM_POST_IG_COMMENT_REPLIES', acct.accountId, { ig_comment_id: parent, message: body }, acct.userId)
+      : await execute(key, 'YOUTUBE_CREATE_COMMENT_REPLY', acct.accountId, { parentId: parent, textOriginal: body }, acct.userId);
+    await writeDoc('comments', commentId, { status: 'auto_replied', reply: { text: body, at: Date.now(), id: r?.id ?? null, by: 'owner' } });
+    return 'Reply posted.';
   });
 }
 
@@ -145,7 +158,6 @@ export async function saveSlots(slots: unknown): Promise<ActionResult> {
     if (bad !== undefined) throw new ValidationError(`"${String(bad).slice(0, 8)}" is not HH:MM`);
     const unique = Array.from(new Set(slots as string[])).sort();
     await writeDoc('settings', 'main', { slotsLocal: unique });
-    await writeDoc('requests', newId('req'), { type: 'update_slots', slots: unique, status: 'pending', createdAt: Date.now() }, false);
     return `Posting times saved: ${unique.join(', ')}.`;
   });
 }
@@ -189,16 +201,51 @@ export async function requestTikTokLink(): Promise<ActionResult> {
 
 const LOOKS = ['auto', 'pine', 'midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'];
 
-export async function generateVideo(idea: unknown, look: unknown, schedule: unknown): Promise<ActionResult> {
+export async function generateVideo(idea: unknown, look: unknown, characters?: unknown): Promise<ActionResult> {
   return run(async () => {
     const body = text(idea, 'Idea', 600);
+    if (body.length < 10) throw new ValidationError('Write a bit more: at least a sentence about the story');
     if (typeof look !== 'string' || !LOOKS.includes(look)) throw new ValidationError('Pick a look');
+    const cast = typeof characters === 'string' ? characters.trim().replace(/\s+/g, ' ').slice(0, 300) : '';
+    const { githubToken, startGenerate } = await import('@/lib/github');
+    const token = await githubToken();
+    if (!token) throw new ValidationError('Add your GitHub key first (the box at the top of this page). It takes a minute and is only needed once.');
+    const { callRpc } = await import('@/lib/db');
+    const hasGemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }).catch(() => false);
+    if (!hasGemini) throw new ValidationError('Save your Gemini key on the Daily videos page first.');
     const { data } = await loadAll();
-    const open = (data as unknown as Record<string, { data: { type?: string; status?: string } }[]>).requests
-      .filter((r) => r.data.type === 'generate' && (r.data.status === 'pending' || r.data.status === 'running')).length;
-    if (open >= 3) throw new ValidationError('Three videos are already being made. Wait for one to finish.');
-    await writeDoc('requests', newId('gen'), { type: 'generate', idea: body, look, schedule: schedule === true, status: 'pending', stage: 'queued', createdAt: Date.now() }, false);
-    return `Got it. Writing starts at the next check, ${time(nextCheckAt(Date.now()))}; the video is ready about 20 minutes later.`;
+    const open = (data as unknown as Record<string, { data: { type?: string; status?: string; createdAt?: number } }[]>).requests
+      .filter((r) => r.data.type === 'generate' && (r.data.status === 'pending' || r.data.status === 'running') && Date.now() - (r.data.createdAt ?? 0) < 2 * 3600_000).length;
+    if (open >= 2) throw new ValidationError('Two videos are already being made. Wait for one to finish.');
+    const id = newId('gen');
+    await writeDoc('requests', id, { type: 'generate', idea: body, characters: cast, look, status: 'running', stage: 'starting', createdAt: Date.now(), engine: 'github' }, false);
+    try {
+      await startGenerate(token, { prompt: body, characters: cast, look: look === 'auto' ? '' : look, request: id });
+    } catch (e) {
+      await writeDoc('requests', id, { status: 'failed', stage: 'failed', error: (e as Error).message.slice(0, 200) });
+      throw new ValidationError((e as Error).message);
+    }
+    return 'Started. The story is written in about a minute, the video is ready in about 25 minutes, and Part 1 posts to Instagram by itself straight away.';
+  });
+}
+
+export async function saveGithubToken(token: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const t = text(token, 'GitHub key', 300);
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) throw new ValidationError('That does not look like a GitHub key (it starts with github_pat_)');
+    const { checkToken } = await import('@/lib/github');
+    if (!(await checkToken(t))) throw new ValidationError('GitHub refused it. Make sure it has access to stickman-vids with "Actions: Read and write".');
+    const { callRpc } = await import('@/lib/db');
+    await callRpc('night_secret_set', { p_key: 'github_token', p_value: t });
+    return 'GitHub key saved. Generate now starts videos straight away.';
+  });
+}
+
+export async function forgetGithubToken(): Promise<ActionResult> {
+  return run(async () => {
+    const { callRpc } = await import('@/lib/db');
+    await callRpc('night_secret_set', { p_key: 'github_token', p_value: '' });
+    return 'GitHub key removed.';
   });
 }
 
@@ -206,8 +253,14 @@ export async function requestRewrite(vaultId: unknown, note: unknown): Promise<A
   return run(async () => {
     if (!isId(vaultId)) throw new ValidationError('Unknown video');
     const body = text(note, 'What to change', 500);
-    await writeDoc('requests', newId('req'), { type: 'rewrite', vaultId, note: body, status: 'pending', createdAt: Date.now() }, false);
-    return `Rewrite queued. ${pickup().replace('It goes out', 'Work starts')}`;
+    const { data } = await loadAll();
+    const v = data.vault.find((d) => d.id === vaultId)?.data as any;
+    if (!v) throw new ValidationError('Unknown video');
+    // hold the old version and make a new one from the same story with your change, through the Generate engine
+    await writeDoc('vault', vaultId, { hold: true });
+    const r = await generateVideo(`${v.arcTag ?? ''}: ${v.title ?? ''}. Rewrite it with this change: ${body}`.slice(0, 600), v.style && LOOKS.includes(v.style) ? v.style : 'auto', '');
+    if (!r.ok) { await writeDoc('vault', vaultId, { hold: false }); throw new ValidationError(r.error); }
+    return 'The old version is held and a rewritten one is being made now (about 25 minutes; it posts itself when ready).';
   });
 }
 

@@ -483,7 +483,7 @@ def main():
     if test: return render_test(test)
     conf = gw('config')
     cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
-    if not cfg.get('enabled', True) and '--force' not in sys.argv:
+    if not cfg.get('enabled', True) and '--force' not in sys.argv and not os.environ.get('FACTORY_PROMPT'):
         log('turned off on the dashboard; nothing to do'); return 0
     key = conf.get('gemini') or os.environ.get('GEMINI_API_KEY')
     if not key:
@@ -493,6 +493,24 @@ def main():
     free = free_slots(cfg, vault, now)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
     stories_n = min(want // 2, len(free) // 2)
+    # a Generate request from the dashboard: one story from the owner's own prompt, Part 1 posts the moment it is ready
+    req = re.sub(r'[^A-Za-z0-9_-]', '', os.environ.get('FACTORY_REQUEST', ''))[:40]
+    prompt = os.environ.get('FACTORY_PROMPT', '').strip()[:600]
+    chars = os.environ.get('FACTORY_CHARACTERS', '').strip()[:300]
+    look = os.environ.get('FACTORY_LOOK', '').strip()
+    custom = bool(prompt)
+    def stage(st, **extra):
+        if req and not DRY:
+            try: gw('put', docs=[{'collection': 'requests', 'id': req, 'data': {'stage': st, **extra}}])
+            except Exception as e: say('stage write failed', e)
+    if custom:
+        later = [t for t in free if t > now + datetime.timedelta(minutes=70)]
+        b = later[0] if later else next_slot_after(cfg, now + datetime.timedelta(hours=2))
+        free = [now, b] + [t for t in later[1:]]
+        stories_n = 1
+        cfg['direction'] = (f"Write THIS story, it is the owner's own idea: {prompt}" + (f" Use these characters: {chars}." if chars else '')
+                            + " Keep their idea, names and characters; you choose everything else.")
+        stage('writing', status='running')
     if stories_n <= 0:
         log(f'queue is full for the next {cfg["aheadDays"]} days; nothing to make'); health(True, [], []); return 0
     say(f'{len(free)} free slots; making {stories_n} stories ({stories_n * 2} videos)')
@@ -533,7 +551,10 @@ def main():
             except Exception as e:
                 log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')
     if not stories:
+        stage('failed', status='failed', error='the story did not pass the checks; try a clearer idea')
         health(False, [], ['no story passed the checks']); return 1
+    if custom and look in ('pine', 'midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'):
+        stories[0]['kit']['grade'] = look
 
     made, errors = [], []
     for i, s in enumerate(stories):
@@ -548,15 +569,22 @@ def main():
             slot = a if j == 0 else b
             try:
                 say(f'producing {eid} for {slot:%a %d %b %H:%M}')
+                if custom: stage('rendering' if j == 0 else 'part2', vaultId=ids[0])
                 why = produce(eid)
                 if why: raise RuntimeError(why)
                 upload(eid)
-                gw('put', docs=[{'collection': 'vault', 'id': eid, 'data': vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known)}])
+                doc = vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known)
+                if custom and j == 0:
+                    ms = int(time.time() * 1000)
+                    doc.update(slotAt=ms - 1000, postNowAt=ms, requestId=req)   # the website's fast lane posts it within ~2 minutes
+                gw('put', docs=[{'collection': 'vault', 'id': eid, 'data': doc}])
+                if custom and j == 0: stage('posting', vaultId=eid)
                 made.append(eid); log(f'{eid} ready ({s["tag"]} part {j + 1}), posts {slot:%a %d %b %H:%M}')
             except Exception as e:
                 errors.append(f'{eid}: {str(e)[:300]}'); log(f'{eid} failed: {str(e)[:300]}', 'error')
                 if j == 0: break   # no Part 2 without its Part 1
-    health(not errors, made, errors, round((time.time() - t0) / 60))
+    if custom: stage('done' if made else 'failed', status='done' if made else 'failed', vaultId=ids[0] if made else None, error=errors[0][:200] if errors and not made else None, doneAt=int(time.time() * 1000))
+    if not custom: health(not errors, made, errors, round((time.time() - t0) / 60))
     say('done', made, errors)
     return 0 if made else 1
 

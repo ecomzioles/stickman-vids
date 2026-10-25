@@ -88,26 +88,29 @@ export function IdeaForm({ action }: { action: (t: string) => Promise<ActionResu
 
 const LOOK_OPTIONS: [string, string][] = [['auto', 'Let the studio choose'], ['pine', 'Pine night (forest)'], ['midnight', 'Midnight blue'], ['crimson', 'Crimson'], ['sodium', 'Sodium orange'], ['ice', 'Ice and snow'], ['toxic', 'Toxic green'], ['vhs', 'Old VHS tape'], ['noir', 'Black and white'], ['dawn', 'Grey dawn'], ['storm', 'Storm at sea']];
 
-export function GenerateForm({ action }: { action: (idea: string, look: string, schedule: boolean) => Promise<ActionResult> }) {
+export function GenerateForm({ action }: { action: (idea: string, look: string, characters: string) => Promise<ActionResult> }) {
   const [idea, setIdea] = useState('');
+  const [chars, setChars] = useState('');
   const [look, setLook] = useState('auto');
-  const [schedule, setSchedule] = useState(true);
   const { run, pending } = useAction(action);
   const router = useRouter();
   return (
-    <form className="stack" onSubmit={async (e) => { e.preventDefault(); if (await run(idea, look, schedule)) { setIdea(''); router.refresh(); } }}>
-      <label className="field">Your idea
+    <form className="stack" onSubmit={async (e) => { e.preventDefault(); if (await run(idea, look, chars)) { setIdea(''); setChars(''); router.refresh(); } }}>
+      <label className="field">Your story
         <textarea className="input textarea" value={idea} onChange={(e) => setIdea(e.target.value)} maxLength={600} rows={4}
           placeholder="e.g. A night guard at a petrol station. Something ten feet tall keeps filling up an empty car at pump six." />
+      </label>
+      <label className="field">Characters (optional)
+        <input className="input" value={chars} onChange={(e) => setChars(e.target.value)} maxLength={300}
+          placeholder="e.g. Maya, a nurse on her first night shift · Mr Hale, an old man in bed 4 · a pale woman with long black hair" />
       </label>
       <div className="gen-opts">
         <label className="field">Look
           <select className="input" value={look} onChange={(e) => setLook(e.target.value)}>{LOOK_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </label>
-        <label className="check"><input type="checkbox" checked={schedule} onChange={(e) => setSchedule(e.target.checked)} /> Post it in the next free slot</label>
       </div>
-      <div className="row-between"><span className="hint">{idea.length}/600 · one place, one creature, three rules works best</span>
-        <button className="btn btn-primary" disabled={pending || idea.trim().length < 10}>{pending ? <span className="spinner" aria-hidden /> : null}Generate video</button></div>
+      <div className="row-between"><span className="hint">{idea.length}/600 · Part 1 posts itself the moment it is ready; Part 2 takes the next free slot</span>
+        <button className="btn btn-primary" disabled={pending || idea.trim().length < 10}>{pending ? <span className="spinner" aria-hidden /> : null}Generate and post</button></div>
     </form>
   );
 }
