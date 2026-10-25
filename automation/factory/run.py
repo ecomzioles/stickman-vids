@@ -552,7 +552,8 @@ def main():
                 log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')
     if not stories:
         stage('failed', status='failed', error='the story did not pass the checks; try a clearer idea')
-        health(False, [], ['no story passed the checks']); return 1
+        if not custom: health(False, [], ['no story passed the checks'])
+        return 1
     if custom and look in ('pine', 'midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'):
         stories[0]['kit']['grade'] = look
 
