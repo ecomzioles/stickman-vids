@@ -22,8 +22,8 @@ export async function runEngage(now = Date.now(), opts: { forceStats?: boolean }
 }
 
 async function gemini(key: string, prompt: string): Promise<any> {
-  // newest flash model first; fall back down the list on quota or missing model
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+  // newest flash model first; any busy, over-quota or missing model falls through to the next
+  const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash'];
   let last = '';
   for (const m of models) {
     const res = await fetch(`${process.env.GEMINI_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com'}/v1beta/models/${m}:generateContent`, {
