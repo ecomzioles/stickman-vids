@@ -156,22 +156,31 @@ export const PollCard: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const qLines = balanceLines(q, 2, 16);
   const qSize = fitDisplay(qLines, COLUMN.w, TYPE.h2, TYPE.xl);
   const labelSize = (label: string) => fitDisplay([label.toUpperCase()], 0.345 * W - 120, TYPE.l, TYPE.m, 0.02);
-  const Pill = ({ o, s }: { o: typeof spec.a; s: number }) => (
-    <div style={{ width: 0.345 * W, height: 120, borderRadius: 60, background: o.color === 'blue' ? `linear-gradient(180deg,#4A86F0,${C.pollBlue})` : `linear-gradient(180deg,#F58A4E,${C.pollOrange})`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14,
-      transform: `translateY(${(1 - s) * 80}px) scale(${0.8 + 0.2 * s})`, opacity: Math.min(1, s * 1.5), boxShadow: `0 12px 40px ${o.color === 'blue' ? 'rgba(47,111,224,0.55)' : 'rgba(232,105,42,0.55)'}, inset 0 2px 0 rgba(255,255,255,0.3)` }}>
-      <Icon name={o.icon} size={56} />
-      <span style={{ fontFamily: FACE.display, fontSize: labelSize(o.label), letterSpacing: '0.02em', color: '#fff', paddingTop: 6 }}>{o.label.toUpperCase()}</span>
-    </div>
-  );
+  const Pill = ({ o, s, k }: { o: typeof spec.a; s: number; k: 0 | 1 }) => {
+    const col = k === 0 ? '#3BD16F' : '#FF4B3E';
+    return (
+      <div style={{ width: 0.345 * W, height: 112, borderRadius: 56, background: 'rgba(8,10,16,0.82)', border: `7px solid ${col}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12,
+        transform: `translateY(${(1 - s) * 80}px) scale(${0.8 + 0.2 * s})`, opacity: Math.min(1, s * 1.5), boxShadow: `0 0 30px ${k === 0 ? 'rgba(59,209,111,0.45)' : 'rgba(255,75,62,0.45)'}, 0 10px 0 rgba(0,0,0,0.5)` }}>
+        <Icon name={o.icon} size={48} />
+        <span style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: Math.min(46, labelSize(o.label) * 0.72), color: col, letterSpacing: '0.01em' }}>{o.label.toUpperCase()}</span>
+      </div>
+    );
+  };
   const hlIn = ez(hl, 0, 9, 0, 1, EASE.outCubic);
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: out }}>
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,7,15,0.65) 0%, rgba(5,7,15,0.15) 45%, rgba(5,7,15,0) 60%)', opacity: hlIn }} />
-      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.pollHead * H, transform: `translateY(-50%) scale(${0.9 + 0.1 * hlIn})`, opacity: hlIn, textAlign: 'center', fontFamily: FACE.display, fontSize: qSize, lineHeight: 0.95, color: '#fff', textShadow: '0 6px 24px rgba(0,0,0,0.8)' }}>
+      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.pollHead * H, transform: `translateY(-50%) scale(${0.9 + 0.1 * hlIn})`, opacity: hlIn, textAlign: 'center', fontFamily: FACE.display, fontSize: qSize, lineHeight: 0.95, color: '#fff', WebkitTextStroke: '7px #000', paintOrder: 'stroke fill', textShadow: '0 8px 0 rgba(0,0,0,0.75)' } as React.CSSProperties}>
         {qLines.map((l, i) => <div key={i}>{l}</div>)}
       </div>
+      {(() => { const c = ez(frame - Math.max(tl.poll.pillAFrame, tl.poll.pillBFrame), 4, 14, 0, 1, EASE.outCubic); const bob = 8 * Math.sin(frame / 5); return (
+        <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.pollPills * H + (qLines.length > 1 ? 40 : 0) + 150, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, opacity: c }}>
+          <div style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: TYPE.m, color: '#fff', letterSpacing: '0.04em', WebkitTextStroke: '5px #000', paintOrder: 'stroke fill' } as React.CSSProperties}>COMMENT BELOW</div>
+          <div style={{ width: 64, height: 64, borderRadius: 10, background: '#E0322B', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translateY(${bob}px)`, fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: 44, color: '#fff' }}>↓</div>
+        </div>
+      ); })()}
       <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.pollPills * H + (qLines.length > 1 ? 40 : 0), display: 'flex', justifyContent: 'center', gap: 0.04 * W }}>
-        <Pill o={spec.a} s={a} /><Pill o={spec.b} s={b} />
+        <Pill o={spec.a} s={a} k={0} /><Pill o={spec.b} s={b} k={1} />
       </div>
     </div>
   );
@@ -189,19 +198,21 @@ export const TeaserCard: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const n = tl.teaser.nextNight;
   const done = tl.teaser.complete;
   const track = ez(local, 6, 26, 0.3, 0.02, EASE.outCubic);
-  const head = done ? 'THE END' : `NIGHT ${n}`;
+  const nextPart = (tl.series.part ?? 1) + 1;
+  const head = done ? 'THE END' : tl.series.arc === 'continues' || tl.series.part === 1 ? `PART ${nextPart}` : `NIGHT ${n}`;
+  const RED = '#FF3B30';
   const brand = item(26);
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <div style={{ position: 'absolute', inset: 0, background: BRAND.navy, opacity: dim }} />
-      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.335 * H, textAlign: 'center', fontFamily: FACE.ui, fontWeight: 500, fontSize: TYPE.m, letterSpacing: '0.3em', color: '#E6E8F0', whiteSpace: 'nowrap', ...item(0) }}>{done ? `${tl.teaser.tag} · COMPLETE` : `FROM: ${tl.teaser.tag}`}</div>
-      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.44 * H, transform: `translateY(-50%) ${item(6).transform}`, opacity: item(6).opacity, textAlign: 'center', fontFamily: FACE.display, fontSize: TYPE.mega, letterSpacing: `${track}em`, lineHeight: 1, color: look.teaser, whiteSpace: 'nowrap', textShadow: `0 0 24px rgba(${look.teaserGlow},${0.7 * breathe}), 0 0 70px rgba(${look.teaserGlow},${0.35 * breathe})` }}>{head}</div>
+      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.335 * H, textAlign: 'center', fontFamily: FACE.display, fontSize: TYPE.xxl, letterSpacing: '0.01em', color: '#FFFFFF', whiteSpace: 'nowrap', ...item(0) }}>{String(tl.series.title || tl.teaser.tag).toUpperCase()}{done ? ' · THE END' : ''}</div>
+      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.44 * H, transform: `translateY(-50%) ${item(6).transform}`, opacity: item(6).opacity, textAlign: 'center', fontFamily: FACE.display, fontSize: TYPE.mega, letterSpacing: `${track}em`, lineHeight: 1, color: RED, whiteSpace: 'nowrap', textShadow: `0 0 24px rgba(255,59,48,${0.7 * breathe}), 0 0 70px rgba(255,59,48,${0.35 * breathe})` }}>{head}</div>
       <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.515 * H, textAlign: 'center', fontFamily: FACE.ui, fontWeight: 500, fontSize: TYPE.s, letterSpacing: '0.2em', color: '#D9DCE8', ...item(12) }}>{done ? 'A NEW STORY STARTS TOMORROW' : tl.teaser.nextTime}</div>
       <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.555 * H, display: 'flex', justifyContent: 'center', ...item(18) }}>
-        <div style={{ border: `2px solid ${BRAND.paper}`, borderRadius: 999, padding: '16px 44px 10px', fontFamily: FACE.display, fontSize: TYPE.m, letterSpacing: '0.12em', color: BRAND.paper }}>{done ? 'FOLLOW FOR THE NEXT ONE' : `FOLLOW FOR NIGHT ${n}`}</div>
+        <div style={{ border: `5px solid ${RED}`, borderRadius: 999, padding: '14px 40px 12px', fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: TYPE.m - 4, letterSpacing: '0.04em', color: '#FFFFFF', background: 'rgba(0,0,0,0.4)' }}>{done ? 'FOLLOW FOR THE NEXT ONE' : `FOLLOW FOR ${head}`}</div>
       </div>
       {/* end-card variant of the brand mark */}
-      <div data-endcard="1" style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.665 * H, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, ...brand }}>
+      <div data-endcard="1" style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.725 * H, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, ...brand }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: FACE.display, fontSize: TYPE.xl, letterSpacing: `${0.1 + 0.08 * (1 - EASE.outCubic(clamp01((local - 26) / 20)))}em`, color: BRAND.paper }}>
           <span style={{ width: 22, height: 22, background: BRAND.amber, transform: 'rotate(45deg)', boxShadow: `0 0 ${18 * breathe}px rgba(246,169,74,0.7)` }} />{BRAND.name}
         </div>
