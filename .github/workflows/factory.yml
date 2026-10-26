@@ -31,6 +31,10 @@ on:
         description: 'Generate: dashboard request id'
         required: false
         default: ''
+      machines:
+        description: 'Big batch: split it over this many machines at once (1-10; each makes about 10 videos)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -43,7 +47,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      n: ${{ steps.p.outputs.n }}
+    steps:
+      - id: p
+        env:
+          IN_MACHINES: ${{ github.event.inputs.machines }}
+        run: |
+          N=1
+          if [[ "$IN_MACHINES" =~ ^([1-9]|10)$ ]]; then N=$IN_MACHINES; fi
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "shards=[$(seq -s, 0 $((N-1)))]" >> "$GITHUB_OUTPUT"
+
   make:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -89,9 +113,11 @@ jobs:
           FACTORY_CHARACTERS: ${{ github.event.inputs.characters }}
           FACTORY_LOOK: ${{ github.event.inputs.look }}
           FACTORY_REQUEST: ${{ github.event.inputs.request }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.n }}
         run: |
           ARGS=""
-          if [[ "$IN_COUNT" =~ ^[0-9]{1,2}$ ]]; then ARGS="--count=$IN_COUNT --force"; fi
+          if [[ "$IN_COUNT" =~ ^[0-9]{1,3}$ ]]; then ARGS="--count=$IN_COUNT --force"; fi
           if [ -n "$FACTORY_PROMPT" ]; then ARGS="--force"; fi
           if [[ "$IN_TEST" =~ ^[a-z0-9-]{3,20}$ ]]; then ARGS="--test=$IN_TEST"; fi
           python3 -u automation/factory/run.py $ARGS
@@ -100,11 +126,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: factory-logs
+          name: factory-logs-${{ matrix.shard }}
           path: |
             studio/out/*.log
             studio/out/*/contact.png
             studio/out/v3-*/post.mp4
+            studio/out/v3-*/contact.png
             studio/episodes/hf-*.json
           retention-days: 7
           if-no-files-found: ignore

@@ -11,6 +11,8 @@ const RULES: Rule[] = [
   { re: /^(knock|knocks|knocked|knocking)$/, sfx: 'knock', gainDb: -4, fx: 'zoomPunch' },
   { re: /^(bang|bangs|banged|banging|slam|slams|slammed|slamming)$/, sfx: 'slam', gainDb: -4, fx: 'shake' },
   { re: /^(creak|creaks|creaked|creaking|creaky)$/, sfx: 'creak', gainDb: -6 },
+  { re: /^(scream|screams|screamed|screaming|shriek|shrieked|shrieking|shrieks)$/, sfx: 'screamGirl', gainDb: -6, fx: 'flashRed', needs: /\b(she|her|girl|girls|woman|sister|mother|mum|mom|daughter|lady|wife)\b/ },
+  { re: /^(scream|screams|screamed|screaming|yell|yells|yelled|shout|shouted)$/, sfx: 'screamMan', gainDb: -6, fx: 'flashRed', needs: /\b(he|him|his|man|boy|brother|father|dad|son|guy)\b/ },
   { re: /^(scream|screams|screamed|screaming|shriek|shrieked|shrieking|shrieks)$/, sfx: 'scream', gainDb: -6, fx: 'flashRed' },
   { re: /^(whisper|whispers|whispered|whispering)$/, sfx: 'whisper', gainDb: -8 },
   { re: /^(rings|rang|ringing)$/, sfx: 'phoneRing', gainDb: -8, needs: /\b(phone|call|calls|called|line|desk|landline)\b/ },

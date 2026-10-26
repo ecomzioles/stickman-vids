@@ -17,21 +17,48 @@ def ensure_models():
             subprocess.run(['curl', '-sSL', '-o', p, BASE + f], check=True)
 
 BREAK = re.compile(r'<break time="([\d.]+)s"\s*/>')
+VOICE_TAG = re.compile(r'<voice name="(\w+)">(.*?)</voice>', re.S)
+# character voices (Kokoro v1.0): name -> (voice, speed, pitch factor; < 1 = deeper)
+CAST = {
+    'girl': ('af_sky', 1.0, 1.0), 'woman': ('af_sarah', 0.95, 1.0), 'man': ('am_adam', 0.95, 1.0),
+    'oldman': ('bm_george', 0.85, 1.0), 'oldwoman': ('bf_emma', 0.85, 1.0), 'child': ('af_nicole', 1.05, 1.0),
+    'monster': ('am_onyx', 0.82, 0.78),
+}
+
+def _say(k, seg, voice, speed):
+    try: return k.create(seg, voice=voice, speed=speed, lang='en-us')
+    except Exception as e:
+        print('  voice', voice, 'failed, using the narrator:', str(e)[:80], flush=True)
+        return k.create(seg, voice=VOICE, speed=SPEED, lang='en-us')
+
+def _pitch(a, sr, factor):
+    """deeper voice: resample so it plays slower and lower (a monster)"""
+    import numpy as np
+    if abs(factor - 1) < 1e-3: return a
+    n = int(len(a) / factor)
+    return np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
 
 def speak(k, text):
     """Kokoro does not read SSML: split on <break time="Xs" /> tags and put real silence there
-    (otherwise it says "break time equals zero point eight s" out loud)."""
+    (otherwise it says "break time equals zero point eight s" out loud), and switch voice inside
+    <voice name="girl">...</voice> for lines spoken by a character."""
     import numpy as np
-    parts, pos, sr = [], 0, 24000
-    chunks = []
-    for m in BREAK.finditer(text):
-        chunks.append((text[pos:m.start()], float(m.group(1)))); pos = m.end()
-    chunks.append((text[pos:], 0.0))
-    for seg, pause in chunks:
-        seg = re.sub(r'<[^>]+>', ' ', seg).strip()
-        if seg:
-            a, sr = k.create(seg, voice=VOICE, speed=SPEED, lang='en-us'); parts.append(a)
-        if pause > 0: parts.append(np.zeros(int(pause * sr), dtype=np.float32))
+    parts, sr = [], 24000
+    runs, pos = [], 0
+    for m in VOICE_TAG.finditer(text):
+        runs.append((text[pos:m.start()], None)); runs.append((m.group(2), m.group(1))); pos = m.end()
+    runs.append((text[pos:], None))
+    for chunk_text, who in runs:
+        voice, speed, pitch = CAST.get(who, (VOICE, SPEED, 1.0)) if who else (VOICE, SPEED, 1.0)
+        chunks, p0 = [], 0
+        for m in BREAK.finditer(chunk_text):
+            chunks.append((chunk_text[p0:m.start()], float(m.group(1)))); p0 = m.end()
+        chunks.append((chunk_text[p0:], 0.0))
+        for seg, pause in chunks:
+            seg = re.sub(r'<[^>]+>', ' ', seg).strip()
+            if seg:
+                a, sr = _say(k, seg, voice, speed); parts.append(_pitch(a, sr, pitch))
+            if pause > 0: parts.append(np.zeros(int(pause * sr), dtype=np.float32))
     return np.concatenate(parts), sr
 
 def main(eps):

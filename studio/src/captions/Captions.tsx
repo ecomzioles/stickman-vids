@@ -47,6 +47,10 @@ export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const active = activeToken(chunk, frame);
   const words = chunk.tokens.map(t => t.text.toUpperCase());
   const key = keywordIndex(words);
+  // a line spoken by a character (not the narrator) reads in orange, like a quote
+  const sv = (tl.scenes.find(x => x.id === chunk.sceneId)?.spec as { voice?: string } | undefined)?.voice;
+  const quote = !!sv && sv !== 'narrator';
+  const base = quote ? '#FFA53A' : C.white;
   const size = captionSize(words.join(' '));
   const local = frame - chunk.fromFrame;
   const hasNext = tl.chunks.some(c => c.fromFrame === chunk.toFrame);
@@ -64,7 +68,7 @@ export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
         const wl = frame - chunk.tokens[i].startFrame;
         const lift = on && wl >= 0 && wl < 6 ? -0.07 * size * Math.sin((wl / 6) * Math.PI) : 0;
         return (
-          <span key={i} style={{ display: 'inline-block', flexShrink: 0, color: i === key ? accent : C.white, transform: `translateY(${lift}px)` }}>{w}</span>
+          <span key={i} style={{ display: 'inline-block', flexShrink: 0, color: i === key ? (quote ? C.white : accent) : base, transform: `translateY(${lift}px)` }}>{w}</span>
         );
       })}
     </div>

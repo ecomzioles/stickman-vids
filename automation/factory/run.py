@@ -327,6 +327,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, ban
             f"- Story shape: {structure}.\n"
             f"- Hook style for Part 1's first sentence: {hook}. Make it fresh, not a copy of the example.\n"
             f"- Do NOT use these kit grades (used by the last stories): {', '.join(avoid_grades) or 'none'}. Pick a bed and sting that fit the setting.\n"
+            "- Other voices: when a character speaks, give them their own short scene (vo = only their words, max 12 words, no quote marks) with voice girl, woman, man, oldman, oldwoman, child or monster; the narrator tells the rest. Use 1-3 such lines per part, they make it feel alive.\n"
             "- Make it easy to follow: short simple sentences, one event per line, always clear who is where and what just happened; name the place early; no vague lines. Part 2 must make sense to someone who only half remembers Part 1.\n"
             "- Add life when it fits the story (most stories, not every scene): other people and named side characters, animals (extras dog, cat, crows), a crowd (crowd kind zombies, people, shadows or police, moving toward / across / still), vehicles (extras policeCar, ambulance, fireTruck, car) and coloured light (lights police, fire, alarm, neon); characters can look zombie, alien or police (chars[].look). Use them in wide scenes, never in face or phone scenes.\n"
             "- Picture what is said: every scene shows exactly the place, people and action its vo describes, at that moment (vo says the phone rings = a phone scene; vo says she is at the window = the window scene with her in it). Never a scene that does not match its words. Every sound the narrator mentions also gets a matching sfx cue anchored on that word (creak, knock, scream, whisper, drip, static, glassBreak, thump...), and the scary words get an fx on the same anchor (shake, zoomPunch, flashRed, lightFlicker, glitch). Use the face scene for every strong reaction.\n"
@@ -547,8 +548,10 @@ def main():
         log('no Gemini key yet (add it on the dashboard Posting page)', 'warn'); health(False, [], ['no Gemini key']); return 1
     vault = conf.get('vault', [])
     now = datetime.datetime.now(LON)
-    free = free_slots(cfg, vault, now)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
+    # a big batch looks further ahead so every video gets its own posting slot
+    if '--count=' in ' '.join(sys.argv): cfg['aheadDays'] = max(cfg['aheadDays'], -(-want // len(cfg['slotsLocal'])) + 2)
+    free = free_slots(cfg, vault, now)
     stories_n = min(want // 2, len(free) // 2)
     if not os.environ.get('FACTORY_PROMPT') and '--count=' not in ' '.join(sys.argv):
         allowed, used = budget_videos(want)
@@ -580,6 +583,11 @@ def main():
     nights = [int(v['night']) for v in vault if isinstance(v.get('night'), (int, float))]
     ids_used = {v['id'] for v in vault}
     night = max(nights + [101]) + 1
+    # parallel batch: machine SHARD of SHARDS makes stories SHARD, SHARD+SHARDS, ... (own slots and episode numbers)
+    shard, shards = int(os.environ.get('SHARD', '0') or 0), max(1, int(os.environ.get('SHARDS', '1') or 1))
+    mine = [g for g in range(stories_n) if g % shards == shard] if not custom else list(range(stories_n))
+    if shards > 1: say(f'shard {shard + 1} of {shards}: stories {[g + 1 for g in mine]} of {stories_n}')
+    stories_n = len(mine)
     while f'hf-{night:03d}' in ids_used or f'hf-{night + 1:03d}' in ids_used: night += 1
 
     avoid = sorted({str(v.get('arcTag')) for v in vault if v.get('arcTag')} | {str(v.get('title')) for v in vault if v.get('title') and v.get('part') == 1})
@@ -591,7 +599,7 @@ def main():
             if m.get(f): recent[k].append(m[f])
     w = Writer(key, cfg.get('model'))
     # story ideas from viewers' comments and DMs and from the Ideas page: tonight's stories are built on the best ones
-    idea_q = [] if custom else sorted(conf.get('ideas') or [], key=lambda x: (-int(x.get('likes') or 0), x.get('createdAt') or 0))[:stories_n]
+    idea_q = [] if custom else sorted(conf.get('ideas') or [], key=lambda x: (-int(x.get('likes') or 0), x.get('createdAt') or 0))[shard::shards][:stories_n]
     if idea_q: say('ideas tonight:', ' | '.join(x['text'][:60] for x in idea_q))
     sysp = system_prompt()
 
@@ -633,12 +641,12 @@ def main():
             stories[0]['kit']['grade'] = look
 
         for i, s in enumerate(stories):
-            a, b = free[2 * i], free[2 * i + 1]
-            c = free[2 * i + 2] if 2 * i + 2 < len(free) else next_slot_after(cfg, b)
-            known = i + 1 < len(stories)
+            g = mine[i] if i < len(mine) else i
+            a, b = free[2 * g], free[2 * g + 1]
+            c = free[2 * g + 2] if 2 * g + 2 < len(free) else next_slot_after(cfg, b)
+            known = shards == 1 and i + 1 < len(stories)
             nxt = stories[i + 1]['tease'] if known else 'what the next story is'
-            ids = build_eps(s, (a, b, c, nxt), night)
-            night += 2
+            ids = build_eps(s, (a, b, c, nxt), night + 2 * g + (100 if round_ else 0))
             if DRY: made += ids; continue
             for j, eid in enumerate(ids):
                 slot = a if j == 0 else b

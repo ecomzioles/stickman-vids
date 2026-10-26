@@ -12,9 +12,9 @@ type R = () => number;
 export const FOLEY_CUES = ['knock', 'doorOpen', 'doorClose', 'deadbolt', 'stepTile', 'stepWood', 'stepConcrete', 'ding', 'cableHum', 'buzz',
   'switch', 'vibrate', 'notify', 'sent', 'typing', 'breath', 'fabric', 'thump', 'heartbeat', 'whisper', 'wind', 'glassTap', 'keyLock',
   'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil',
-  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell', 'siren', 'bark', 'moan', 'caw', 'carPass'] as const;
+  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell', 'siren', 'bark', 'moan', 'caw', 'carPass', 'screamGirl', 'screamMan'] as const;
 export type FoleyCue = typeof FOLEY_CUES[number];
-export const VARIANTS: Partial<Record<FoleyCue, number>> = { bark: 4, moan: 4, caw: 3, waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, creak: 8, scream: 4, drip: 8, musicBox: 3, glassBreak: 4, scrape: 4, slam: 4, bell: 2, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
+export const VARIANTS: Partial<Record<FoleyCue, number>> = { screamGirl: 4, screamMan: 4, bark: 4, moan: 4, caw: 3, waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, creak: 8, scream: 4, drip: 8, musicBox: 3, glassBreak: 4, scrape: 4, slam: 4, bell: 2, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
 export const IMPACTS = new Set<string>(['stomp', 'branch', 'ironStep', 'knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click', 'slam', 'glassBreak']);
 export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea', 'forest', 'house', 'hospital', 'church'] as const;
 
@@ -223,10 +223,10 @@ function creak(r: R): Buf {
   while (t < d) { const k = t / d; addInto(x, burst(r, 3, uni(r, 500, 900), 3), secs(t), Math.sin(Math.PI * k) * uni(r, 0.6, 1)); t += 1 / (f0 + (f1 - f0) * k + 8 * Math.sin(k * 20)); }
   return lp(bp(x, uni(r, 600, 1000), 1.4), 3000);
 }
-function scream(r: R): Buf {
-  // a woman's scream far down a corridor: a bright harmonic voice through two formants, gliding up then cracking down
+function scream(r: R, lo = 620, hi = 760): Buf {
+  // a scream far down a corridor: a bright harmonic voice through two formants, gliding up then cracking down
   const d = uni(r, 1.4, 2.0), n = secs(d), x = new Float32Array(n);
-  const base = uni(r, 620, 760); let ph = 0;
+  const base = uni(r, lo, hi); let ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i / SR, k = t / d;
     const f = base * (1 + 0.35 * Math.min(1, k * 3) - 0.45 * Math.max(0, k - 0.6)) * (1 + 0.025 * Math.sin(2 * Math.PI * 6.5 * t));
@@ -302,7 +302,7 @@ export function renderCue(cue: string, variant: number): Buf {
     crackle: () => crackle(r), snowStep: () => snowStep(r), pencil: () => pencil(r),
     creak: () => creak(r), scream: () => scream(r), drip: () => drip(r), musicBox: () => musicBox(r, variant), phoneRing: () => phoneRing(r),
     glassBreak: () => glassBreak(r), scrape: () => scrape(r), static: () => staticHiss(r), beep: () => beep(), flatline: () => flatline(), slam: () => slam(r), bell: () => bell(r),
-    siren: () => siren(r), bark: () => bark(r), moan: () => moan(r), caw: () => caw(r), carPass: () => carPass(r),
+    screamGirl: () => scream(r, 880, 1080), screamMan: () => scream(r, 250, 330), siren: () => siren(r), bark: () => bark(r), moan: () => moan(r), caw: () => caw(r), carPass: () => carPass(r),
   };
   const f = map[cue] ?? map.click;
   return normalizePeak(f(), -6);

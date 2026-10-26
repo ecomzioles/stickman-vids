@@ -47,7 +47,9 @@ export function voiceStageHash(take: string, lock: VoiceLock): string {
 
 export function scriptFor(ep: EpisodeInput) {
   const blocks = narrationBlocks(ep);
-  const ttsText = blocks.map(b => b.parsed.ttsText).join(' ');
+  // a scene spoken by another character is wrapped in a voice tag; the Kokoro step switches voice for it
+  const voiceOf = new Map(ep.scenes.map(sc => [sc.id, (sc as { voice?: string }).voice]));
+  const ttsText = blocks.map(b => { const v = voiceOf.get(b.id); return v && v !== 'narrator' ? `<voice name="${v}">${b.parsed.ttsText}</voice>` : b.parsed.ttsText; }).join(' ');
   const spoken = blocks.flatMap(b => b.parsed.spoken);
   return { blocks, ttsText, spoken };
 }
@@ -101,7 +103,7 @@ export async function voiceStage(ctx: StageCtx, ep: EpisodeInput, o: { placehold
     const pre = lock.master.preRollSec;
     let synth: SynthResult;
     if (o.placeholder) {
-      const f = fakeSynth(ttsText);
+      const f = fakeSynth(ttsText.replace(/<\/?voice[^>]*>/g, ''));
       synth = { audio: f.wav, ext: 'wav', words: f.words, source: 'provider', requests: 0 };
     } else synth = await providerFor(lock).synth(ttsText, lock, { outDir: ctx.outDir, hash });
     const rawFile = path.join(vdir, `raw.${synth.ext}`);

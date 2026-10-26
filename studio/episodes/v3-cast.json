@@ -29,7 +29,7 @@
    "id": "c1",
    "scene": "street",
    "vo": "Sirens everywhere. The police are here, and so are they.",
-   "clock": "1:21",
+   "clock": "1:20",
    "extras": [
     "policeCar"
    ],
@@ -50,7 +50,7 @@
    "id": "c2",
    "scene": "woods",
    "vo": "A dog barks somewhere in the trees. Crows lift off all at once.",
-   "clock": "1:22",
+   "clock": "1:21",
    "extras": [
     "dog",
     "crows"
@@ -67,7 +67,7 @@
    "id": "c3",
    "scene": "hallway",
    "vo": "The officer walks in. Behind him, something shuffles.",
-   "clock": "1:23",
+   "clock": "1:22",
    "chars": [
     {
      "id": "cop",
@@ -82,6 +82,20 @@
      "look": "zombie",
      "x": 0.7,
      "facing": "left"
+    }
+   ]
+  },
+  {
+   "id": "c3b",
+   "scene": "hallway",
+   "vo": "Help me! Please, open the door!",
+   "clock": "1:23",
+   "voice": "girl",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "reachForward",
+     "face": "shock"
     }
    ]
   },
@@ -126,10 +140,24 @@
    ]
   },
   {
+   "id": "c5b",
+   "scene": "kitchen",
+   "vo": "I can hear you breathing.",
+   "clock": "1:26",
+   "voice": "monster",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "coverMouth",
+     "face": "shock"
+    }
+   ]
+  },
+  {
    "id": "c6",
    "scene": "street",
    "vo": "Then the fire truck arrives, and the street fills with shadows.",
-   "clock": "1:26",
+   "clock": "1:27",
    "extras": [
     "fireTruck"
    ],

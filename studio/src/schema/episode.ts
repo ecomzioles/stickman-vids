@@ -55,6 +55,8 @@ export const SceneSchema = z.object({
   knock: z.array(z.union([txt(12), z.object({ text: txt(12), at: anchor.optional(), side: z.enum(['behind', 'close']).optional(), cause: z.string().max(140).optional() }).strict()])).min(1).max(4).optional(),
   /** mid-roll re-hook: this scene restarts attention (new rule, sound cut, clock jump line) */
   rehook: z.boolean().optional(),
+  /** who speaks this scene's vo: the narrator (default) or a character voice; character lines get orange captions */
+  voice: z.enum(['narrator', 'girl', 'woman', 'man', 'oldman', 'oldwoman', 'child', 'monster']).optional(),
   /** extra life in a wide shot: a crowd, vehicles, animals, a coloured light wash */
   crowd: z.object({ kind: z.enum(['zombies', 'people', 'shadows', 'police']), count: z.number().int().min(3).max(14).optional(), moving: z.enum(['toward', 'across', 'still']).optional(), at: anchor.optional() }).strict().optional(),
   extras: z.array(z.enum(['policeCar', 'ambulance', 'fireTruck', 'car', 'dog', 'cat', 'crows'])).max(3).optional(),
