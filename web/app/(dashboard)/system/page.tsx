@@ -50,12 +50,12 @@ export default async function SystemPage() {
           <div className="card-head"><h2>Video storage</h2><span className="chip">{store ? `${store.files} files` : '—'}</span></div>
           <div className="kpi-value">{store ? `${(store.bytes / 1024 ** 2).toFixed(0)} MB` : '—'}<span className="muted small"> of 1,024 MB</span></div>
           <div className="meter"><span className={pct > 85 ? 'warn' : ''} style={{ width: `${pct}%` }} /></div>
-          <p className="muted small">Each video is about 6 MB. Files are deleted automatically once a video is live on every platform.</p>
+          <p className="muted small">{store && store.files ? `Videos average about ${(store.bytes / 1024 ** 2 / Math.max(1, store.files / 2)).toFixed(1)} MB each.` : ''} Files are deleted automatically once a video is live on every platform.{pct > 85 ? ' Storage is nearly full, so the video maker pauses until the queue drains.' : ''}</p>
         </section>
         <section className="card">
           <div className="card-head"><h2>Queue</h2><span className={`chip ${queued >= 6 ? 'chip-scheduled' : 'chip-held'}`}>{queued} waiting</span></div>
           <div className="kpi-value">{queued}<span className="muted small"> videos scheduled</span></div>
-          <p className="muted small">The video maker keeps about 3 days of slots filled. Fewer than 3 waiting raises an alert.</p>
+          <p className="muted small">The video maker tops this up nightly, looking at most 14 days ahead. It pauses at 60 scheduled videos so storage can never overflow{queued >= 60 ? ' (paused now, it resumes as the queue drains)' : ''}. Fewer than 3 waiting raises an alert.</p>
           <p className="hint">Checked {time(now)}</p>
         </section>
       </div>
