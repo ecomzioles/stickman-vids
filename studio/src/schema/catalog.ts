@@ -56,7 +56,7 @@ export const FACES = ['neutral', 'calm', 'worried', 'shock', 'asleep', 'scream',
 export const ICONS = ['phone', 'door', 'person', 'fist', 'stairs', 'elevator', 'key', 'light', 'eye', 'car', 'mirror', 'bed', 'moon', 'hand', 'closet', 'run', 'hide'] as const;
 export const FX_NAMES = ['lightOn', 'lightOff', 'lightCascade', 'shake', 'doorOpen', 'handDraw', 'dipToBlack', 'flashRed', 'fogIn', 'bloom', 'sepia', 'coldWhite', 'flash', 'vignettePulse', 'glitch', 'lightFlicker', 'zoomPunch', 'blackout', 'rain', 'dust', 'crossfade', 'lightning'] as const;
 export const SFX_CUE_NAMES = ['knock', 'ding', 'buzz', 'whoosh', 'thump', 'drone', 'notify', 'sent', 'riser', 'heartbeat', 'click', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'glassTap', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil',
-  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell', 'doorOpen', 'deadbolt', 'whisper', 'breath', 'stepWood', 'stepTile', 'stepConcrete', 'sting', 'wind', 'fabric'] as const;
+  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell', 'doorOpen', 'deadbolt', 'whisper', 'breath', 'stepWood', 'stepTile', 'stepConcrete', 'sting', 'wind', 'fabric', 'siren', 'bark', 'moan', 'caw', 'carPass'] as const;
 export const CAM_NAMES = ['static', 'slowPush', 'pushIn', 'pullOut', 'panLeft', 'panRight', 'creep'] as const;
 
 const b = z.boolean().optional();

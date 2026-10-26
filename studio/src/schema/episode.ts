@@ -23,7 +23,7 @@ export const CharSchema = z.object({
   prop: z.enum(['phone', 'bandage', 'none']).optional(),
   anim: z.enum(['walk', 'run', 'none']).optional(),
   /** how this character looks (the protagonist defaults to the style kit's look) */
-  look: z.enum(['hoodie', 'hair', 'tall', 'child', 'elder', 'coat', 'dress', 'pale']).optional(),
+  look: z.enum(['hoodie', 'hair', 'tall', 'child', 'elder', 'coat', 'dress', 'pale', 'zombie', 'alien', 'police']).optional(),
   /** the character is not there until this anchor (flickers in), or leaves at vanishAt */
   appearAt: anchor.optional(),
   vanishAt: anchor.optional(),
@@ -55,6 +55,10 @@ export const SceneSchema = z.object({
   knock: z.array(z.union([txt(12), z.object({ text: txt(12), at: anchor.optional(), side: z.enum(['behind', 'close']).optional(), cause: z.string().max(140).optional() }).strict()])).min(1).max(4).optional(),
   /** mid-roll re-hook: this scene restarts attention (new rule, sound cut, clock jump line) */
   rehook: z.boolean().optional(),
+  /** extra life in a wide shot: a crowd, vehicles, animals, a coloured light wash */
+  crowd: z.object({ kind: z.enum(['zombies', 'people', 'shadows', 'police']), count: z.number().int().min(3).max(14).optional(), moving: z.enum(['toward', 'across', 'still']).optional(), at: anchor.optional() }).strict().optional(),
+  extras: z.array(z.enum(['policeCar', 'ambulance', 'fireTruck', 'car', 'dog', 'cat', 'crows'])).max(3).optional(),
+  lights: z.enum(['police', 'fire', 'alarm', 'neon']).optional(),
   /** rule numbers this scene pays off (obeyed, broken, or turned against the protagonist) */
   payoff: z.array(z.number().int().min(1).max(5)).max(5).optional(),
   /** acoustic space for SFX placement; defaults by scene kind */

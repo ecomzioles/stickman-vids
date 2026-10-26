@@ -18,6 +18,7 @@ import { resolveStyle, mapTransition } from './ui/style.ts';
 import { rehookAt } from './ui/hook.ts';
 import { hashNoise, EASE } from './motion/motion.ts';
 import { beatAt } from './motion/beats.ts';
+import { SceneExtras, LightWash } from './scenes/Extras.tsx';
 
 export interface EpisodeProps { timeline: Timeline; debug?: boolean; placeholderVoice?: boolean; [k: string]: unknown }
 
@@ -43,8 +44,10 @@ const SceneLayer: React.FC<{ tl: Timeline; sc: TimelineScene; frame: number; bac
       <BeatFrame tl={tl} sc={sc} frame={frame} off={!!backdrop}>
         <Camera name={sc.cam} local={camLocal} dur={camDur} shakeFrames={shakeFramesFor(ctx)} seed={hashStr(sc.id)} extraScale={zoomPunchAt(ctx)} handheld={look.handheld}>
           <Comp ctx={ctx} />
+          <SceneExtras ctx={ctx} />
         </Camera>
       </BeatFrame>
+      <LightWash ctx={ctx} />
       <FxLayer ctx={ctx} />
       <Vignette strength={Math.min(0.95, vignetteFor(sc.scene, tension) * look.vignette)} />
     </AbsoluteFill>

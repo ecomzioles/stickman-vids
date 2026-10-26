@@ -2,7 +2,7 @@ import React from 'react';
 import { skeleton, LIMB_W, TORSO_W, type Pose, type V2 } from './rig.ts';
 import { C } from '../design/tokens.ts';
 
-export type Face = 'neutral' | 'calm' | 'worried' | 'shock' | 'asleep' | 'scream' | 'smile' | 'doppel' | 'blank';
+export type Face = 'neutral' | 'calm' | 'worried' | 'shock' | 'asleep' | 'scream' | 'smile' | 'doppel' | 'blank' | 'zombie' | 'alien';
 
 export interface StickmanProps {
   pose: Pose; size: number; cx: number; cy: number; facing?: 1 | -1; face?: Face; tint?: 'grey' | 'red';
@@ -17,8 +17,8 @@ export interface StickmanProps {
   limbScale?: number;
 }
 
-export type CharacterVariant = 'hoodie' | 'hair' | 'tall' | 'child' | 'elder' | 'coat' | 'dress' | 'pale';
-export const VARIANT_HEIGHT: Record<CharacterVariant, number> = { hoodie: 1, hair: 1, tall: 1.12, child: 0.66, elder: 0.95, coat: 1.04, dress: 0.98, pale: 1.1 };
+export type CharacterVariant = 'hoodie' | 'hair' | 'tall' | 'child' | 'elder' | 'coat' | 'dress' | 'pale' | 'zombie' | 'alien' | 'police';
+export const VARIANT_HEIGHT: Record<CharacterVariant, number> = { hoodie: 1, hair: 1, tall: 1.12, child: 0.66, elder: 0.95, coat: 1.04, dress: 0.98, pale: 1.1, zombie: 1, alien: 0.9, police: 1.03 };
 /** looks that wear long hair (drawn over the crown, hanging behind the shoulders) */
 const LONG_HAIR = new Set<CharacterVariant>(['dress', 'pale']);
 const HOOD = '#3E5C8A', HOOD_SHADE = '#2C4468', HAIR = '#3A2A22';
@@ -105,6 +105,21 @@ export const FaceMarks: React.FC<{ face: Face; c: V2; r: number; tilt: number; f
       const m = f(0.17, 0.5); g.push(<ellipse key="m" cx={m[0]} cy={m[1]} rx={r * 0.2} ry={r * 0.27} fill={ink} />);
       break;
     }
+    case 'zombie': {
+      // one wide staring eye, one droopy half-shut eye, a jagged open mouth
+      g.push(ringEye(-1, 'e1'));
+      { const p = f(eyeX(1), -0.06); g.push(<ellipse key="e2" cx={p[0]} cy={p[1]} rx={r * 0.13} ry={r * 0.06} fill={ink} />); }
+      const m0 = f(-0.02, 0.42), seg = r * 0.07;
+      let d = `M${m0[0]} ${m0[1]}`; for (let k = 1; k <= 5; k++) d += ` L${m0[0] + fs * k * seg} ${m0[1] + (k % 2 ? seg * 0.9 : 0)}`;
+      g.push(<path key="m" d={d} fill="none" stroke={ink} strokeWidth={r * 0.06} strokeLinejoin="round" strokeLinecap="round" />);
+      break;
+    }
+    case 'alien': {
+      // two huge black almond eyes slanting up and out, a tiny mouth
+      for (const side of [-1, 1] as const) { const p = f(eyeX(side) - 0.12, -0.02); g.push(<ellipse key={`a${side}`} cx={p[0]} cy={p[1]} rx={r * 0.2} ry={r * 0.32} fill="#07080B" transform={`rotate(${side * fs * -28} ${p[0]} ${p[1]})`} />, <circle key={`h${side}`} cx={p[0] - r * 0.05} cy={p[1] - r * 0.12} r={r * 0.045} fill="#FFFFFF" opacity={0.8} />); }
+      g.push(mouthLine(0.5, 0.0, 0.1, 'm'));
+      break;
+    }
     case 'doppel': {
       g.push(bigEye(-1, red, 'e1'), bigEye(1, ink, 'e2'));
       const m = f(0.17, 0.5); g.push(<ellipse key="m" cx={m[0]} cy={m[1]} rx={r * 0.16} ry={r * 0.2} fill={red} />);
@@ -124,18 +139,19 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
   const lift = (S - p.size) * 0.46;
   const tx = (q: V2): V2 => [p.cx + (q[0] + p.pose.x) * S * facing, p.cy - lift + (q[1] + p.pose.y) * S];
   const pale = v === 'pale';
-  const col = p.color ?? (pale ? '#E7E3DA' : C.stick), shade = p.shade ?? (pale ? '#B9B4AA' : C.stickShade);
+  const zombie = v === 'zombie', alien = v === 'alien', police = v === 'police';
+  const col = p.color ?? (pale ? '#E7E3DA' : zombie ? '#A9C29E' : alien ? '#B9CDBF' : C.stick), shade = p.shade ?? (pale ? '#B9B4AA' : zombie ? '#8DA582' : alien ? '#9DB3A5' : C.stickShade);
   const hip = tx(sk.hip), neck = tx(sk.neck), hc = tx(sk.headC);
   const ls = p.limbScale ?? 1;
   const lw = ls * LIMB_W * S * (v === 'tall' || v === 'pale' ? 0.8 : v === 'child' ? 1.15 : 1), tw = ls * TORSO_W * S * (v === 'hoodie' ? 1.45 : v === 'tall' ? 0.85 : 1);
   const rH = tx(sk.rHand);
-  const headR = sk.headR * S * (v === 'child' ? 1.28 : 1);
+  const headR = sk.headR * S * (v === 'child' ? 1.28 : alien ? 1.5 : 1);
   const lookF = p.lookSide ?? facing;
   // hair, hood and glasses follow the side only; the face itself can glide (lookF)
   const look: 1 | -1 = lookF >= 0 ? 1 : -1;
   const tilt = sk.headAngle - 180;
   const headRot = `rotate(${(look * tilt).toFixed(2)} ${hc[0].toFixed(2)} ${hc[1].toFixed(2)})`;
-  const torsoCol = v === 'hoodie' ? HOOD : col;
+  const torsoCol = v === 'hoodie' ? HOOD : police ? '#23355C' : zombie ? '#5E6B4E' : col;
   // one dark outline around the whole figure (limbs, head, hair, clothes), like a drawn cartoon: the figure
   // is drawn once in the line colour with every shape fattened (cheap), then normally on top
   const ol = Math.min(13, Math.max(2.5, S * 0.011));
@@ -198,7 +214,25 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
       )}
       {/* soft top highlight on the head for depth */}
       {v !== 'hair' && !(v && LONG_HAIR.has(v)) && <ellipse cx={hc[0] - look * headR * 0.25} cy={hc[1] - headR * 0.35} rx={headR * 0.55} ry={headR * 0.35} fill="#FFFFFF" opacity={0.10} />}
-      {!sil && <FaceMarks face={p.face ?? 'neutral'} c={hc} r={headR} tilt={tilt} facing={lookF as 1 | -1} sweat={p.sweat} blink={p.blink} />}
+      {police && (
+        <g transform={headRot}>
+          {/* police cap: crown, band and a short peak toward the face, gold badge */}
+          <path d={`M${hc[0] - headR * 1.0} ${hc[1] - headR * 0.45} Q${hc[0]} ${hc[1] - headR * 1.55} ${hc[0] + headR * 1.0} ${hc[1] - headR * 0.45} Z`} fill="#1C2B4C" />
+          <rect x={hc[0] - headR * 1.02} y={hc[1] - headR * 0.6} width={headR * 2.04} height={headR * 0.26} fill="#101A33" />
+          <path d={`M${hc[0] + look * headR * 0.2} ${hc[1] - headR * 0.36} L${hc[0] + look * headR * 1.25} ${hc[1] - headR * 0.3} L${hc[0] + look * headR * 0.2} ${hc[1] - headR * 0.24} Z`} fill="#0B1226" />
+          <circle cx={hc[0]} cy={hc[1] - headR * 0.92} r={headR * 0.14} fill="#E2B65C" />
+        </g>
+      )}
+      {police && !sil && <circle cx={neck[0] * 0.8 + hip[0] * 0.2 + look * S * 0.012} cy={neck[1] * 0.8 + hip[1] * 0.2} r={S * 0.011} fill="#E2B65C" />}
+      {zombie && !sil && (
+        <g>
+          {/* torn shirt: ragged dark patches and a scratch */}
+          <circle cx={neck[0] * 0.5 + hip[0] * 0.5} cy={neck[1] * 0.5 + hip[1] * 0.5} r={tw * 0.32} fill="#3E4733" />
+          <path d={`M${hip[0] - tw * 0.4} ${hip[1] - S * 0.02} l ${tw * 0.25} ${-S * 0.03} l ${tw * 0.2} ${S * 0.025} l ${tw * 0.25} ${-S * 0.03}`} fill="none" stroke="#2E3526" strokeWidth={S * 0.008} />
+          <line x1={hc[0] - headR * 0.6} y1={hc[1] + headR * 0.2} x2={hc[0] - headR * 0.25} y2={hc[1] + headR * 0.55} stroke="#7A2A26" strokeWidth={headR * 0.08} strokeLinecap="round" opacity={0.8} />
+        </g>
+      )}
+      {!sil && <FaceMarks face={zombie ? 'zombie' : alien ? 'alien' : (p.face ?? 'neutral')} c={hc} r={headR} tilt={tilt} facing={lookF as 1 | -1} sweat={p.sweat} blink={p.blink} />}
       {v && LONG_HAIR.has(v) && (
         <g transform={headRot}>
           {/* crown and parting; the pale figure's hair hangs straight down over her face, leaving a thin gap for one eye */}

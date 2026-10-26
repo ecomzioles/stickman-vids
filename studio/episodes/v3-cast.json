@@ -1,0 +1,161 @@
+{
+ "series": {
+  "tag": "GRANDMA'S HOUSE",
+  "night": 92,
+  "unit": "THE ATTIC",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "paper",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "Grandma's rocking chair rocks every night at one.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "c1",
+   "scene": "street",
+   "vo": "Sirens everywhere. The police are here, and so are they.",
+   "clock": "1:21",
+   "extras": [
+    "policeCar"
+   ],
+   "crowd": {
+    "kind": "zombies",
+    "count": 8,
+    "moving": "toward"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "scene": "woods",
+   "vo": "A dog barks somewhere in the trees. Crows lift off all at once.",
+   "clock": "1:22",
+   "extras": [
+    "dog",
+    "crows"
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "walk",
+     "face": "worried"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "scene": "hallway",
+   "vo": "The officer walks in. Behind him, something shuffles.",
+   "clock": "1:23",
+   "chars": [
+    {
+     "id": "cop",
+     "pose": "stand",
+     "face": "worried",
+     "look": "police",
+     "x": 0.3
+    },
+    {
+     "id": "z",
+     "pose": "reachForward",
+     "look": "zombie",
+     "x": 0.7,
+     "facing": "left"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "scene": "bedroom",
+   "vo": "At the window stands something that is not from here.",
+   "clock": "1:24",
+   "chars": [
+    {
+     "id": "et",
+     "pose": "stand",
+     "look": "alien",
+     "x": 0.65,
+     "facing": "left"
+    },
+    {
+     "id": "you",
+     "pose": "coverMouth",
+     "face": "shock",
+     "x": 0.3
+    }
+   ],
+   "lights": "neon"
+  },
+  {
+   "id": "c5",
+   "scene": "kitchen",
+   "vo": "The cat watches the door. A car passes. Its headlights sweep the wall.",
+   "clock": "1:25",
+   "extras": [
+    "cat",
+    "car"
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "neutral",
+     "x": 0.55
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "scene": "street",
+   "vo": "Then the fire truck arrives, and the street fills with shadows.",
+   "clock": "1:26",
+   "extras": [
+    "fireTruck"
+   ],
+   "crowd": {
+    "kind": "shadows",
+    "count": 9,
+    "moving": "across"
+   },
+   "lights": "fire"
+  }
+ ],
+ "poll": {
+  "question": "PULL AWAY OR STAY?",
+  "vo": "Do you pull away from Grandma, or let her lead you up? Pull away, or stay?",
+  "a": {
+   "label": "PULL AWAY",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who Grandma talks to in the attic."
+ }
+}

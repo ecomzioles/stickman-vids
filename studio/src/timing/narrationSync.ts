@@ -35,6 +35,11 @@ const RULES: Rule[] = [
   { re: /^(beep|beeps|beeped|beeping)$/, sfx: 'beep', gainDb: -10 },
   { re: /^(flatline|flatlines|flatlined)$/, sfx: 'flatline', gainDb: -8 },
   { re: /^(opens|opened|swung|swings)$/, sfx: 'doorOpen', gainDb: -9, needs: /\b(door|doors|gate|hatch|closet|wardrobe)\b/ },
+  { re: /^(siren|sirens)$/, sfx: 'siren', gainDb: -10 },
+  { re: /^(bark|barks|barked|barking)$/, sfx: 'bark', gainDb: -8 },
+  { re: /^(moan|moans|moaned|moaning|groan|groans|groaned|groaning)$/, sfx: 'moan', gainDb: -9 },
+  { re: /^(crow|crows|caw|caws|cawing)$/, sfx: 'caw', gainDb: -10 },
+  { re: /^(engine|headlights|tyres|tires|honk|honked)$/, sfx: 'carPass', gainDb: -11 },
   // shock words: a sting and a zoom hit (once per scene)
   { re: /^(behind|blood|bleeding|dead|corpse|body|smiling|grinning|grin|teeth|eyes|staring|stared|wrong)$/, sfx: 'sting', gainDb: -9, fx: 'zoomPunch' },
 ];

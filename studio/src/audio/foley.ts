@@ -12,9 +12,9 @@ type R = () => number;
 export const FOLEY_CUES = ['knock', 'doorOpen', 'doorClose', 'deadbolt', 'stepTile', 'stepWood', 'stepConcrete', 'ding', 'cableHum', 'buzz',
   'switch', 'vibrate', 'notify', 'sent', 'typing', 'breath', 'fabric', 'thump', 'heartbeat', 'whisper', 'wind', 'glassTap', 'keyLock',
   'whoosh', 'riser', 'drone', 'click', 'sting', 'waves', 'foghorn', 'squelch', 'thunder', 'ironStep', 'motor', 'stomp', 'growl', 'branch', 'crackle', 'snowStep', 'pencil',
-  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell'] as const;
+  'creak', 'scream', 'drip', 'musicBox', 'phoneRing', 'glassBreak', 'scrape', 'static', 'beep', 'flatline', 'slam', 'bell', 'siren', 'bark', 'moan', 'caw', 'carPass'] as const;
 export type FoleyCue = typeof FOLEY_CUES[number];
-export const VARIANTS: Partial<Record<FoleyCue, number>> = { waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, creak: 8, scream: 4, drip: 8, musicBox: 3, glassBreak: 4, scrape: 4, slam: 4, bell: 2, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
+export const VARIANTS: Partial<Record<FoleyCue, number>> = { bark: 4, moan: 4, caw: 3, waves: 6, thunder: 4, ironStep: 10, stomp: 8, growl: 4, branch: 6, crackle: 8, snowStep: 10, pencil: 4, creak: 8, scream: 4, drip: 8, musicBox: 3, glassBreak: 4, scrape: 4, slam: 4, bell: 2, knock: 4, stepTile: 12, stepWood: 12, stepConcrete: 12, sting: 8, typing: 3, notify: 2 };
 export const IMPACTS = new Set<string>(['stomp', 'branch', 'ironStep', 'knock', 'doorClose', 'deadbolt', 'thump', 'sting', 'glassTap', 'switch', 'click', 'slam', 'glassBreak']);
 export const BEDS = ['drone', 'hum', 'wind', 'rain', 'tape', 'pulse', 'sea', 'forest', 'house', 'hospital', 'church'] as const;
 
@@ -154,6 +154,48 @@ function growl(r: R): Buf {
   addInto(x, bp(env(pink(n, r), t => Math.sin(Math.PI * Math.min(1, t / 2.6))), 420, 0.7), 0, 0.5);
   return fade(lp(tanhSat(x, 2), 900), 0.2, 0.6);
 }
+// a police siren: a two-tone wail sweeping up and down, a little distant
+function siren(r: R): Buf {
+  const n = secs(3.2), x = new Float32Array(n); let ph = 0; const rate = uni(r, 0.7, 0.9);
+  for (let i = 0; i < n; i++) { const t = i / SR, f = 700 + 520 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 * rate)); ph += f / SR; x[i] = Math.sin(ph * Math.PI * 2) * 0.6 + Math.sin(ph * Math.PI * 4) * 0.2; }
+  return fade(echo(lp(tanhSat(x, 1.6), 3200), 0.35, 0.5, [90, 170], [0.25, 0.12]), 0.25, 0.6);
+}
+// a dog bark: a pitched noisy burst with a fast drop, twice
+function bark(r: R): Buf {
+  const x = zeros(0.9);
+  for (let k = 0; k < 2; k++) {
+    const d = 0.16, n = secs(d), b = new Float32Array(n), f0 = uni(r, 380, 520); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, f = f0 * (1.25 - t / d * 0.5); ph += f / SR; b[i] = ((ph % 1) * 2 - 1) * Math.exp(-t * 14) ; }
+    addInto(x, bp(tanhSat(b, 3), 900, 0.8), secs(k * uni(r, 0.28, 0.36)), 0.9);
+    addInto(x, bp(env(white(n, r), expDecay(22)), 1800, 1), secs(k * 0.32), 0.3);
+  }
+  return echo(x, 0.3, 0.5, [60], [0.2]);
+}
+// a zombie moan: a breathy, wobbling throat tone rising and falling
+function moan(r: R): Buf {
+  const n = secs(2.2), x = new Float32Array(n), f0 = uni(r, 110, 150); let ph = 0;
+  for (let i = 0; i < n; i++) { const t = i / SR, f = f0 * (1 + 0.18 * Math.sin(Math.PI * t / 2.2)) + 7 * Math.sin(t * 23); ph += f / SR; x[i] = ((ph % 1) * 2 - 1) * Math.sin(Math.PI * Math.min(1, t / 2.2)); }
+  addInto(x, bp(env(pink(n, r), t => Math.sin(Math.PI * Math.min(1, t / 2.2))), 700, 0.8), 0, 0.6);
+  return fade(lp(tanhSat(x, 2.2), 1400), 0.15, 0.5);
+}
+// a crow: two or three harsh caws
+function caw(r: R): Buf {
+  const x = zeros(1.2), k = Math.floor(uni(r, 2, 3.99));
+  for (let j = 0; j < k; j++) {
+    const n = secs(0.22), b = new Float32Array(n), f0 = uni(r, 900, 1200); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, f = f0 * (1 - t * 1.2); ph += f / SR; b[i] = ((ph % 1) * 2 - 1) * Math.sin(Math.PI * t / 0.22); }
+    addInto(x, bp(tanhSat(b, 4), 1500, 0.9), secs(j * 0.3), 0.8);
+  }
+  return echo(x, 0.5, 0.5, [140], [0.22]);
+}
+// a car passing: engine rumble and tyre hiss swelling in and out with a pitch drop
+function carPass(r: R): Buf {
+  const n = secs(3), x = new Float32Array(n); let ph = 0;
+  for (let i = 0; i < n; i++) { const t = i / SR, f = 62 * (t < 1.5 ? 1.08 : 0.92); ph += f / SR; x[i] = ((ph % 1) * 2 - 1) * Math.exp(-Math.pow((t - 1.5) / 0.7, 2)); }
+  const hiss = bp(env(pink(n, r), t => Math.exp(-Math.pow((t - 1.5) / 0.6, 2))), 2200, 0.6);
+  addInto(x, hiss, 0, 0.5);
+  return lp(tanhSat(x, 1.5), 2600);
+}
 // a dry branch snapping somewhere in the trees: two sharp cracks and splinters
 function branch(r: R): Buf {
   const x = zeros(0.6);
@@ -260,6 +302,7 @@ export function renderCue(cue: string, variant: number): Buf {
     crackle: () => crackle(r), snowStep: () => snowStep(r), pencil: () => pencil(r),
     creak: () => creak(r), scream: () => scream(r), drip: () => drip(r), musicBox: () => musicBox(r, variant), phoneRing: () => phoneRing(r),
     glassBreak: () => glassBreak(r), scrape: () => scrape(r), static: () => staticHiss(r), beep: () => beep(), flatline: () => flatline(), slam: () => slam(r), bell: () => bell(r),
+    siren: () => siren(r), bark: () => bark(r), moan: () => moan(r), caw: () => caw(r), carPass: () => carPass(r),
   };
   const f = map[cue] ?? map.click;
   return normalizePeak(f(), -6);

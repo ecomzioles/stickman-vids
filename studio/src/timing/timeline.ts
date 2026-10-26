@@ -252,6 +252,17 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       if ((fx.name === 'lightOff' || fx.name === 'lightOn') && LAMP_SCENES.has(sc.scene)) addSfx(sc.id, 'motor', ff, -8, { cueRef: `fx:${sc.id}:${fx.name}:motor` });
     }
     for (const e of s.sfx ?? []) addSfx(sc.id, e.cue, resolve(sc.id, e.at), e.gainDb ?? -6, { duckBefore: e.duckBefore });
+    // extras bring their own sound: sirens, barks, crowd moans, crows, a passing car
+    {
+      const ex = s as unknown as { crowd?: { kind: string; at?: string }; extras?: string[] };
+      for (const k of ex.extras ?? []) {
+        if (k === 'policeCar' || k === 'ambulance' || k === 'fireTruck') addSfx(sc.id, 'siren', sc.from + 4, -12, { cueRef: `extra:${sc.id}:${k}` });
+        if (k === 'dog') addSfx(sc.id, 'bark', sc.from + Math.round(sc.dur * 0.35), -9, { cueRef: `extra:${sc.id}:dog` });
+        if (k === 'crows') addSfx(sc.id, 'caw', sc.from + 8, -12, { cueRef: `extra:${sc.id}:crows` });
+        if (k === 'car') addSfx(sc.id, 'carPass', sc.from + 6, -12, { cueRef: `extra:${sc.id}:car` });
+      }
+      if (ex.crowd?.kind === 'zombies') for (let f2 = sc.from + 6; f2 < sc.from + sc.dur - 20; f2 += Math.round(fps * 2.6)) addSfx(sc.id, 'moan', f2, -13, { cueRef: `extra:${sc.id}:moan:${f2}` });
+    }
     // narration sync: sound and impact words get their sound and a visual hit on the exact spoken word
     {
       const spokenNow = blocks[sceneById.get(sc.id)!.i].parsed.spoken;
