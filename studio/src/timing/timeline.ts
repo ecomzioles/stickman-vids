@@ -167,6 +167,13 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
   scenes.forEach(s => { sceneEnd[s.id] = s.from + s.dur; });
   sceneEnd['__poll'] = teaserFrom; sceneEnd['__teaser'] = totalFrames;
   const chunks = buildChunks(toks, cfg.chunk, sceneEnd);
+  // every caption stays inside its own shot and never shows long before its first word
+  for (const c of chunks) {
+    const end = sceneEnd[c.sceneId];
+    if (end !== undefined && c.toFrame > end) c.toFrame = Math.max(c.fromFrame + 1, end);
+    const first = c.tokens[0]?.startFrame;
+    if (first !== undefined && c.fromFrame < first - 2) c.fromFrame = first - 2;
+  }
 
   const resolve = (sceneId: string, at: string | undefined): number => {
     const { s } = sceneById.get(sceneId)!;

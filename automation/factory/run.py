@@ -144,7 +144,8 @@ class Writer:
         last = None
         body = {'systemInstruction': {'parts': [{'text': system}]}, 'contents': contents,
                 'generationConfig': {'temperature': temp, 'responseMimeType': 'application/json', 'maxOutputTokens': 32768}}
-        for rnd in range(4):
+        limited = False
+        for rnd in range(7):
             order = ([self.good] if getattr(self, 'good', None) else []) + [m for m in self.models if m != getattr(self, 'good', None)]
             for m in order:
                 if m in self.dead: continue
@@ -159,14 +160,16 @@ class Writer:
                     last = f'{m}: empty answer ({d["candidates"][0].get("finishReason")})'
                 except urllib.error.HTTPError as e:
                     msg = e.read().decode()[:300]; last = f'{m}: HTTP {e.code} {msg[:120]}'
-                    if e.code in (400, 401, 403, 404) or (e.code == 429 and ('limit: 0' in msg or 'per day' in msg.lower() or 'PerDay' in msg)):
+                    if e.code in (400, 401, 403, 404) or (e.code == 429 and ('limit: 0' in msg or 'PerDay' in msg)):
                         self.dead.add(m)
+                    elif e.code == 429: limited = True
                 except Exception as e:
                     last = f'{m}: {e}'
                 say('gemini fallback:', last)
                 if getattr(self, 'good', None) == m: self.good = None
             if all(m in self.dead for m in self.models): break
-            time.sleep(15 * (rnd + 1))
+            # a per-minute rate limit clears within a minute: wait it out instead of giving up
+            time.sleep(65 if limited else 15 * (rnd + 1))
         raise RuntimeError(f'no Gemini model answered ({last})')
 
 
@@ -597,6 +600,8 @@ def main():
         m = v['factoryMeta']
         for k, f in (('seeds', 'seed'), ('structures', 'structure'), ('hooks', 'hook'), ('grades', 'grade')):
             if m.get(f): recent[k].append(m[f])
+    # parallel batch machines start writing a minute and a half apart, so they do not hit Gemini's per-minute limit together
+    if shards > 1 and shard: say(f'waiting {shard * 90}s so the machines do not all ask Gemini at once'); time.sleep(shard * 90)
     w = Writer(key, cfg.get('model'))
     # story ideas from viewers' comments and DMs and from the Ideas page: tonight's stories are built on the best ones
     idea_q = [] if custom else sorted(conf.get('ideas') or [], key=lambda x: (-int(x.get('likes') or 0), x.get('createdAt') or 0))[shard::shards][:stories_n]

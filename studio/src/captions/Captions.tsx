@@ -32,7 +32,7 @@ function captionSize(text: string): number {
   let v = fitCache.get(text);
   if (v === undefined) {
     const fit = fitText({ text, withinWidth: COLUMN.w - 2 * STROKE, fontFamily: 'Montserrat', fontWeight: '900', textTransform: 'uppercase', additionalStyles: { wordSpacing: `${WORD_GAP}em`, letterSpacing: TRACK } as any }).fontSize;
-    v = Math.round(Math.max(40, Math.min(TYPE.xl, fit * 0.97)));
+    v = Math.round(Math.max(30, Math.min(TYPE.xl, fit * 0.97)));
     fitCache.set(text, v);
   }
   return v;
@@ -51,7 +51,9 @@ export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const sv = (tl.scenes.find(x => x.id === chunk.sceneId)?.spec as { voice?: string } | undefined)?.voice;
   const quote = !!sv && sv !== 'narrator';
   const base = quote ? '#FFA53A' : C.white;
-  const size = captionSize(words.join(' '));
+  const fitted = captionSize(words.join(' '));
+  const wrap = fitted < 50;
+  const size = wrap ? 54 : fitted;
   const local = frame - chunk.fromFrame;
   const hasNext = tl.chunks.some(c => c.fromFrame === chunk.toFrame);
   const out = hasNext ? 1 : 1 - EASE.inQuad(Math.max(0, Math.min(1, (frame - (chunk.toFrame - 3)) / 3)));
@@ -61,7 +63,7 @@ export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
     <div data-caption="1" style={{
       position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.caption * H, transform: `translateY(-50%) scale(${pop})`, opacity: out,
       display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: `${size * WORD_GAP}px`, fontFamily: FAMILY, fontWeight: 900, fontSize: size, lineHeight: 1,
-      WebkitTextStroke: `${STROKE}px #000`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,0.85), 0 10px 18px rgba(0,0,0,0.5)', whiteSpace: 'nowrap', letterSpacing: TRACK,
+      WebkitTextStroke: `${STROKE}px #000`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,0.85), 0 10px 18px rgba(0,0,0,0.5)', whiteSpace: 'nowrap', letterSpacing: TRACK, flexWrap: wrap ? 'wrap' : 'nowrap', rowGap: wrap ? size * 0.12 : 0, alignContent: 'center',
     } as React.CSSProperties}>
       {words.map((w, i) => {
         const on = i === active;
