@@ -63,7 +63,7 @@ export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
     <div data-caption="1" style={{
       position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.caption * H, transform: `translateY(-50%) scale(${pop})`, opacity: out,
       display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: `${size * WORD_GAP}px`, fontFamily: FAMILY, fontWeight: 900, fontSize: size, lineHeight: 1,
-      WebkitTextStroke: `${STROKE}px #000`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,0.85), 0 10px 18px rgba(0,0,0,0.5)', whiteSpace: 'nowrap', letterSpacing: TRACK, flexWrap: wrap ? 'wrap' : 'nowrap', rowGap: wrap ? size * 0.12 : 0, alignContent: 'center',
+      WebkitTextStroke: `${STROKE}px #000`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,0.85), 0 10px 18px rgba(0,0,0,0.5)', maxWidth: COLUMN.w, letterSpacing: TRACK, flexWrap: 'wrap', rowGap: size * 0.12, alignContent: 'center',
     } as React.CSSProperties}>
       {words.map((w, i) => {
         const on = i === active;
