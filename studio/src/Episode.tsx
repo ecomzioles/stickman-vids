@@ -16,9 +16,20 @@ import { Captions } from './captions/Captions.tsx';
 import { RuleCards, KnockText, LowerThirds, PollCard, TeaserCard, PlaceholderBadge, DebugOverlay, HookCard, RehookFlash, Watermark } from './ui/Overlays.tsx';
 import { resolveStyle, mapTransition } from './ui/style.ts';
 import { rehookAt } from './ui/hook.ts';
-import { hashNoise } from './motion/motion.ts';
+import { hashNoise, EASE } from './motion/motion.ts';
+import { beatAt } from './motion/beats.ts';
 
 export interface EpisodeProps { timeline: Timeline; debug?: boolean; placeholderVoice?: boolean; [k: string]: unknown }
+
+/** In-scene cut: the beat's framing (scale toward the subject, slight tilt), landing with a short punch-in. */
+const BeatFrame: React.FC<{ tl: Timeline; sc: TimelineScene; frame: number; off: boolean; children: React.ReactNode }> = ({ tl, sc, frame, off, children }) => {
+  if (off) return <>{children}</>;
+  const b = beatAt(tl, sc, frame);
+  if (b.index === 0) return <>{children}</>;
+  const punch = 1 + 0.06 * (1 - EASE.outCubic(Math.min(1, b.since / 8)));
+  const f = b.framing;
+  return <AbsoluteFill style={{ transformOrigin: `${f.fx * 100}% ${f.fy * 100}%`, transform: `scale(${(f.s * punch).toFixed(4)}) rotate(${f.rot}deg)` }}>{children}</AbsoluteFill>;
+};
 
 const SceneLayer: React.FC<{ tl: Timeline; sc: TimelineScene; frame: number; backdrop?: boolean; look: Look }> = ({ tl, sc, frame, backdrop, look }) => {
   const ctx = makeCtx(tl, sc, frame, backdrop);
@@ -29,9 +40,11 @@ const SceneLayer: React.FC<{ tl: Timeline; sc: TimelineScene; frame: number; bac
   const camDur = backdrop ? Math.max(sc.dur, ctx.local + 1) : sc.dur;
   return (
     <AbsoluteFill style={{ background: C.nightBottom }}>
-      <Camera name={sc.cam} local={camLocal} dur={camDur} shakeFrames={shakeFramesFor(ctx)} seed={hashStr(sc.id)} extraScale={zoomPunchAt(ctx)} handheld={look.handheld}>
-        <Comp ctx={ctx} />
-      </Camera>
+      <BeatFrame tl={tl} sc={sc} frame={frame} off={!!backdrop}>
+        <Camera name={sc.cam} local={camLocal} dur={camDur} shakeFrames={shakeFramesFor(ctx)} seed={hashStr(sc.id)} extraScale={zoomPunchAt(ctx)} handheld={look.handheld}>
+          <Comp ctx={ctx} />
+        </Camera>
+      </BeatFrame>
       <FxLayer ctx={ctx} />
       <Vignette strength={Math.min(0.95, vignetteFor(sc.scene, tension) * look.vignette)} />
     </AbsoluteFill>
@@ -44,7 +57,9 @@ export const Episode: React.FC<EpisodeProps> = ({ timeline: tl, debug, placehold
   void lookOf;
   // re-hook beat: the shot freezes for 4 frames (a 'sound cut'), then plays on
   const rh = rehookAt(tl, frame);
-  const sceneFrame = rh && rh.d < 4 ? frame - rh.d : frame;
+  // no frame freeze on the re-hook beat (a held frame reads as lag); the flash and bars carry it
+  void rh;
+  const sceneFrame = frame;
   const idx = tl.scenes.findIndex(s => frame >= s.from && frame < s.from + s.dur);
   const last = tl.scenes[tl.scenes.length - 1];
   let layers: React.ReactNode;

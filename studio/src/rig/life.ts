@@ -56,8 +56,9 @@ export function alive(p: Pose, o: LifeOpts): Pose {
     q.head += glance(f, s, o.mood, fps) * (o.glanceScale ?? 1);
   }
   if (o.mood === 'panic' || o.mood === 'tense') {
-    const amp = o.mood === 'panic' ? 2.4 : 0.9;
-    const n = (k: number) => hashNoise(f * 1.9 + s * 13 + k) * amp;
+    // a smooth shiver (~2.5 Hz, layered sines), never per-frame noise, which reads as stutter
+    const amp = o.mood === 'panic' ? 1.6 : 0.6;
+    const n = (k: number) => amp * (Math.sin(f * 0.52 + s * 13 + k * 2.1) * 0.65 + Math.sin(f * 0.21 + s * 7 + k * 1.3) * 0.35);
     q.lArm[1] += n(1); q.rArm[1] += n(2); q.head += n(3) * 0.6; q.torso += n(4) * 0.3;
   }
   for (const k of o.knocks ?? []) {

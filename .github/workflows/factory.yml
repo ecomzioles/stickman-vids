@@ -34,6 +34,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   id-token: write
 
 concurrency:
@@ -84,6 +85,7 @@ jobs:
           IN_COUNT: ${{ github.event.inputs.count }}
           IN_TEST: ${{ github.event.inputs.test }}
           FACTORY_PROMPT: ${{ github.event.inputs.prompt }}
+          GH_TOKEN: ${{ github.token }}
           FACTORY_CHARACTERS: ${{ github.event.inputs.characters }}
           FACTORY_LOOK: ${{ github.event.inputs.look }}
           FACTORY_REQUEST: ${{ github.event.inputs.request }}

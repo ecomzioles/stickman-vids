@@ -32,7 +32,9 @@ const Seg: React.FC<{ a: V2; b: V2; w: number; c: string }> = ({ a, b, w, c }) =
 
 export const FaceMarks: React.FC<{ face: Face; c: V2; r: number; tilt: number; facing: 1 | -1; sweat?: number; blink?: boolean }> = ({ face, c, r, tilt, facing, sweat = 0, blink }) => {
   const ink = '#12141C', white = '#F7F8FB', red = '#D8332B', drop = '#8EC9FF';
-  const f = (dx: number, dy: number): V2 => [c[0] + facing * dx * r, c[1] + dy * r];
+  // facing may be fractional while the eyes glide between sides: mirror by its sign, slide by the remainder
+  const fs = facing >= 0 ? 1 : -1;
+  const f = (dx: number, dy: number): V2 => [c[0] + (fs * dx + (facing - fs) * 0.12) * r, c[1] + dy * r];
   const eyeX = (side: -1 | 1) => 0.12 + side * 0.34;
   const g: React.ReactNode[] = [];
   const dotEye = (side: -1 | 1, k: string) => {
@@ -128,7 +130,9 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
   const lw = ls * LIMB_W * S * (v === 'tall' || v === 'pale' ? 0.8 : v === 'child' ? 1.15 : 1), tw = ls * TORSO_W * S * (v === 'hoodie' ? 1.45 : v === 'tall' ? 0.85 : 1);
   const rH = tx(sk.rHand);
   const headR = sk.headR * S * (v === 'child' ? 1.28 : 1);
-  const look = p.lookSide ?? facing;
+  const lookF = p.lookSide ?? facing;
+  // hair, hood and glasses follow the side only; the face itself can glide (lookF)
+  const look: 1 | -1 = lookF >= 0 ? 1 : -1;
   const tilt = sk.headAngle - 180;
   const headRot = `rotate(${(look * tilt).toFixed(2)} ${hc[0].toFixed(2)} ${hc[1].toFixed(2)})`;
   const torsoCol = v === 'hoodie' ? HOOD : col;
@@ -194,7 +198,7 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
       )}
       {/* soft top highlight on the head for depth */}
       {v !== 'hair' && !(v && LONG_HAIR.has(v)) && <ellipse cx={hc[0] - look * headR * 0.25} cy={hc[1] - headR * 0.35} rx={headR * 0.55} ry={headR * 0.35} fill="#FFFFFF" opacity={0.10} />}
-      {!sil && <FaceMarks face={p.face ?? 'neutral'} c={hc} r={headR} tilt={tilt} facing={look} sweat={p.sweat} blink={p.blink} />}
+      {!sil && <FaceMarks face={p.face ?? 'neutral'} c={hc} r={headR} tilt={tilt} facing={lookF as 1 | -1} sweat={p.sweat} blink={p.blink} />}
       {v && LONG_HAIR.has(v) && (
         <g transform={headRot}>
           {/* crown and parting; the pale figure's hair hangs straight down over her face, leaving a thin gap for one eye */}

@@ -54,6 +54,45 @@ def gw(action, **body):
         time.sleep(2 ** (i + 1))
 
 
+FREE_MINUTES = 3000      # GitHub Pro: Actions minutes a month for private repositories
+RESERVE_MINUTES = 150    # kept for Generate requests from the website
+
+
+def month_minutes():
+    """Actions minutes this repository used since the 1st (from run times; the Mac app build counts 10x). None if unknown."""
+    tok, repo = os.environ.get('GH_TOKEN'), os.environ.get('GITHUB_REPOSITORY')
+    if not tok or not repo: return None
+    now = datetime.datetime.now(datetime.timezone.utc)
+    used = 0
+    try:
+        for page in range(1, 5):
+            r = urllib.request.Request(f'https://api.github.com/repos/{repo}/actions/runs?created=%3E%3D{now:%Y-%m}-01&per_page=100&page={page}',
+                                       headers={'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json'})
+            runs = json.load(urllib.request.urlopen(r, timeout=30)).get('workflow_runs', [])
+            for w in runs:
+                if not w.get('run_started_at') or not w.get('updated_at'): continue
+                if w.get('id') == int(os.environ.get('GITHUB_RUN_ID', '0') or 0): continue
+                a = datetime.datetime.fromisoformat(w['run_started_at'].replace('Z', '+00:00'))
+                b = datetime.datetime.fromisoformat(w['updated_at'].replace('Z', '+00:00')) if w.get('status') == 'completed' else now
+                m = max(1, -(-int((b - a).total_seconds()) // 60))
+                used += m * (10 if 'desktop' in str(w.get('path', '')) else 1)
+            if len(runs) < 100: break
+    except Exception as e:
+        say('minutes check failed', e); return None
+    return used
+
+
+def budget_videos(want, per_video=31):
+    """How many videos tonight fit the free minutes: what is left this month, shared over the days left (even number)."""
+    used = month_minutes()
+    if used is None: return want, None
+    now = datetime.datetime.now(datetime.timezone.utc)
+    days_left = (datetime.date(now.year + (now.month == 12), now.month % 12 + 1, 1) - now.date()).days
+    left = FREE_MINUTES - RESERVE_MINUTES - used
+    fit = max(0, int(left / max(1, days_left) / per_video))
+    return min(want, fit - fit % 2), used
+
+
 def log(msg, level='info'):
     say(level.upper(), msg)
     if not DRY:
@@ -500,6 +539,12 @@ def main():
     free = free_slots(cfg, vault, now)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
     stories_n = min(want // 2, len(free) // 2)
+    if not os.environ.get('FACTORY_PROMPT') and '--count=' not in ' '.join(sys.argv):
+        allowed, used = budget_videos(want)
+        if used is not None:
+            say(f'render budget: {used} of {FREE_MINUTES} min used this month; tonight fits {allowed} of {want}')
+            if allowed < want: log(f'factory: free GitHub minutes are running low ({used} used), making {allowed} tonight instead of {want}', 'warn')
+            stories_n = min(stories_n, allowed // 2)
     # a Generate request from the dashboard: one story from the owner's own prompt, Part 1 posts the moment it is ready
     req = re.sub(r'[^A-Za-z0-9_-]', '', os.environ.get('FACTORY_REQUEST', ''))[:40]
     prompt = os.environ.get('FACTORY_PROMPT', '').strip()[:600]

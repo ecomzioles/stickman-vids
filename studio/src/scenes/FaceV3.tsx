@@ -102,7 +102,11 @@ export const FaceV3: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const L = ctx.local;
   const seed = hashStr(ctx.sc.id);
   // eyes glance aside now and then (worried / shock), blink every ~2.6 s
-  const glance = (face === 'worried' || face === 'shock' || face === 'neutral') && Math.floor((L + seed % 40) / 46) % 3 === 1 ? -1 : 1;
+  const glancer = face === 'worried' || face === 'shock' || face === 'neutral';
+  const seg = Math.floor((L + seed % 40) / 46), into = (L + seed % 40) - seg * 46;
+  const side = (k: number) => (glancer && k % 3 === 1 ? -1 : 1);
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  const glance = side(seg - 1) + (side(seg) - side(seg - 1)) * ease(Math.min(1, into / 7));
   const blink = face !== 'shock' && face !== 'scream' && ((L + seed % 50) % 78) < 3;
   const breathe = Math.sin(L / 16) * 0.004;
   const pose = { ...(POSES[face === 'scream' ? 'hunch' : 'stand']), lArm: [-22, -12] as [number, number], rArm: [22, 12] as [number, number], head: Math.sin(L / 37 + seed) * 3 + (face === 'worried' ? 5 : 0), y: breathe };
@@ -113,7 +117,7 @@ export const FaceV3: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
     <SceneSvg>
       <SetArt set={set} id={id} frame={L} />
       <Glow id={`${id}-key`} cx={0.62 * W} cy={0.33 * H} rx={0.5 * W} ry={0.36 * H} color={key} o={0.26} />
-      <Stickman pose={pose} size={S} cx={0.5 * W} cy={0.42 * H + 0.45 * S} face={face} facing={1} lookSide={glance} limbScale={0.5} blink={blink}
+      <Stickman pose={pose} size={S} cx={0.5 * W} cy={0.42 * H + 0.45 * S} face={face} facing={1} lookSide={glance as 1 | -1} limbScale={0.5} blink={blink}
         sweat={face === 'shock' ? (L % 50) / 50 : 0} variant={variant} tint={c?.tint === 'red' ? 'red' : undefined}
         color={c?.tint === 'red' ? '#F1D9D6' : undefined} />
       {peep && (
