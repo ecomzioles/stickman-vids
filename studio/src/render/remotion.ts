@@ -31,7 +31,8 @@ export async function closeBrowser() { if (browser) { await browser.close({ sile
 export function concurrencyFor(cfg: 'auto' | number): number {
   if (typeof cfg === 'number') return cfg;
   const cores = os.cpus().length;
-  let c = Math.max(1, Math.min(cores - 1, 8));
+  // small runners (2 cores, e.g. GitHub Actions) are ~10% faster with one tab per core
+  let c = cores <= 2 ? cores : Math.max(1, Math.min(cores - 1, 8));
   if (os.freemem() < 4 * 1024 ** 3) c = Math.min(c, 2);
   return Math.max(1, c);
 }
