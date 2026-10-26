@@ -38,7 +38,7 @@ export const HookCard: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const part = tl.series.part ?? 1;
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, opacity: op * 0.9, background: 'linear-gradient(180deg, rgba(5,7,15,0.7) 0%, rgba(5,7,15,0.35) 30%, rgba(5,7,15,0) 48%)' }} />
+      <div style={{ position: 'absolute', inset: 0, opacity: op * 0.9, background: 'linear-gradient(180deg, rgba(5,7,15,0) 19.5%, rgba(5,7,15,0.55) 24%, rgba(5,7,15,0.35) 36%, rgba(5,7,15,0) 48%)' }} />
       <div data-hook="1" style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.29 * H, transform: `translateY(-50%) scale(${pop})`, opacity: op, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ background: '#E0322B', color: '#fff', fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: TYPE.m, padding: '6px 22px 4px', borderRadius: 4, letterSpacing: '0.04em', boxShadow: '0 5px 0 rgba(0,0,0,0.4)' }}>● PART {part}</div>
         <div style={{ textAlign: 'center', fontFamily: FACE.display, fontSize: size, lineHeight: 0.9, letterSpacing: '0.01em', color: '#FFFFFF', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', textShadow: '0 10px 0 rgba(0,0,0,0.75), 0 18px 40px rgba(0,0,0,0.6)', marginTop: 16 } as React.CSSProperties}>
