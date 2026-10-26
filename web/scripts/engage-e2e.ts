@@ -26,9 +26,14 @@ http.createServer(async (req, res) => {
   }
   if (u.pathname.includes(':generateContent')) {
     geminiCalls++; const b = await body(req); const prompt: string = b.contents[0].parts[0].text;
+    if (prompt.includes('DMS: ')) {
+      const dms = JSON.parse(prompt.split('DMS: ')[1]).map((d: any) => ({ conv: d.conv, kind: 'chat', reply: 'ngl he barely made it 💀 part 2 tho', idea: null }));
+      return send(res, 200, { candidates: [{ content: { parts: [{ text: JSON.stringify({ items: dms }) }] } }] });
+    }
     const items = JSON.parse(prompt.split('COMMENTS: ')[1]).map((c: any) => (
       c.text.includes('follow me') ? { id: c.id, label: 'self_promo', vote: null, reply: null }
       : c.text.includes('hurt myself') ? { id: c.id, label: 'sensitive', vote: null, reply: 'We hear you.' }
+      : c.text.includes('you should do') ? { id: c.id, label: 'idea', vote: null, reply: 'ooh noted 👀', idea: 'A haunted ice cream truck that only drives at 3 AM.' }
       : c.text.toLowerCase().includes('ring') ? { id: c.id, label: 'poll_vote', vote: 'a', reply: 'Ring it, then. The bell remembers who pulls the rope. Part 2 tonight at 18:15. https://spam.link #tag' }
       : { id: c.id, label: 'praise', vote: null, reply: 'Glad the candles got you.' }));
     return send(res, 200, { candidates: [{ content: { parts: [{ text: JSON.stringify({ items }) }] } }] });
@@ -45,11 +50,15 @@ http.createServer(async (req, res) => {
         { id: 'c1', text: 'RING IT', username: 'amy', timestamp: '2026-10-25T09:00:00+0000' },
         { id: 'c2', text: 'follow me for free followers', username: 'bot', timestamp: '2026-10-25T09:01:00+0000' },
         { id: 'c3', text: 'Our reply', username: 'mmbrainrot', timestamp: '2026-10-25T09:02:00+0000' },
-        { id: 'c4', text: 'i want to hurt myself', username: 'sam', timestamp: '2026-10-25T09:03:00+0000' }] });
+        { id: 'c4', text: 'i want to hurt myself', username: 'sam', timestamp: '2026-10-25T09:03:00+0000' },
+        { id: 'c5', text: 'you should do one about a haunted ice cream truck', username: 'lee', timestamp: '2026-10-25T09:03:30+0000' }] });
       case 'YOUTUBE_LIST_COMMENT_THREADS2': return ok({ items: [
         { id: 't1', snippet: { topLevelComment: { id: 't1', snippet: { textOriginal: 'the candles part was so creepy', authorDisplayName: '@kai', authorChannelId: { value: 'UCkai' }, publishedAt: '2026-10-25T09:04:00Z' } } } },
         { id: 't2', snippet: { topLevelComment: { id: 't2', snippet: { textOriginal: 'Pick one below', authorDisplayName: '@Rot', authorChannelId: { value: 'UC88L96f8BJKZm8wHMi6x_LQ' }, publishedAt: '2026-10-25T09:05:00Z' } } } }] });
       case 'INSTAGRAM_POST_IG_COMMENT_REPLIES': replies.push(`ig ${a.ig_comment_id}: ${a.message}`); return ok({ id: 'r1' });
+      case 'INSTAGRAM_LIST_ALL_CONVERSATIONS': return ok({ data: [{ id: 'conv1', updated_time: new Date(Date.now() - 60_000).toISOString(), participants: { data: [] } }, { id: 'conv-old', updated_time: '2026-01-01T00:00:00+0000' }] });
+      case 'INSTAGRAM_LIST_ALL_MESSAGES': return ok({ data: a.conversation_id === 'conv1' ? [{ id: 'm2', from: { id: 'u77', username: 'zoe' }, message: 'LOL WTH how did he escape' }, { id: 'm1', from: { id: '1784', username: 'mmbrainrot' }, message: 'hi' }] : [] });
+      case 'INSTAGRAM_SEND_TEXT_MESSAGE': replies.push(`dm ${a.recipient_id}: ${a.text}`); return ok({ message_id: 'x' });
       case 'YOUTUBE_CREATE_COMMENT_REPLY': replies.push(`yt ${a.parentId}: ${a.textOriginal}`); return ok({ id: 'r2' });
     }
   }
@@ -69,9 +78,12 @@ http.createServer(async (req, res) => {
   check('sensitive goes to Needs me', !replies.some(x => x.includes('c4')) && store.comments.instagram_c4?.status === 'needs_me');
   check('already-seen comment skipped', !replies.some(x => x.includes('old')));
   check('poll vote counted', store.polls['hf-a']?.votes?.a === 1);
-  check('reply actions recorded', Object.keys(store.actions).length === 2);
+  check('reply actions recorded', Object.keys(store.actions).length === 3);
   const n = replies.length; await runEngage(T + 600_000);
   check('second run answers nothing twice', replies.length === n, replies.join(' | '));
-  check('stats only hourly', geminiCalls === 1);
+  check('stats only hourly', geminiCalls === 2, String(geminiCalls));
+  check('DM answered once in their tone', replies.filter(x => x.startsWith('dm u77:')).length === 1 && store.dms?.conv1?.status === 'replied', replies.join(' | '));
+  check('old DM threads left alone', !store.dms?.['conv-old']);
+  check('comment idea saved for the writer', store.ideas?.['c-instagram_c5']?.text?.includes('ice cream') && store.ideas['c-instagram_c5'].status === 'new', JSON.stringify(store.ideas));
   console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 });

@@ -579,64 +579,78 @@ def main():
         for k, f in (('seeds', 'seed'), ('structures', 'structure'), ('hooks', 'hook'), ('grades', 'grade')):
             if m.get(f): recent[k].append(m[f])
     w = Writer(key, cfg.get('model'))
+    # story ideas from viewers' comments and DMs and from the Ideas page: tonight's stories are built on the best ones
+    idea_q = [] if custom else sorted(conf.get('ideas') or [], key=lambda x: (-int(x.get('likes') or 0), x.get('createdAt') or 0))[:stories_n]
+    if idea_q: say('ideas tonight:', ' | '.join(x['text'][:60] for x in idea_q))
     sysp = system_prompt()
 
-    # write every story first, so each Part 2 can advertise the next story
-    stories = []
-    for i in range(stories_n):
-        def problems(story, _n=night + 2 * i):
-            try:
-                tmp = build_eps(story, (free[0], free[1], free[2] if len(free) > 2 else free[1] + datetime.timedelta(hours=3), 'what happens next'), 900 + _n % 50)
-            except Exception as e:
-                return [f'the JSON does not have the expected shape: {e}']
-            errs = []
-            for j, e in enumerate(tmp):
-                errs += [f'part {j + 1}: ' + x for x in validate(e)]
-                os.remove(os.path.join(STUDIO, 'episodes', f'{e}.json'))
-            return errs
-        for attempt in range(2):
-            try:
-                s, model, meta = write_story(w, sysp, avoid, rng, problems, str(cfg.get('direction') or ''), recent, cfg.get('banned'))
-                s['_meta'] = {**meta, 'grade': s['kit'].get('grade'), 'model': model}
-                for k, v in (('seeds', meta['seed']), ('structures', meta['structure']), ('hooks', meta['hook']), ('grades', s['kit'].get('grade'))): recent.setdefault(k, []).append(v)
-                stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
-            except Exception as e:
-                log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')
-    if not stories:
-        stage('failed', status='failed', error='the story did not pass the checks; try a clearer idea')
-        if not custom: health(False, [], ['no story passed the checks'])
-        return 1
-    if custom and look in ('pine', 'midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'):
-        stories[0]['kit']['grade'] = look
+    # a Generate request gets a second, freshly written attempt if the first video fails its checks
+    made, errors, ids = [], [], []
+    for round_ in range(2 if custom else 1):
+        if made: break
+        if round_: errors = []; stage('writing', status='running', retry=True)
+        # write every story first, so each Part 2 can advertise the next story
+        stories = []
+        for i in range(stories_n):
+            def problems(story, _n=night + 2 * i):
+                try:
+                    tmp = build_eps(story, (free[0], free[1], free[2] if len(free) > 2 else free[1] + datetime.timedelta(hours=3), 'what happens next'), 900 + _n % 50)
+                except Exception as e:
+                    return [f'the JSON does not have the expected shape: {e}']
+                errs = []
+                for j, e in enumerate(tmp):
+                    errs += [f'part {j + 1}: ' + x for x in validate(e)]
+                    os.remove(os.path.join(STUDIO, 'episodes', f'{e}.json'))
+                return errs
+            for attempt in range(2):
+                try:
+                    idea = idea_q[i] if i < len(idea_q) else None
+                    direction = (f"A viewer asked for this story, make it about exactly this and keep their details: {idea['text']}. " if idea else '') + str(cfg.get('direction') or '')
+                    s, model, meta = write_story(w, sysp, avoid, rng, problems, direction, recent, cfg.get('banned'))
+                    if idea: s['_idea'] = idea
+                    s['_meta'] = {**meta, 'grade': s['kit'].get('grade'), 'model': model}
+                    for k, v in (('seeds', meta['seed']), ('structures', meta['structure']), ('hooks', meta['hook']), ('grades', s['kit'].get('grade'))): recent.setdefault(k, []).append(v)
+                    stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
+                except Exception as e:
+                    log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')
+        if not stories:
+            if custom and round_ == 0: log('story did not pass the checks; writing it again', 'warn'); continue
+            stage('failed', status='failed', error='the story did not pass the checks; try a clearer idea')
+            if not custom: health(False, [], ['no story passed the checks'])
+            return 1
+        if custom and look in ('pine', 'midnight', 'crimson', 'sodium', 'ice', 'toxic', 'vhs', 'noir', 'dawn', 'storm'):
+            stories[0]['kit']['grade'] = look
 
-    made, errors = [], []
-    for i, s in enumerate(stories):
-        a, b = free[2 * i], free[2 * i + 1]
-        c = free[2 * i + 2] if 2 * i + 2 < len(free) else next_slot_after(cfg, b)
-        known = i + 1 < len(stories)
-        nxt = stories[i + 1]['tease'] if known else 'what the next story is'
-        ids = build_eps(s, (a, b, c, nxt), night)
-        night += 2
-        if DRY: made += ids; continue
-        for j, eid in enumerate(ids):
-            slot = a if j == 0 else b
-            try:
-                say(f'producing {eid} for {slot:%a %d %b %H:%M}')
-                if custom: stage('rendering' if j == 0 else 'part2', vaultId=ids[0])
-                why = produce(eid)
-                if why: raise RuntimeError(why)
-                upload(eid)
-                doc = vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known)
-                if custom and j == 0:
-                    ms = int(time.time() * 1000)
-                    doc.update(slotAt=ms - 1000, postNowAt=ms, requestId=req)   # the website's fast lane posts it within ~2 minutes
-                gw('put', docs=[{'collection': 'vault', 'id': eid, 'data': doc}])
-                if custom and j == 0: stage('posting', vaultId=eid)
-                made.append(eid); log(f'{eid} ready ({s["tag"]} part {j + 1}), posts {slot:%a %d %b %H:%M}')
-            except Exception as e:
-                errors.append(f'{eid}: {str(e)[:300]}'); log(f'{eid} failed: {str(e)[:300]}', 'error')
-                if j == 0: break   # no Part 2 without its Part 1
-    if custom: stage('done' if made else 'failed', status='done' if made else 'failed', vaultId=ids[0] if made else None, error=errors[0][:200] if errors and not made else None, doneAt=int(time.time() * 1000))
+        for i, s in enumerate(stories):
+            a, b = free[2 * i], free[2 * i + 1]
+            c = free[2 * i + 2] if 2 * i + 2 < len(free) else next_slot_after(cfg, b)
+            known = i + 1 < len(stories)
+            nxt = stories[i + 1]['tease'] if known else 'what the next story is'
+            ids = build_eps(s, (a, b, c, nxt), night)
+            night += 2
+            if DRY: made += ids; continue
+            for j, eid in enumerate(ids):
+                slot = a if j == 0 else b
+                try:
+                    say(f'producing {eid} for {slot:%a %d %b %H:%M}')
+                    if custom: stage('rendering' if j == 0 else 'part2', vaultId=ids[0])
+                    why = produce(eid)
+                    if why: raise RuntimeError(why)
+                    upload(eid)
+                    doc = vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known)
+                    if custom and j == 0:
+                        ms = int(time.time() * 1000)
+                        doc.update(slotAt=ms - 1000, postNowAt=ms, requestId=req)   # the website's fast lane posts it within ~2 minutes
+                    gw('put', docs=[{'collection': 'vault', 'id': eid, 'data': doc}])
+                    if custom and j == 0: stage('posting', vaultId=eid)
+                    if j == 0 and s.get('_idea'):
+                        try: gw('put', docs=[{'collection': 'ideas', 'id': s['_idea']['id'], 'data': {'status': 'used', 'usedBy': eid, 'usedAt': int(time.time() * 1000)}}])
+                        except Exception as e: say('idea mark failed', e)
+                    made.append(eid); log(f'{eid} ready ({s["tag"]} part {j + 1}), posts {slot:%a %d %b %H:%M}')
+                except Exception as e:
+                    errors.append(f'{eid}: {str(e)[:300]}'); log(f'{eid} failed: {str(e)[:300]}', 'error')
+                    if j == 0: break   # no Part 2 without its Part 1
+    if custom: stage('done' if made else 'failed', status='done' if made else 'failed', vaultId=ids[0] if made and ids else None, error=errors[0][:200] if errors and not made else None, doneAt=int(time.time() * 1000))
     if not custom: health(not errors, made, errors, round((time.time() - t0) / 60))
     say('done', made, errors)
     return 0 if made else 1

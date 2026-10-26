@@ -39,7 +39,13 @@ cli(async (a) => {
   const poll = `${ep.poll.a.label} or ${ep.poll.b.label}?`;
   const horror = (ep.series as { format?: string }).format === 'horror';
   const tags = ['horror', 'scary stories', 'creepy', 'stickman', horror ? 'horror story' : 'rules horror', 'animated horror', 'shorts', ep.series.tag.toLowerCase()];
-  const hashtags = ['#horror', '#scarystories', '#creepy', '#stickman', horror ? '#horrorstory' : '#rules', '#shorts'];
+  // story tags from the places and things in this episode (scene kinds + the story tag), then reach tags
+  const TOPIC: Record<string, string> = { hallway: '#hotel', elevator: '#elevator', ward: '#hospital', church: '#church', car: '#roadtrip', woods: '#forest', cabin: '#cabin',
+    looming: '#cryptid', tracks: '#cryptid', lighthouse: '#lighthouse', basement: '#basement', attic: '#attic', nursery: '#babymonitor', kitchen: '#home', street: '#nightwalk',
+    building: '#apartment', bathroom: '#mirror', mirror: '#mirror', 'phone.thread': '#textmessage', 'phone.lock': '#phone', door: '#knocking' };
+  const topic = [...new Set(ep.scenes.map(s => TOPIC[s.scene]).filter(Boolean))].slice(0, 3);
+  const storyTag = '#' + String(ep.series.tag ?? '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+  const hashtags = [...new Set(['#horror', '#scarystories', '#creepy', '#stickman', horror ? '#horrorstory' : '#rules', '#animation', '#storytime', ...topic, ...(storyTag.length > 3 ? [storyTag] : []), '#fyp', '#shorts'])];
   const fitTitle = (base: string, suffix: string, max: number) => {
     base = base.replace(/[.…,]+$/, '');
     if ((base + suffix).length <= max) return base + suffix;
@@ -60,7 +66,7 @@ cli(async (a) => {
     episode: epName(file), series: ep.series, hook, poll, durationSec: meta.durationSec,
     file: final, fileName: `${epName(file)}.mp4`, mimetype: 'video/mp4', sizeBytes: statSync(final).size, coverMs,
     youtube: { title: ytTitle, description: `${body}\n\n${hashtags.join(' ')}`, tags, categoryId: '24', privacyStatus: 'public' },
-    instagram: { caption: `${hook}\n\n${rules.length ? rules.join('\n') + '\n\n' : ''}Comment: ${poll}\n\n${hashtags.filter(h => h !== '#shorts').join(' ')} #reels`, share_to_feed: true, thumb_offset: coverMs },
+    instagram: { caption: `${hook}\n\n${rules.length ? rules.join('\n') + '\n\n' : ''}Comment: ${poll}\n\n${hashtags.filter(h => h !== '#shorts').join(' ')} #reels #explore`, share_to_feed: true, thumb_offset: coverMs },
     tiktok: { caption: `${hook} ${poll} ${hashtags.filter(h => h !== '#shorts').join(' ')} #fyp`.slice(0, 2200), video_cover_timestamp_ms: coverMs },
     thumbJpegBase64: readFileSync(thumb).toString('base64'),
     qa: meta.qa, loudness: meta.loudness, voice: meta.voice, builtAt: meta.builtAt,

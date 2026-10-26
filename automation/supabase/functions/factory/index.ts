@@ -3,7 +3,7 @@
 //  - the daily GitHub Actions job: a GitHub OIDC token (no stored secret) for ecomzioles/stickman-vids on the default
 //    branch, from a scheduled or manual run;
 //  - the website and Claude: the x-factory-key header (night.secrets factory_key).
-// Actions: config, sign (signed upload URLs), delete, put (vault/health/settings docs), log.
+// Actions: config (settings, vault, open story ideas), sign (signed upload URLs), delete, put (vault/health/settings/requests/ideas docs), log.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';
 
@@ -56,11 +56,13 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case 'config': {
-        const docs = await rpc<any[]>('night_factory_read', { p_collections: ['vault', 'settings', 'posts'] });
+        const docs = await rpc<any[]>('night_factory_read', { p_collections: ['vault', 'settings', 'posts', 'ideas'] });
         const settings = docs.find((d) => d.collection === 'settings' && d.id === 'main')?.data ?? {};
         const vault = docs.filter((d) => d.collection === 'vault').map((d) => ({ id: d.id, status: d.data.status, slotAt: d.data.slotAt, night: d.data.night, part: d.data.part, arcTag: d.data.arcTag, title: d.data.title, teaser: d.data.teaser, format: d.data.format, factory: d.data.factory ?? false, factoryMeta: d.data.factoryMeta ?? null }));
         const posted = docs.filter((d) => d.collection === 'posts').map((d) => d.id);
-        return json({ caller, factory: settings.factory ?? {}, vault, posted, gemini: caller === 'github' ? await rpc<string | null>('night_factory_secret', { p_key: 'gemini_api_key' }) : undefined });
+        // viewer and owner story ideas waiting to be made (newest and most liked first)
+        const ideas = docs.filter((d) => d.collection === 'ideas' && (d.data?.status ?? 'new') === 'new').map((d) => ({ id: d.id, text: String(d.data.text ?? '').slice(0, 400), source: d.data.source ?? 'owner', likes: Number(d.data.likes ?? 0), createdAt: Number(d.data.createdAt ?? 0) }));
+        return json({ caller, factory: settings.factory ?? {}, vault, posted, ideas, gemini: caller === 'github' ? await rpc<string | null>('night_factory_secret', { p_key: 'gemini_api_key' }) : undefined });
       }
       case 'sign': {
         const paths: unknown[] = Array.isArray(body.paths) ? body.paths.slice(0, 20) : [];

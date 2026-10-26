@@ -29,6 +29,9 @@ async function deleteStorage(url: string): Promise<boolean> {
   try { await factoryCall('delete', { paths: [decodeURIComponent(m[1])] }); return true; } catch { return false; }
 }
 
+/** every post carries hashtags, even one made without a prepared caption */
+const withTags = (c: string) => (/#\w/.test(c) ? c : `${c}\n\n#horror #scarystories #creepy #stickman #horrorstory #animation #storytime #fyp #reels #explore`.trim()).slice(0, 2200);
+
 export interface TickResult { ok: boolean; skipped?: string; did: string[]; errors: string[] }
 
 export async function runAutopost(now = Date.now()): Promise<TickResult> {
@@ -92,7 +95,7 @@ async function runTick(now: number): Promise<TickResult> {
     try {
       if (!a.igContainer || now - (a.igContainerAt ?? 0) > 40 * MIN) {
         const r = await execute(key, 'INSTAGRAM_POST_IG_USER_MEDIA', ig.accountId, {
-          ig_user_id: ig.igUserId, media_type: 'REELS', video_url: v.data.finalUrl, caption: v.data.instagram?.caption ?? v.data.title ?? '',
+          ig_user_id: ig.igUserId, media_type: 'REELS', video_url: v.data.finalUrl, caption: withTags(v.data.instagram?.caption ?? v.data.title ?? ''),
           share_to_feed: true, ...(v.data.instagram?.thumbOffsetMs ? { thumb_offset: v.data.instagram.thumbOffsetMs } : {}),
         });
         const cid = String(deep(r, 'id') ?? '');

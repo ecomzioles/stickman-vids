@@ -216,7 +216,8 @@ export async function generateVideo(idea: unknown, look: unknown, characters?: u
     const { data } = await loadAll();
     const open = (data as unknown as Record<string, { data: { type?: string; status?: string; createdAt?: number } }[]>).requests
       .filter((r) => r.data.type === 'generate' && (r.data.status === 'pending' || r.data.status === 'running') && Date.now() - (r.data.createdAt ?? 0) < 2 * 3600_000).length;
-    if (open >= 2) throw new ValidationError('Two videos are already being made. Wait for one to finish.');
+    // each request runs on its own GitHub machine (Pro allows 40 at once); the cap only stops runaway double-clicks
+    if (open >= 30) throw new ValidationError('30 videos are already being made. Wait for a few to finish.');
     const id = newId('gen');
     await writeDoc('requests', id, { type: 'generate', idea: body, characters: cast, look, status: 'running', stage: 'starting', createdAt: Date.now(), engine: 'github' }, false);
     try {
@@ -225,7 +226,7 @@ export async function generateVideo(idea: unknown, look: unknown, characters?: u
       await writeDoc('requests', id, { status: 'failed', stage: 'failed', error: (e as Error).message.slice(0, 200) });
       throw new ValidationError((e as Error).message);
     }
-    return 'Started. The story is written in about a minute, the video is ready in about 25 minutes, and Part 1 posts to Instagram by itself straight away.';
+    return 'Started. The story is written in about 5 minutes, the video is ready about 30 minutes later, and Part 1 posts to Instagram by itself straight away. You can start as many as you like.';
   });
 }
 
