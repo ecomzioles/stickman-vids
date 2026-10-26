@@ -54,9 +54,9 @@ export const Moon: React.FC<{ cx: number; cy: number; r: number; id: string }> =
   <g>
     <Glow id={`${id}-h`} cx={cx} cy={cy} rx={r * 4.5} color="#AFC0FF" o={0.35} />
     <circle cx={cx} cy={cy} r={r} fill={C.moon} />
-    <circle cx={cx - r * 0.3} cy={cy - r * 0.2} r={r * 0.18} fill="#9AA4D2" opacity={0.6} />
-    <circle cx={cx + r * 0.25} cy={cy + r * 0.3} r={r * 0.12} fill="#9AA4D2" opacity={0.5} />
-    <circle cx={cx + r * 0.35} cy={cy - r * 0.35} r={r * 0.08} fill="#9AA4D2" opacity={0.5} />
+    <circle cx={cx - r * 0.3} cy={cy - r * 0.2} r={r * 0.18} fill="#D4CBC4" opacity={0.6} />
+    <circle cx={cx + r * 0.25} cy={cy + r * 0.3} r={r * 0.12} fill="#D4CBC4" opacity={0.5} />
+    <circle cx={cx + r * 0.35} cy={cy - r * 0.35} r={r * 0.08} fill="#D4CBC4" opacity={0.5} />
   </g>
 );
 
@@ -148,7 +148,7 @@ export const Chars: React.FC<{ ctx: SceneCtx; floorY: number; defaultX?: number;
           <g key={c.id + i} opacity={vis}>
             {!placed && <ContactShadow id={`cs-${ctx.sc.id}-${i}`} cx={cx} y={footY} size={size} lightX={lightX} />}
             <Stickman pose={pose} size={drawSize} cx={cx} cy={cy} facing={facing} face={(face ?? 'neutral') as Face}
-              tint={c.tint} prop={c.prop} color={c.tint === 'red' ? '#C9C2C2' : color} shade={shade} variant={variantFor(ctx, c)} lookSide={eye.side}
+              tint={c.tint} prop={c.prop} color={c.tint === 'red' ? '#D4CBC4' : color} shade={shade} variant={variantFor(ctx, c)} lookSide={eye.side}
               sweat={(ctx.local % 45) / 45} phoneGlow={c.prop === 'phone' ? 0.9 + 0.1 * Math.sin(ctx.local / 7) : 0}
               blink={blinkPhase < 4 && face !== 'asleep' && face !== 'shock'} />
           </g>
@@ -191,8 +191,8 @@ export const HangingBulb: React.FC<{ id: string; x: number; y0: number; len: num
   const bx = x + Math.sin(a) * len, by = y0 + Math.cos(a) * len;
   return (
     <g>
-      <line x1={x} y1={y0} x2={bx} y2={by - r} stroke="#0A0C18" strokeWidth={4} />
-      {shade && <path d={`M${bx - r * 2.2} ${by - r * 0.2} L${bx - r * 0.8} ${by - r * 1.6} L${bx + r * 0.8} ${by - r * 1.6} L${bx + r * 2.2} ${by - r * 0.2} Z`} fill="#1A1E30" transform={`rotate(${-angle} ${bx} ${by})`} />}
+      <line x1={x} y1={y0} x2={bx} y2={by - r} stroke="#2A241F" strokeWidth={4} />
+      {shade && <path d={`M${bx - r * 2.2} ${by - r * 0.2} L${bx - r * 0.8} ${by - r * 1.6} L${bx + r * 0.8} ${by - r * 1.6} L${bx + r * 2.2} ${by - r * 0.2} Z`} fill="#493E35" transform={`rotate(${-angle} ${bx} ${by})`} />}
       <Bloom id={id} cx={bx} cy={by} r={r * 3.2} color={color} o={level} />
       <circle cx={bx} cy={by} r={r} fill={level > 0.3 ? '#FFF1CC' : '#6A6150'} />
     </g>
@@ -215,7 +215,7 @@ export const LightCone: React.FC<{ id: string; x0: number; x1: number; y: number
         const sw0 = W * 0.05, sw1 = W * 0.11;
         const k2 = (fx - cx) / (w / 2);
         const bx = cx + k2 * (bw / 2);
-        return <polygon key={k} points={`${fx - sw0 / 2},${y} ${fx + sw0 / 2},${y} ${bx + sw1 / 2},${y2} ${bx - sw1 / 2},${y2}`} fill="#05060C" opacity={0.85 * shadows} />;
+        return <polygon key={k} points={`${fx - sw0 / 2},${y} ${fx + sw0 / 2},${y} ${bx + sw1 / 2},${y2} ${bx - sw1 / 2},${y2}`} fill="#1D1915" opacity={0.85 * shadows} />;
       })}
     </g>
   );

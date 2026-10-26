@@ -102,6 +102,7 @@ jobs:
           path: |
             studio/out/*.log
             studio/out/*/contact.png
+            studio/out/v3-*/post.mp4
             studio/episodes/hf-*.json
           retention-days: 7
           if-no-files-found: ignore

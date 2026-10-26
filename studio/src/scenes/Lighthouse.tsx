@@ -56,7 +56,7 @@ const StormSky: React.FC<{ id: string; ctx: SceneCtx; h: number; lamp: number }>
         const y = 0.06 * H + ((hashNoise(i * 3.1) + 1) / 2) * (h - 0.12 * H);
         const w = 520 + ((hashNoise(i * 5.3) + 1) / 2) * 620;
         const x = ((((hashNoise(i * 1.9) + 1) / 2) * (W + w) + t * (8 + i * 3)) % (W + w)) - w / 2;
-        const shade = i % 3 === 0 ? '#22404B' : i % 3 === 1 ? '#0D1C22' : '#173038';
+        const shade = i % 3 === 0 ? '#554E48' : i % 3 === 1 ? '#292522' : '#403A35';
         return <ellipse key={i} cx={x} cy={y} rx={w / 2} ry={70 + (i % 4) * 26} fill={shade} opacity={0.75} />;
       })}
       {L.k > 0 && <rect x={OVER.x} y={OVER.y} width={OVER.w} height={h - OVER.y} fill="#BFD6FF" opacity={0.45 * L.k} />}
@@ -81,7 +81,7 @@ const Sea: React.FC<{ id: string; ctx: SceneCtx; y: number; bottom: number; roug
         const amp = (6 + k * k * 4.5) * rough, len = 160 + k * 90, sp = 0.5 + k * 0.22;
         const pts: string[] = [];
         for (let x = OVER.x; x <= OVER.x + OVER.w; x += 24) pts.push(`${x},${yy + amp * Math.sin(x / len + t * sp + k * 1.7) + amp * 0.35 * Math.sin(x / (len * 0.37) - t * sp * 1.6 + k)}`);
-        const fill = k % 2 ? '#0A1C22' : '#0C232A';
+        const fill = k % 2 ? '#28231F' : '#2F2A25';
         return (
           <g key={k}>
             <polygon points={`${OVER.x},${bottom + 300} ${pts.join(' ')} ${OVER.x + OVER.w},${bottom + 300}`} fill={fill} opacity={0.9} />
@@ -100,9 +100,9 @@ const Ship: React.FC<{ x: number; y: number; scale: number; lights: number; fram
   const w = 300 * scale, h = 46 * scale;
   return (
     <g transform={`translate(${x},${y + Math.sin(frame / 22) * 4 * scale}) rotate(${Math.sin(frame / 31) * 1.2})`}>
-      <polygon points={`${-w / 2},0 ${w / 2},0 ${w / 2 - 20 * scale},${h} ${-w / 2 + 26 * scale},${h}`} fill="#020405" />
-      <rect x={-w * 0.18} y={-h * 1.1} width={w * 0.34} height={h * 1.1} fill="#020405" />
-      <rect x={-w * 0.02} y={-h * 2.2} width={8 * scale} height={h * 1.2} fill="#020405" />
+      <polygon points={`${-w / 2},0 ${w / 2},0 ${w / 2 - 20 * scale},${h} ${-w / 2 + 26 * scale},${h}`} fill="#0C0B0A" />
+      <rect x={-w * 0.18} y={-h * 1.1} width={w * 0.34} height={h * 1.1} fill="#0C0B0A" />
+      <rect x={-w * 0.02} y={-h * 2.2} width={8 * scale} height={h * 1.2} fill="#0C0B0A" />
       {!dark && Array.from({ length: lights }, (_, i) => {
         const lx = -w * 0.42 + (i * w * 0.84) / Math.max(1, lights - 1);
         const ly = i % 3 === 1 ? -h * 0.6 : h * 0.35;
@@ -180,24 +180,24 @@ export const LighthouseScene: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       <Sea id={id} ctx={ctx} y={horizon} bottom={H} rough={1.4} lamp={level} phase={phase} />
       {ctx.params.ship && <Ship x={0.2 * W + approach * 0.12 * W} y={horizon - 6 + approach * 90} scale={0.55 + approach * 0.9} lights={ctx.params.shipLights ?? 7} frame={ctx.sc.from + ctx.local} dark={level > 0.5 && !!ctx.params.shipHidesInLight} />}
       {/* the rock */}
-      <path d={`M ${tx - 430} ${baseY + 160} Q ${tx - 330} ${baseY - 30} ${tx - 160} ${baseY - 20} Q ${tx} ${baseY - 60} ${tx + 170} ${baseY - 10} Q ${tx + 360} ${baseY + 10} ${tx + 450} ${baseY + 170} Z`} fill="#06090B" />
-      <path d={`M ${tx - 300} ${baseY + 40} Q ${tx - 120} ${baseY - 10} ${tx + 40} ${baseY + 20}`} fill="none" stroke="#1E3238" strokeWidth={5} opacity={0.6} />
+      <path d={`M ${tx - 430} ${baseY + 160} Q ${tx - 330} ${baseY - 30} ${tx - 160} ${baseY - 20} Q ${tx} ${baseY - 60} ${tx + 170} ${baseY - 10} Q ${tx + 360} ${baseY + 10} ${tx + 450} ${baseY + 170} Z`} fill="#131210" />
+      <path d={`M ${tx - 300} ${baseY + 40} Q ${tx - 120} ${baseY - 10} ${tx + 40} ${baseY + 20}`} fill="none" stroke="#433F3B" strokeWidth={5} opacity={0.6} />
       {/* keeper's cottage */}
-      <rect x={tx + 150} y={baseY - 120} width={170} height={110} fill="#0B1114" />
-      <polygon points={`${tx + 140},${baseY - 120} ${tx + 235},${baseY - 185} ${tx + 330},${baseY - 120}`} fill="#080C0E" />
+      <rect x={tx + 150} y={baseY - 120} width={170} height={110} fill="#1D1B19" />
+      <polygon points={`${tx + 140},${baseY - 120} ${tx + 235},${baseY - 185} ${tx + 330},${baseY - 120}`} fill="#161514" />
       <rect x={tx + 190} y={baseY - 90} width={36} height={40} fill={LAMP} opacity={0.75} />
       {/* tower: tapered, two dark bands */}
-      <defs><linearGradient id={`${id}-tw`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5D6A6E" /><stop offset="0.45" stopColor="#C9D1D2" /><stop offset="1" stopColor="#3B4548" /></linearGradient></defs>
+      <defs><linearGradient id={`${id}-tw`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8E8C8A" /><stop offset="0.45" stopColor="#C9D1D2" /><stop offset="1" stopColor="#5F5D5B" /></linearGradient></defs>
       <polygon points={`${tx - 62},${topY + 110} ${tx + 62},${topY + 110} ${tx + 112},${baseY - 20} ${tx - 112},${baseY - 20}`} fill={`url(#${id}-tw)`} />
-      {[0.3, 0.62].map((f, i) => { const y0 = topY + 110 + (baseY - topY - 130) * f; const hw0 = 62 + 50 * f, hw1 = 62 + 50 * (f + 0.1); return <polygon key={i} points={`${tx - hw0},${y0} ${tx + hw0},${y0} ${tx + hw1},${y0 + (baseY - topY) * 0.1} ${tx - hw1},${y0 + (baseY - topY) * 0.1}`} fill="#1A2023" opacity={0.92} />; })}
-      {[0.18, 0.47, 0.8].map((f, i) => <rect key={i} x={tx - 10} y={topY + 110 + (baseY - topY - 130) * f} width={20} height={34} fill={i === 1 && ctx.params.stairLight ? LAMP : '#0A0F11'} opacity={0.9} />)}
+      {[0.3, 0.62].map((f, i) => { const y0 = topY + 110 + (baseY - topY - 130) * f; const hw0 = 62 + 50 * f, hw1 = 62 + 50 * (f + 0.1); return <polygon key={i} points={`${tx - hw0},${y0} ${tx + hw0},${y0} ${tx + hw1},${y0 + (baseY - topY) * 0.1} ${tx - hw1},${y0 + (baseY - topY) * 0.1}`} fill="#302F2D" opacity={0.92} />; })}
+      {[0.18, 0.47, 0.8].map((f, i) => <rect key={i} x={tx - 10} y={topY + 110 + (baseY - topY - 130) * f} width={20} height={34} fill={i === 1 && ctx.params.stairLight ? LAMP : '#1A1817'} opacity={0.9} />)}
       {/* gallery + lantern */}
-      <rect x={tx - 92} y={topY + 96} width={184} height={16} fill="#0C1113" />
-      {Array.from({ length: 9 }, (_, i) => <line key={i} x1={tx - 88 + i * 22} y1={topY + 70} x2={tx - 88 + i * 22} y2={topY + 98} stroke="#0C1113" strokeWidth={4} />)}
-      <line x1={tx - 92} y1={topY + 70} x2={tx + 92} y2={topY + 70} stroke="#0C1113" strokeWidth={5} />
-      <rect x={tx - 54} y={topY} width={108} height={96} fill="#0B1012" />
-      <rect x={tx - 44} y={topY + 8} width={88} height={80} fill={level > 0 ? LAMP : '#1A2427'} opacity={0.35 + 0.6 * level} />
-      <polygon points={`${tx - 62},${topY} ${tx},${topY - 58} ${tx + 62},${topY}`} fill="#0B1012" />
+      <rect x={tx - 92} y={topY + 96} width={184} height={16} fill="#1C1B1A" />
+      {Array.from({ length: 9 }, (_, i) => <line key={i} x1={tx - 88 + i * 22} y1={topY + 70} x2={tx - 88 + i * 22} y2={topY + 98} stroke="#1C1B1A" strokeWidth={4} />)}
+      <line x1={tx - 92} y1={topY + 70} x2={tx + 92} y2={topY + 70} stroke="#1C1B1A" strokeWidth={5} />
+      <rect x={tx - 54} y={topY} width={108} height={96} fill="#1B1918" />
+      <rect x={tx - 44} y={topY + 8} width={88} height={80} fill={level > 0 ? LAMP : '#33312F'} opacity={0.35 + 0.6 * level} />
+      <polygon points={`${tx - 62},${topY} ${tx},${topY - 58} ${tx + 62},${topY}`} fill="#1B1918" />
       {level > 0 && <Bloom id={`${id}-bl`} cx={tx} cy={lampY} r={70 + 260 * facing} color={LAMP} o={level * (0.55 + 0.45 * facing)} />}
       {front && beam}
       <Spray ctx={ctx} x={tx - 380} y={baseY + 40} w={240} />
@@ -244,22 +244,22 @@ export const LampRoom: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       <defs>
         <linearGradient id={`${id}-ln`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3A3222" /><stop offset={clamp(0.5 + 0.4 * Math.cos(phase), 0.05, 0.95)} stopColor={level > 0 ? LAMP_HOT : '#4A4A40'} /><stop offset="1" stopColor="#2A251B" /></linearGradient>
       </defs>
-      <rect x={lens.cx - lens.w / 2 - 20} y={lens.cy + lens.h / 2} width={lens.w + 40} height={floorY - lens.cy - lens.h / 2} fill="#0E1214" />
+      <rect x={lens.cx - lens.w / 2 - 20} y={lens.cy + lens.h / 2} width={lens.w + 40} height={floorY - lens.cy - lens.h / 2} fill="#1E1D1C" />
       <rect x={lens.cx - lens.w / 2} y={lens.cy - lens.h / 2} width={lens.w} height={lens.h} rx={60} fill={`url(#${id}-ln)`} opacity={0.55 + 0.45 * level} />
       {Array.from({ length: 13 }, (_, i) => {
         const y = lens.cy - lens.h / 2 + 30 + i * ((lens.h - 60) / 12);
         const mid = Math.abs(i - 6) / 6;
         return <rect key={i} x={lens.cx - lens.w / 2 + 14 + mid * 30} y={y} width={lens.w - 28 - mid * 60} height={9} rx={4} fill="#FFF0C8" opacity={(0.12 + 0.35 * (1 - mid)) * (0.3 + 0.7 * level)} />;
       })}
-      <rect x={lens.cx - 8} y={lens.cy - lens.h / 2 - 40} width={16} height={40} fill="#0E1214" />
+      <rect x={lens.cx - 8} y={lens.cy - lens.h / 2 - 40} width={16} height={40} fill="#1E1D1C" />
       {level > 0 && <Bloom id={`${id}-core`} cx={lens.cx} cy={lens.cy} r={140 + 520 * facing} color={LAMP} o={level * (0.4 + 0.6 * facing)} />}
       {/* floor grating + hatch */}
-      <rect x={OVER.x} y={floorY} width={OVER.w} height={H - floorY - OVER.y} fill="#07090A" />
-      {Array.from({ length: 22 }, (_, i) => <line key={i} x1={OVER.x + i * 60} y1={floorY} x2={OVER.x + i * 60 - 30} y2={H + 100} stroke="#151B1E" strokeWidth={3} />)}
+      <rect x={OVER.x} y={floorY} width={OVER.w} height={H - floorY - OVER.y} fill="#121211" />
+      {Array.from({ length: 22 }, (_, i) => <line key={i} x1={OVER.x + i * 60} y1={floorY} x2={OVER.x + i * 60 - 30} y2={H + 100} stroke="#2A2826" strokeWidth={3} />)}
       <g transform={`translate(${0.12 * W},${floorY + 120})`}>
         <rect x={-120} y={-20} width={240} height={40} fill="#020303" opacity={hatchLift > 0 ? 1 : 0} />
-        <rect x={-120} y={-20 - hatchLift * 60} width={240} height={40} fill="#20282B" stroke="#0A0E10" strokeWidth={6} transform={`skewX(${-hatchLift * 10})`} />
-        {hatchLift > 0.1 && Array.from({ length: 4 }, (_, i) => <rect key={i} x={-90 + i * 44} y={-22} width={14} height={10} rx={6} fill="#C9CCD1" opacity={0.7} />)}
+        <rect x={-120} y={-20 - hatchLift * 60} width={240} height={40} fill="#3A3836" stroke="#191716" strokeWidth={6} transform={`skewX(${-hatchLift * 10})`} />
+        {hatchLift > 0.1 && Array.from({ length: 4 }, (_, i) => <rect key={i} x={-90 + i * 44} y={-22} width={14} height={10} rx={6} fill="#C8C7C6" opacity={0.7} />)}
       </g>
       <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#000" opacity={0.28 * (1 - level)} />
       <Chars ctx={ctx} floorY={floorY + 10} defaultX={0.3} focus={ctx.params.handprint ? [0.24 * W, 0.4 * H] : [lens.cx, lens.cy]} lightX={lens.cx} />
@@ -277,7 +277,7 @@ export const SpiralStairs: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const sweep = level * Math.max(0, Math.cos(phase)) ** 8;
   return (
     <SceneSvg>
-      <defs><RGrad id={`${id}-well`} stops={[[0, '#000000'], [0.55, '#0B1113'], [1, '#1D272A']]} /></defs>
+      <defs><RGrad id={`${id}-well`} stops={[[0, '#000000'], [0.55, '#1C1A19'], [1, '#373533']]} /></defs>
       <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill={`url(#${id}-well)`} />
       {/* steps spiral inward = depth */}
       {Array.from({ length: 46 }, (_, i) => {
@@ -288,7 +288,7 @@ export const SpiralStairs: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         return <g key={i} transform={`translate(${x},${y}) rotate(${(a * 180) / Math.PI + 90})`}><rect x={-r * 0.42} y={-9 * (1 - depth) - 3} width={r * 0.42} height={18 * (1 - depth) + 6} fill={`rgb(${shade},${shade + 8},${shade + 10})`} /></g>;
       })}
       {/* rail */}
-      <path d={Array.from({ length: 90 }, (_, i) => { const depth = i / 90, r = 640 * (1 - depth) ** 1.35 + 30; const a = (i / 90) * 46 * 0.55 + t * 0.06; return `${i ? 'L' : 'M'} ${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r * 0.82}`; }).join(' ')} fill="none" stroke="#8B9294" strokeWidth={5} opacity={0.55} />
+      <path d={Array.from({ length: 90 }, (_, i) => { const depth = i / 90, r = 640 * (1 - depth) ** 1.35 + 30; const a = (i / 90) * 46 * 0.55 + t * 0.06; return `${i ? 'L' : 'M'} ${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r * 0.82}`; }).join(' ')} fill="none" stroke="#C4C4C3" strokeWidth={5} opacity={0.55} />
       {/* the thing at the bottom */}
       {below > 0 && <g opacity={below}><circle cx={cx - 9} cy={cy} r={4} fill="#F4F1EA" /><circle cx={cx + 9} cy={cy} r={4} fill="#F4F1EA" /></g>}
       {/* lamp sweeping through the window slits */}
@@ -314,23 +314,23 @@ export const RadioDesk: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   }).join(' ');
   return (
     <SceneSvg>
-      <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#0C1214" />
+      <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#1D1B1A" />
       {/* porthole window with the storm */}
       <defs><clipPath id={`${id}-win`}><circle cx={0.78 * W} cy={0.18 * H} r={170} /></clipPath></defs>
       <g clipPath={`url(#${id}-win)`}><StormSky id={id} ctx={ctx} h={0.3 * H} lamp={level} /><rect x={0.5 * W} y={0.2 * H} width={W} height={300} fill="#071216" /><GlassRain ctx={ctx} x={0.6 * W} y={0.05 * H} w={380} h={360} /></g>
-      <circle cx={0.78 * W} cy={0.18 * H} r={178} fill="none" stroke="#2A3235" strokeWidth={22} />
+      <circle cx={0.78 * W} cy={0.18 * H} r={178} fill="none" stroke="#474543" strokeWidth={22} />
       {/* desk */}
       <rect x={OVER.x} y={deskY} width={OVER.w} height={H} fill="#1B1611" />
       <rect x={OVER.x} y={deskY} width={OVER.w} height={14} fill="#2B241B" />
       {/* the set */}
-      <rect x={set.x} y={set.y} width={set.w} height={set.h} rx={18} fill="#22292B" stroke="#0B0F10" strokeWidth={8} />
+      <rect x={set.x} y={set.y} width={set.w} height={set.h} rx={18} fill="#3B3938" stroke="#191817" strokeWidth={8} />
       <rect x={set.x + 40} y={set.y + 36} width={set.w * 0.5} height={set.h - 72} rx={8} fill="#0A1A12" />
       <polyline points={wave} fill="none" stroke="#7FF0A8" strokeWidth={3} opacity={0.85} />
       <text x={set.x + set.w * 0.58 + 30} y={set.y + 92} fontFamily={FONT.mono} fontSize={56} fontWeight={600} fill={LAMP}>{String(ctx.params.channel ?? 'CH 16')}</text>
-      {[0, 1].map(i => { const kx = set.x + set.w * 0.66 + i * 130, ky = set.y + set.h * 0.7; return <g key={i}><circle cx={kx} cy={ky} r={38} fill="#111617" stroke="#3A4447" strokeWidth={5} /><line x1={kx} y1={ky} x2={kx + Math.cos(i + ctx.local / 90) * 28} y2={ky + Math.sin(i + ctx.local / 90) * 28} stroke="#C9CCD1" strokeWidth={5} /></g>; })}
+      {[0, 1].map(i => { const kx = set.x + set.w * 0.66 + i * 130, ky = set.y + set.h * 0.7; return <g key={i}><circle cx={kx} cy={ky} r={38} fill="#222120" stroke="#5E5B59" strokeWidth={5} /><line x1={kx} y1={ky} x2={kx + Math.cos(i + ctx.local / 90) * 28} y2={ky + Math.sin(i + ctx.local / 90) * 28} stroke="#C8C7C6" strokeWidth={5} /></g>; })}
       <circle cx={set.x + set.w - 40} cy={set.y + 40} r={10} fill={voice ? '#FF4B3E' : '#3A1A16'} />
       {/* handset on its coiled cord */}
-      <path d={Array.from({ length: 24 }, (_, i) => `${i ? 'L' : 'M'} ${set.x + set.w - 60 - i * 9} ${set.y + set.h + 10 + i * 6 + (i % 2) * 14}`).join(' ')} fill="none" stroke="#0A0D0E" strokeWidth={6} />
+      <path d={Array.from({ length: 24 }, (_, i) => `${i ? 'L' : 'M'} ${set.x + set.w - 60 - i * 9} ${set.y + set.h + 10 + i * 6 + (i % 2) * 14}`).join(' ')} fill="none" stroke="#171615" strokeWidth={6} />
       <rect x={set.x + set.w - 330} y={deskY - 50} width={130} height={60} rx={26} fill="#151A1B" />
       {/* logbook + mug */}
       <rect x={0.06 * W} y={deskY + 40} width={360} height={220} fill="#E9E2D0" transform={`rotate(-6 ${0.06 * W} ${deskY + 40})`} />
@@ -361,7 +361,7 @@ export const Logbook: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         <rect x={page.x - 18} y={page.y - 18} width={page.w + 36} height={page.h + 36} rx={10} fill="#3B2615" />
         <rect x={page.x} y={page.y} width={page.w} height={page.h} fill="#EAE3CF" />
         <line x1={W / 2} y1={page.y} x2={W / 2} y2={page.y + page.h} stroke="#C9BFA4" strokeWidth={4} />
-        {Array.from({ length: 14 }, (_, i) => <line key={i} x1={page.x + 30} y1={page.y + 150 + i * 66} x2={page.x + page.w - 30} y2={page.y + 150 + i * 66} stroke="#BFC9D6" strokeWidth={2} />)}
+        {Array.from({ length: 14 }, (_, i) => <line key={i} x1={page.x + 30} y1={page.y + 150 + i * 66} x2={page.x + page.w - 30} y2={page.y + 150 + i * 66} stroke="#CAC7C4" strokeWidth={2} />)}
         <line x1={page.x + 110} y1={page.y} x2={page.x + 110} y2={page.y + page.h} stroke="#D9A0A0" strokeWidth={2} />
         <text x={page.x + 130} y={page.y + 100} fontFamily={FONT.mono} fontSize={34} fill="#6E675A">{String(ctx.params.date ?? '')}</text>
         {lines.map((ln, i) => {
@@ -373,7 +373,7 @@ export const Logbook: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
           return <text key={i} x={page.x + 130} y={y} fontFamily="'Permanent Marker', cursive" fontSize={60} fill="#2B2B33" opacity={0.86} transform={`rotate(${hashNoise(i * 3) * 1.2} ${page.x + 130} ${y})`}>{ln.slice(0, chars)}</text>;
         })}
       </g>
-      {pen && <g transform={`translate(${(pen as [number, number])[0]},${(pen as [number, number])[1]}) rotate(28)`}><rect x={-10} y={-260} width={20} height={250} fill="#C88B2E" /><polygon points="-10,-10 10,-10 0,22" fill="#2B2B33" /></g>}
+      {pen && <g transform={`translate(${(pen as [number, number])[0]},${(pen as [number, number])[1]}) rotate(28)`}><rect x={-10} y={-260} width={20} height={250} fill="#C88B2E" /><polygon points="-10,-10 10,-10 0,22" fill="#464443" /></g>}
       {sweep > 0.02 && <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill={LAMP} opacity={0.24 * sweep} style={{ mixBlendMode: 'screen' }} />}
       <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#000" opacity={0.22 * (1 - level)} />
     </SceneSvg>
@@ -401,10 +401,10 @@ export const Gallery: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       {/* slanted rain */}
       {Array.from({ length: 60 }, (_, i) => { const x = ((hashNoise(i * 2.1) + 1) / 2) * (W + 400) - ((t * 600) % (W + 400)) + 200; const y = ((((hashNoise(i * 5.9) + 1) / 2) * H + t * 1400) % (H + 200)) - 100; return <line key={i} x1={x} y1={y} x2={x - 40} y2={y + 90} stroke="#CFE2E6" strokeOpacity={0.22} strokeWidth={2.5} />; })}
       {/* railing in the foreground */}
-      <rect x={OVER.x} y={railY} width={OVER.w} height={16} fill="#0A0E10" />
-      {Array.from({ length: 12 }, (_, i) => <rect key={i} x={OVER.x + i * 110} y={railY} width={12} height={H - railY + 200} fill="#0A0E10" />)}
-      <rect x={OVER.x} y={railY + 240} width={OVER.w} height={10} fill="#0A0E10" />
-      <rect x={OVER.x} y={0.9 * H} width={OVER.w} height={H} fill="#06090A" />
+      <rect x={OVER.x} y={railY} width={OVER.w} height={16} fill="#191716" />
+      {Array.from({ length: 12 }, (_, i) => <rect key={i} x={OVER.x + i * 110} y={railY} width={12} height={H - railY + 200} fill="#191716" />)}
+      <rect x={OVER.x} y={railY + 240} width={OVER.w} height={10} fill="#191716" />
+      <rect x={OVER.x} y={0.9 * H} width={OVER.w} height={H} fill="#121110" />
       {level > 0 && <Bloom id={`${id}-bl`} cx={W * 0.5} cy={-80} r={200 + 400 * facing} color={LAMP} o={level * 0.5} />}
       <Chars ctx={ctx} floorY={0.9 * H} defaultX={0.3} sizeMul={1.05} focus={ctx.params.ship ? [0.56 * W, horizon] : null} />
     </SceneSvg>

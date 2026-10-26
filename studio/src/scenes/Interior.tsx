@@ -16,28 +16,28 @@ export const Bathroom: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const occupied = ctx.params.tubOccupied || (ctx.sc.spec.chars ?? []).some(c => c.pose === 'sitUp');
   return (
     <SceneSvg>
-      <Backdrop id="bt-wall" top="#24305C" bottom="#18204A" />
+      <Backdrop id="bt-wall" top="#4F8A93" bottom="#3E6E76" />
       {Array.from({ length: 16 }, (_, i) => <line key={`v${i}`} x1={OVER.x + i * 90} y1={OVER.y} x2={OVER.x + i * 90} y2={floor} stroke="#FFFFFF" strokeOpacity={0.06} strokeWidth={3} />)}
       {Array.from({ length: 22 }, (_, i) => <line key={`h${i}`} x1={OVER.x} y1={OVER.y + i * 90} x2={OVER.x + OVER.w} y2={OVER.y + i * 90} stroke="#FFFFFF" strokeOpacity={0.06} strokeWidth={3} />)}
       <Glow id="bt-light" cx={0.45 * W} cy={0.05 * H} rx={700} ry={600} color="#BFD0FF" o={0.16} />
-      <rect x={OVER.x} y={0.30 * H} width={OVER.w} height={14} fill="#36447E" />
-      <rect x={0.12 * W} y={0.30 * H - 50} width={30} height={50} rx={6} fill="#5A6AA8" /><rect x={0.18 * W} y={0.30 * H - 36} width={46} height={36} rx={8} fill="#7E8CC6" />
+      <rect x={OVER.x} y={0.30 * H} width={OVER.w} height={14} fill="#77B3BC" />
+      <rect x={0.12 * W} y={0.30 * H - 50} width={30} height={50} rx={6} fill="#BBD9DD" /><rect x={0.18 * W} y={0.30 * H - 36} width={46} height={36} rx={8} fill="#BBD9DD" />
       {/* clock shows the HUD time */}
-      <circle cx={cx} cy={cy} r={r + 10} fill="#141A3A" />
+      <circle cx={cx} cy={cy} r={r + 10} fill="#355A60" />
       <circle cx={cx} cy={cy} r={r} fill="#DADFEA" />
-      {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <line key={i} x1={cx + Math.sin(a) * r * 0.8} y1={cy - Math.cos(a) * r * 0.8} x2={cx + Math.sin(a) * r * 0.92} y2={cy - Math.cos(a) * r * 0.92} stroke="#3A4060" strokeWidth={4} />; })}
-      <line x1={cx} y1={cy} x2={cx + Math.sin(((h % 12) + m / 60) / 12 * Math.PI * 2) * r * 0.5} y2={cy - Math.cos(((h % 12) + m / 60) / 12 * Math.PI * 2) * r * 0.5} stroke="#1B2236" strokeWidth={8} strokeLinecap="round" />
-      <line x1={cx} y1={cy} x2={cx + Math.sin(((m + local / 900) / 60) * Math.PI * 2) * r * 0.78} y2={cy - Math.cos(((m + local / 900) / 60) * Math.PI * 2) * r * 0.78} stroke="#1B2236" strokeWidth={5} strokeLinecap="round" />
-      <rect x={OVER.x} y={floor} width={OVER.w} height={H} fill="#0C1028" />
+      {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <line key={i} x1={cx + Math.sin(a) * r * 0.8} y1={cy - Math.cos(a) * r * 0.8} x2={cx + Math.sin(a) * r * 0.92} y2={cy - Math.cos(a) * r * 0.92} stroke="#5EA2AD" strokeWidth={4} />; })}
+      <line x1={cx} y1={cy} x2={cx + Math.sin(((h % 12) + m / 60) / 12 * Math.PI * 2) * r * 0.5} y2={cy - Math.cos(((h % 12) + m / 60) / 12 * Math.PI * 2) * r * 0.5} stroke="#395B61" strokeWidth={8} strokeLinecap="round" />
+      <line x1={cx} y1={cy} x2={cx + Math.sin(((m + local / 900) / 60) * Math.PI * 2) * r * 0.78} y2={cy - Math.cos(((m + local / 900) / 60) * Math.PI * 2) * r * 0.78} stroke="#395B61" strokeWidth={5} strokeLinecap="round" />
+      <rect x={OVER.x} y={floor} width={OVER.w} height={H} fill="#254348" />
       {/* tub back, then occupant, then tub front rim */}
-      <rect x={0.08 * W} y={tubTop - 10} width={0.84 * W} height={40} rx={20} fill="#7480AC" />
+      <rect x={0.08 * W} y={tubTop - 10} width={0.84 * W} height={40} rx={20} fill="#BBD9DD" />
       {occupied && <Chars ctx={ctx} floorY={floor} place={() => ({ cx: 0.46 * W, cy: tubTop - 30, size: FIGURE_H * 1.15 })} />}
       {!occupied && <Chars ctx={ctx} floorY={floor + 260} defaultX={0.3} />}
-      <defs><VGrad id="bt-tub" stops={[[0, '#A4AED6'], [1, '#6E79A6']]} /></defs>
+      <defs><VGrad id="bt-tub" stops={[[0, '#BBD9DD'], [1, '#BBD9DD']]} /></defs>
       <rect x={0.08 * W} y={tubTop + 10} width={0.84 * W} height={tubBot - tubTop} rx={36} fill="url(#bt-tub)" />
       <rect x={0.08 * W + 20} y={tubTop + 18} width={0.84 * W - 40} height={14} rx={7} fill="#C9D0EA" opacity={0.6} />
-      <rect x={0.86 * W} y={tubTop - 80} width={22} height={80} rx={6} fill="#B0B8D8" /><rect x={0.82 * W} y={tubTop - 84} width={70} height={18} rx={9} fill="#B0B8D8" />
-      <rect x={0.14 * W} y={tubBot + 4} width={40} height={30} rx={8} fill="#55608C" /><rect x={0.80 * W} y={tubBot + 4} width={40} height={30} rx={8} fill="#55608C" />
+      <rect x={0.86 * W} y={tubTop - 80} width={22} height={80} rx={6} fill="#BBD9DD" /><rect x={0.82 * W} y={tubTop - 84} width={70} height={18} rx={9} fill="#BBD9DD" />
+      <rect x={0.14 * W} y={tubBot + 4} width={40} height={30} rx={8} fill="#A6CDD3" /><rect x={0.80 * W} y={tubBot + 4} width={40} height={30} rx={8} fill="#A6CDD3" />
     </SceneSvg>
   );
 };
@@ -65,18 +65,18 @@ export const Mirror: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const drip = Math.max(0, (local - end) / 40);
   return (
     <SceneSvg>
-      <Backdrop id="mr-wall" top="#202A55" bottom="#141A3A" />
+      <Backdrop id="mr-wall" top="#4A7A81" bottom="#34575D" />
       {Array.from({ length: 16 }, (_, i) => <line key={i} x1={OVER.x + i * 90} y1={OVER.y} x2={OVER.x + i * 90} y2={H} stroke="#fff" strokeOpacity={0.05} strokeWidth={3} />)}
       <defs>
         <clipPath id="mr-clip"><rect x={x0} y={top} width={x1 - x0} height={bot - top} rx={14} /></clipPath>
-        <RGrad id="mr-fog" stops={[[0, '#E8EEF8', 0.9], [0.7, '#C8D2E6', 0.82], [1, '#9AA6C4', 0.75]]} />
+        <RGrad id="mr-fog" stops={[[0, '#E8EEF8', 0.9], [0.7, '#C8D2E6', 0.82], [1, '#BED6DA', 0.75]]} />
         <clipPath id="mr-r1"><rect x={(W - lineW) / 2 - 20} y={ly1 - fs} width={(lineW + 40) * reveal1} height={fs * 1.4} /></clipPath>
         <clipPath id="mr-r2"><rect x={(W - lineW) / 2 - 20} y={ly2 - fs} width={(lineW + 40) * reveal2} height={fs * 1.4} /></clipPath>
       </defs>
-      <rect x={x0 - 22} y={top - 22} width={x1 - x0 + 44} height={bot - top + 44} rx={22} fill="#0F1430" />
+      <rect x={x0 - 22} y={top - 22} width={x1 - x0 + 44} height={bot - top + 44} rx={22} fill="#2C4A4E" />
       <g clipPath="url(#mr-clip)">
-        <rect x={x0} y={top} width={x1 - x0} height={bot - top} fill="#2A3460" />
-        {pr.ghost !== false && <Stickman pose={POSES.stand} size={0.36 * H} cx={0.66 * W} cy={top + 0.36 * H} face="blank" color="#0A0D20" shade="#0A0D20" opacity={0.55} />}
+        <rect x={x0} y={top} width={x1 - x0} height={bot - top} fill="#578C94" />
+        {pr.ghost !== false && <Stickman pose={POSES.stand} size={0.36 * H} cx={0.66 * W} cy={top + 0.36 * H} face="blank" color="#21373A" shade="#21373A" opacity={0.55} />}
         <rect x={x0} y={top} width={x1 - x0} height={bot - top} fill="url(#mr-fog)" opacity={0.92 - 0.1 * EASE.inOutQuad(ctx.p)} />
         {[line1, line2].map((ln, k) => ln && (
           <g key={k} clipPath={`url(#mr-r${k + 1})`}>
@@ -95,8 +95,8 @@ export const Mirror: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       {/* finger */}
       {writing && <line x1={tipX + 40} y1={tipY + 260} x2={tipX + 6} y2={tipY + 14} stroke={C.stick} strokeWidth={34} strokeLinecap="round" />}
       {/* sink ledge */}
-      <rect x={0.06 * W} y={bot + 60} width={0.88 * W} height={40} rx={14} fill="#8E98BD" />
-      <rect x={OVER.x} y={bot + 100} width={OVER.w} height={H} fill="#0C1028" />
+      <rect x={0.06 * W} y={bot + 60} width={0.88 * W} height={40} rx={14} fill="#BED6DA" />
+      <rect x={OVER.x} y={bot + 100} width={OVER.w} height={H} fill="#264044" />
       <Glow id="mr-g" cx={W / 2} cy={top + 80} rx={520} ry={260} color="#DDE6FF" o={0.18} />
     </SceneSvg>
   );
@@ -104,10 +104,10 @@ export const Mirror: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
 
 /* ------------------------------ HALLWAY ------------------------------ */
 const GRADES: Record<string, { top: string; bottom: string; light: string; floor: string; door: string }> = {
-  night: { top: '#1E2652', bottom: '#141A3C', light: '#F2C27A', floor: '#0C1028', door: '#2A2244' },
+  night: { top: '#47767D', bottom: '#35595F', light: '#F2C27A', floor: '#264044', door: '#466A6F' },
   warm: { top: '#3A2E2A', bottom: '#241C1A', light: '#FFD08A', floor: '#16100E', door: '#4A3424' },
   sepia: { top: '#4A3A2C', bottom: '#2C2219', light: '#FFDDA0', floor: '#1A140F', door: '#5A4330' },
-  cold: { top: '#28344F', bottom: '#18203A', light: '#DCE8FF', floor: '#0C1222', door: '#2E3A5A' },
+  cold: { top: '#4E7A80', bottom: '#39595E', light: '#DCE8FF', floor: '#233A3E', door: '#568A92' },
 };
 export const Hallway: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const g = GRADES[ctx.params.grade ?? 'night'] ?? GRADES.night;
@@ -141,7 +141,7 @@ export const Hallway: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       })}
       <rect x={OVER.x} y={0.25 * H} width={OVER.w} height={10} fill="#000" opacity={0.25} />
       <rect x={OVER.x} y={floorY} width={OVER.w} height={H} fill={g.floor} />
-      <defs><VGrad id={`hw-run-${ctx.sc.id}`} stops={[[0, '#3A2E50', 0.6], [1, '#3A2E50', 0]]} /></defs>
+      <defs><VGrad id={`hw-run-${ctx.sc.id}`} stops={[[0, '#4E8B7C', 0.6], [1, '#4E8B7C', 0]]} /></defs>
       <polygon points={`${OVER.x},${floorY + 120} ${OVER.x + OVER.w},${floorY + 120} ${OVER.x + OVER.w},${floorY + 300} ${OVER.x},${floorY + 300}`} fill={`url(#hw-run-${ctx.sc.id})`} opacity={0.6} />
       <Chars ctx={ctx} floorY={floorY + 40} defaultX={0.35} walkTravel={walking ? 0.12 : 0.14} />
       <Dust count={16} color={g.light} opacity={0.35} area={{ x: 0, y: 200, w: W, h: 1100 }} seed={5} />
@@ -162,11 +162,11 @@ export const Elevator: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const pulse = 0.85 + 0.15 * Math.sin(local / 6);
   return (
     <SceneSvg>
-      <Backdrop id="el-wall" top="#262E58" bottom="#151A38" />
+      <Backdrop id="el-wall" top="#816B52" bottom="#554736" />
       <defs>
-        <VGrad id="el-met" x1={0} y1={0} x2={1} y2={0} stops={[[0, '#6C7494'], [0.5, '#A3AAC4'], [1, '#5E6686']]} />
+        <VGrad id="el-met" x1={0} y1={0} x2={1} y2={0} stops={[[0, '#D4C8BB'], [0.5, '#D7CDC1'], [1, '#C4B4A3']]} />
       </defs>
-      <rect x={x0 - 40} y={top - 40} width={x1 - x0 + 80} height={bot - top + 40} fill="#3A4370" />
+      <rect x={x0 - 40} y={top - 40} width={x1 - x0 + 80} height={bot - top + 40} fill="#A38B6F" />
       {open > 0 && <rect x={x0} y={top} width={x1 - x0} height={bot - top} fill="#F7C97A" />}
       {open > 0 && <Glow id="el-in" cx={(x0 + x1) / 2} cy={(top + bot) / 2} rx={500} ry={900} color={C.amber} o={0.4 * open} />}
       {[0, 1].map(k => {
@@ -178,25 +178,25 @@ export const Elevator: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
           </g>
         );
       })}
-      <line x1={x0 + half} y1={top} x2={x0 + half} y2={bot} stroke="#2C3356" strokeWidth={open > 0 ? 0 : 4} />
+      <line x1={x0 + half} y1={top} x2={x0 + half} y2={bot} stroke="#826E57" strokeWidth={open > 0 ? 0 : 4} />
       {/* floor indicator */}
-      <rect x={(x0 + x1) / 2 - 90} y={top - 150} width={180} height={80} rx={10} fill="#0A0D1E" />
+      <rect x={(x0 + x1) / 2 - 90} y={top - 150} width={180} height={80} rx={10} fill="#342C22" />
       <text x={(x0 + x1) / 2} y={top - 88} textAnchor="middle" fontFamily={FONT.mono} fontWeight={600} fontSize={56} fill="#FF6A4A">{pr.floor ?? '12'}</text>
       {/* call panel */}
-      <rect x={0.78 * W} y={0.38 * H} width={150} height={0.26 * H} rx={14} fill="#8C94B0" />
-      <rect x={0.78 * W + 8} y={0.38 * H + 8} width={134} height={0.26 * H - 16} rx={10} fill="#6E7696" />
+      <rect x={0.78 * W} y={0.38 * H} width={150} height={0.26 * H} rx={14} fill="#D7CDC1" />
+      <rect x={0.78 * W + 8} y={0.38 * H + 8} width={134} height={0.26 * H - 16} rx={10} fill="#D6CBBF" />
       {['12', '11', '10', '9'].map((n, i) => (
-        <g key={n}><circle cx={0.78 * W + 75} cy={0.38 * H + 150 + i * 92} r={32} fill="#C6CBDA" /><text x={0.78 * W + 75} y={0.38 * H + 162 + i * 92} textAnchor="middle" fontFamily={FONT.mono} fontSize={30} fill="#2A3050">{n}</text></g>
+        <g key={n}><circle cx={0.78 * W + 75} cy={0.38 * H + 150 + i * 92} r={32} fill="#D7CDC1" /><text x={0.78 * W + 75} y={0.38 * H + 162 + i * 92} textAnchor="middle" fontFamily={FONT.mono} fontSize={30} fill="#7A6853">{n}</text></g>
       ))}
       {extra && (
         <g>
           {glow > 0 && <Glow id="el-13" cx={0.78 * W + 75} cy={0.38 * H + 62} rx={180} color="#FF5A3C" o={0.75 * glow * pulse} />}
-          <circle cx={0.78 * W + 75} cy={0.38 * H + 62} r={34} fill={glow > 0 ? '#FFB08A' : '#C6CBDA'} />
-          <text x={0.78 * W + 75} y={0.38 * H + 74} textAnchor="middle" fontFamily={FONT.mono} fontWeight={600} fontSize={30} fill={glow > 0 ? '#7A1A0A' : '#2A3050'}>{extra}</text>
+          <circle cx={0.78 * W + 75} cy={0.38 * H + 62} r={34} fill={glow > 0 ? '#FFB08A' : '#D7CDC1'} />
+          <text x={0.78 * W + 75} y={0.38 * H + 74} textAnchor="middle" fontFamily={FONT.mono} fontWeight={600} fontSize={30} fill={glow > 0 ? '#7A1A0A' : '#7A6853'}>{extra}</text>
         </g>
       )}
-      <rect x={OVER.x} y={bot} width={OVER.w} height={H} fill="#0C1028" />
-      <rect x={x0 - 40} y={bot} width={x1 - x0 + 80} height={14} fill="#4A5482" />
+      <rect x={OVER.x} y={bot} width={OVER.w} height={H} fill="#3F3428" />
+      <rect x={x0 - 40} y={bot} width={x1 - x0 + 80} height={14} fill="#B6A38D" />
       {open > 0 && <polygon points={`${x0},${bot} ${x1},${bot} ${x1 + 220},${H + 140} ${x0 - 220},${H + 140}`} fill="#F2A33C" opacity={0.3 * open} style={{ mixBlendMode: 'screen' }} />}
       <Chars ctx={ctx} floorY={0.86 * H} defaultX={0.42} />
     </SceneSvg>
@@ -212,23 +212,23 @@ export const Stairwell: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const steps = 12;
   return (
     <SceneSvg>
-      <Backdrop id="sw-bg" top="#252C4A" bottom="#11152A" />
+      <Backdrop id="sw-bg" top="#4C7158" bottom="#2D4435" />
       <g opacity={0.45 + 0.55 * light}>
         <rect x={0.40 * W} y={0.06 * H} width={160} height={50} rx={10} fill="#DCE8FF" />
         <Glow id="sw-em" cx={0.40 * W + 80} cy={0.08 * H} rx={560} ry={500} color="#B8CCFF" o={0.4} />
       </g>
-      <text x={0.14 * W} y={0.26 * H} fontFamily={FONT.display} fontSize={220} fill="#3A4470" opacity={0.8}>{pr.landing ?? '12'}</text>
+      <text x={0.14 * W} y={0.26 * H} fontFamily={FONT.display} fontSize={220} fill="#72A181" opacity={0.8}>{pr.landing ?? '12'}</text>
       {/* steps: stacked diagonals climbing to the upper right */}
       {Array.from({ length: steps }, (_, i) => {
         const x = -60 + i * 96, y = 0.86 * H - i * 92;
-        return <g key={i}><rect x={x} y={y} width={W} height={92} fill={i % 2 ? '#3A4266' : '#343C5E'} /><rect x={x} y={y} width={W} height={10} fill="#5A6490" opacity={0.6 * light + 0.2} /></g>;
+        return <g key={i}><rect x={x} y={y} width={W} height={92} fill={i % 2 ? '#6A9A7A' : '#618E70'} /><rect x={x} y={y} width={W} height={10} fill="#A9C6B3" opacity={0.6 * light + 0.2} /></g>;
       })}
-      <line x1={-60} y1={0.80 * H - 140} x2={W + 120} y2={0.80 * H - 140 - (W + 180) * 0.96} stroke="#8C94B4" strokeWidth={14} strokeLinecap="round" />
-      {Array.from({ length: 7 }, (_, i) => <line key={i} x1={40 + i * 170} y1={0.80 * H - 140 - (100 + i * 170) * 0.96} x2={40 + i * 170} y2={0.86 * H - (i * 170 / 96) * 92 + 40} stroke="#6C7494" strokeWidth={6} />)}
+      <line x1={-60} y1={0.80 * H - 140} x2={W + 120} y2={0.80 * H - 140 - (W + 180) * 0.96} stroke="#C2D6C9" strokeWidth={14} strokeLinecap="round" />
+      {Array.from({ length: 7 }, (_, i) => <line key={i} x1={40 + i * 170} y1={0.80 * H - 140 - (100 + i * 170) * 0.96} x2={40 + i * 170} y2={0.86 * H - (i * 170 / 96) * 92 + 40} stroke="#BDD3C4" strokeWidth={6} />)}
       {/* door at the bottom-left */}
-      <rect x={-40} y={0.62 * H} width={220} height={0.26 * H} fill="#2A2244" stroke="#141A3A" strokeWidth={10} />
+      <rect x={-40} y={0.62 * H} width={220} height={0.26 * H} fill="#466A52" stroke="#385542" strokeWidth={10} />
       <rect x={20} y={0.65 * H} width={100} height={60} fill="#B8CCFF" opacity={0.15} />
-      <rect x={OVER.x} y={0.88 * H} width={OVER.w} height={H} fill="#0C1028" />
+      <rect x={OVER.x} y={0.88 * H} width={OVER.w} height={H} fill="#293E30" />
       <Chars ctx={ctx} floorY={0.88 * H} defaultX={0.45} />
       <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#000" opacity={(1 - light) * 0.6} />
       <Dust count={14} color="#DCE8FF" opacity={0.3} area={{ x: 200, y: 100, w: 700, h: 900 }} seed={17} />
@@ -245,8 +245,8 @@ export const FaceScene: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const breathe = Math.sin(ctx.local / 14) * 4;
   return (
     <SceneSvg>
-      <Backdrop id="fc-bg" top="#1C2450" bottom="#0B1026" />
-      <Glow id="fc-rim" cx={cx + r * 0.9} cy={cy - r * 0.6} rx={r * 1.8} color="#7F9CFF" o={0.25} />
+      <Backdrop id="fc-bg" top="#635448" bottom="#362E27" />
+      <Glow id="fc-rim" cx={cx + r * 0.9} cy={cy - r * 0.6} rx={r * 1.8} color="#D4CBC4" o={0.25} />
       <path d={`M${cx - r * 1.5} ${H + 140} Q${cx - r * 1.3} ${cy + r * 1.55} ${cx} ${cy + r * 1.45} Q${cx + r * 1.3} ${cy + r * 1.55} ${cx + r * 1.5} ${H + 140} Z`} fill={C.stickShade} />
       <rect x={cx - r * 0.16} y={cy + r * 0.8} width={r * 0.32} height={r * 0.8} fill={C.stick} />
       <g transform={`translate(0 ${breathe})`}>
@@ -265,8 +265,8 @@ export const Hand: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const cx = 0.5 * W, cy = 0.40 * H;
   return (
     <SceneSvg>
-      <Backdrop id="hd-bg" top="#151B3C" bottom="#080B1C" />
-      <Glow id="hd-g" cx={cx} cy={cy} rx={720} color="#5A6CC0" o={0.28} />
+      <Backdrop id="hd-bg" top="#4D4238" bottom="#2B251F" />
+      <Glow id="hd-g" cx={cx} cy={cy} rx={720} color="#CFC5BC" o={0.28} />
       <g transform={`rotate(${rot} ${cx} ${cy + 200})`}>
         {/* forearm */}
         <line x1={cx} y1={1.35 * H} x2={cx} y2={cy + 120} stroke={C.stickShade} strokeWidth={150} strokeLinecap="round" />
@@ -274,7 +274,7 @@ export const Hand: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         {/* fist: rounded block with knuckles and a thumb */}
         <rect x={cx - 150} y={cy - 150} width={300} height={260} rx={90} fill={C.stick} />
         {[0, 1, 2, 3].map(k => <circle key={k} cx={cx - 105 + k * 70} cy={cy - 150} r={42} fill={C.stick} />)}
-        {[0, 1, 2].map(k => <line key={k} x1={cx - 70 + k * 70} y1={cy - 170} x2={cx - 70 + k * 70} y2={cy - 105} stroke="#A9ADB4" strokeWidth={6} strokeLinecap="round" />)}
+        {[0, 1, 2].map(k => <line key={k} x1={cx - 70 + k * 70} y1={cy - 170} x2={cx - 70 + k * 70} y2={cy - 105} stroke="#D4CBC4" strokeWidth={6} strokeLinecap="round" />)}
         <path d={`M${cx - 150} ${cy - 30} q -70 -10 -60 -90 q 10 -40 60 -30`} fill={C.stickShade} />
         <ellipse cx={cx - 40} cy={cy - 90} rx={90} ry={40} fill="#fff" opacity={0.08} />
         {/* bandage wraps the wrist */}
@@ -289,8 +289,8 @@ export const Hand: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
 
 /* ------------------------------ BLACK ------------------------------ */
 export const Black: React.FC<{ ctx: SceneCtx }> = () => (
-  <SceneSvg bg="#05070F">
-    <Glow id="bk-g" cx={W / 2} cy={H / 2} rx={600} color="#1A2148" o={0.25} blend={false} />
+  <SceneSvg bg="#1A1816">
+    <Glow id="bk-g" cx={W / 2} cy={H / 2} rx={600} color="#453F39" o={0.25} blend={false} />
   </SceneSvg>
 );
 

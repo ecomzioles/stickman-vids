@@ -24,28 +24,27 @@ export function hookAccentWord(words: string[]): number {
 }
 
 export const HookCard: React.FC<{ tl: Timeline }> = ({ tl }) => {
+  // V3 opening: the story's title, huge, with a red PART tag and underline (narration captions play below)
   const frame = useCurrentFrame();
   const win = hookWindow(tl);
   if (!win || frame >= win.end || !tl.hook) return null;
-  const { accent } = resolveStyle(tl);
-  const lines = balanceLines(tl.hook.screen.toUpperCase(), 2, 12);
-  const size = fitDisplay(lines, COLUMN.w - 24, TYPE.h1, TYPE.xl, 0.01);
-  // readable at frame 0: full opacity from the first frame, a 2-frame micro settle, then a slow drift
-  const settle = frame < 2 ? 1.035 - 0.035 * EASE.outQuad(frame / 2) : 1 + 0.012 * EASE.inOutQuad(clamp01(frame / win.hold));
+  const title = String(tl.series.title || tl.series.tag || tl.hook.screen).toUpperCase();
+  const lines = balanceLines(title, 2, 11);
+  const size = fitDisplay(lines, COLUMN.w - 24, TYPE.mega, TYPE.xl, 0.01);
+  const pop = frame < 4 ? 1.18 - 0.18 * EASE.outBack(frame / 4) : 1 + 0.02 * EASE.inOutQuad(clamp01(frame / win.hold));
   const exit = clamp01((frame - win.hold) / (win.end - win.hold));
   const op = 1 - EASE.inCubic(exit);
-  const dy = -70 * EASE.inCubic(exit);
-  const scale = settle * (1 - 0.08 * EASE.inCubic(exit));
-  const all = lines.join(' ').split(' ');
-  const acc = hookAccentWord(all);
-  let k = 0;
+  const bar = EASE.outCubic(clamp01((frame - 3) / 9));
+  const part = tl.series.part ?? 1;
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, opacity: op, background: `radial-gradient(ellipse 80% 26% at 50% ${Y.hook * 100}%, rgba(7,11,26,0.78) 0%, rgba(7,11,26,0.5) 55%, rgba(7,11,26,0) 100%)` }} />
-      <div data-hook="1" style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: Y.hook * H, transform: `translateY(calc(-50% + ${dy}px)) scale(${scale})`, opacity: op, textAlign: 'center', fontFamily: FACE.display, fontSize: size, lineHeight: 0.95, letterSpacing: '0.01em', color: BRAND.paper, WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', textShadow: '0 8px 24px rgba(0,0,0,0.7)' } as React.CSSProperties}>
-        {lines.map((l, li) => (
-          <div key={li}>{l.split(' ').map((w, wi) => { const idx = k++; return <span key={wi} style={{ color: idx === acc ? accent : BRAND.paper }}>{wi ? ' ' : ''}{w}</span>; })}</div>
-        ))}
+      <div style={{ position: 'absolute', inset: 0, opacity: op * 0.9, background: 'linear-gradient(180deg, rgba(5,7,15,0.7) 0%, rgba(5,7,15,0.35) 30%, rgba(5,7,15,0) 48%)' }} />
+      <div data-hook="1" style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.29 * H, transform: `translateY(-50%) scale(${pop})`, opacity: op, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ background: '#E0322B', color: '#fff', fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: TYPE.m, padding: '6px 22px 4px', borderRadius: 4, letterSpacing: '0.04em', boxShadow: '0 5px 0 rgba(0,0,0,0.4)' }}>● PART {part}</div>
+        <div style={{ textAlign: 'center', fontFamily: FACE.display, fontSize: size, lineHeight: 0.9, letterSpacing: '0.01em', color: '#FFFFFF', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', textShadow: '0 10px 0 rgba(0,0,0,0.75), 0 18px 40px rgba(0,0,0,0.6)', marginTop: 16 } as React.CSSProperties}>
+          {lines.map((l, li) => <div key={li}>{l}</div>)}
+        </div>
+        <div style={{ width: `${70 * bar}%`, height: 12, background: '#E0322B', marginTop: 10, borderRadius: 2, boxShadow: '0 5px 0 rgba(0,0,0,0.5)' }} />
       </div>
     </>
   );

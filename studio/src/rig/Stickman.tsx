@@ -13,13 +13,15 @@ export interface StickmanProps {
   variant?: CharacterVariant;
   /** side the face looks to (eye line); defaults to the body facing */
   lookSide?: 1 | -1;
+  /** limb and torso thickness multiplier (close-ups use thinner limbs) */
+  limbScale?: number;
 }
 
 export type CharacterVariant = 'hoodie' | 'hair' | 'tall' | 'child' | 'elder' | 'coat' | 'dress' | 'pale';
 export const VARIANT_HEIGHT: Record<CharacterVariant, number> = { hoodie: 1, hair: 1, tall: 1.12, child: 0.66, elder: 0.95, coat: 1.04, dress: 0.98, pale: 1.1 };
 /** looks that wear long hair (drawn over the crown, hanging behind the shoulders) */
 const LONG_HAIR = new Set<CharacterVariant>(['dress', 'pale']);
-const HOOD = '#4B5269', HOOD_SHADE = '#363C50', HAIR = '#2B2431';
+const HOOD = '#3E5C8A', HOOD_SHADE = '#2C4468', HAIR = '#3A2A22';
 
 const Seg: React.FC<{ a: V2; b: V2; w: number; c: string }> = ({ a, b, w, c }) => (
   <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth={w} strokeLinecap="round" />
@@ -51,19 +53,34 @@ export const FaceMarks: React.FC<{ face: Face; c: V2; r: number; tilt: number; f
     const p1 = f(x + side * 0.15, outer), p2 = f(x - side * 0.13, inner);
     return <line key={k} x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={ink} strokeWidth={r * 0.065} strokeLinecap="round" />;
   };
+  // big heads (close and medium shots) get outlined round eyes with pupils, like a drawn cartoon face
+  const ringEye = (side: -1 | 1, k: string, lid = 0) => {
+    const p = f(eyeX(side), -0.08), er = r * 0.2;
+    if (blink) return <line key={k} x1={p[0] - er} y1={p[1]} x2={p[0] + er} y2={p[1]} stroke={ink} strokeWidth={r * 0.06} strokeLinecap="round" />;
+    return (
+      <g key={k}>
+        <circle cx={p[0]} cy={p[1]} r={er} fill={white} stroke={ink} strokeWidth={r * 0.045} />
+        <circle cx={p[0] + facing * er * 0.28} cy={p[1] + er * 0.08} r={er * 0.42} fill={ink} />
+        <circle cx={p[0] + facing * er * 0.42} cy={p[1] - er * 0.1} r={er * 0.13} fill={white} />
+        {lid > 0 && <path d={`M${p[0] - er * 1.05} ${p[1] - er * 0.2} Q${p[0]} ${p[1] - er * (1.1 + lid)} ${p[0] + er * 1.05} ${p[1] - er * 0.2}`} fill={white} stroke={ink} strokeWidth={r * 0.04} />}
+      </g>
+    );
+  };
+  const big = r >= 30;
+  const eye = (side: -1 | 1, k: string) => (big ? ringEye(side, k) : dotEye(side, k));
   const mouthLine = (y: number, w0: number, w1: number, k: string) => { const a = f(w0, y), b = f(w1, y); return <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={ink} strokeWidth={r * 0.07} strokeLinecap="round" />; };
   switch (face) {
     case 'blank': break;
     case 'neutral': case 'calm':
-      g.push(dotEye(-1, 'e1'), dotEye(1, 'e2'), mouthLine(0.42, 0.04, 0.3, 'm')); break;
+      g.push(eye(-1, 'e1'), eye(1, 'e2'), mouthLine(0.42, 0.04, 0.3, 'm')); break;
     case 'worried': {
-      g.push(dotEye(-1, 'e1'), dotEye(1, 'e2'), brow(-1, -0.38, -0.3, 'b1'), brow(1, -0.38, -0.3, 'b2'));
+      g.push(eye(-1, 'e1'), eye(1, 'e2'), brow(-1, big ? -0.44 : -0.38, big ? -0.34 : -0.3, 'b1'), brow(1, big ? -0.44 : -0.38, big ? -0.34 : -0.3, 'b2'));
       const a = f(0.04, 0.48), b = f(0.3, 0.48), m = f(0.17, 0.4);
       g.push(<path key="m" d={`M${a[0]} ${a[1]} Q${m[0]} ${m[1]} ${b[0]} ${b[1]}`} fill="none" stroke={ink} strokeWidth={r * 0.07} strokeLinecap="round" />);
       break;
     }
     case 'smile': {
-      g.push(dotEye(-1, 'e1'), dotEye(1, 'e2'));
+      g.push(eye(-1, 'e1'), eye(1, 'e2'));
       const a = f(0.0, 0.36), b = f(0.34, 0.36), m = f(0.17, 0.56);
       g.push(<path key="m" d={`M${a[0]} ${a[1]} Q${m[0]} ${m[1]} ${b[0]} ${b[1]}`} fill="none" stroke={ink} strokeWidth={r * 0.07} strokeLinecap="round" />);
       break;
@@ -104,15 +121,28 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
   const pale = v === 'pale';
   const col = p.color ?? (pale ? '#E7E3DA' : C.stick), shade = p.shade ?? (pale ? '#B9B4AA' : C.stickShade);
   const hip = tx(sk.hip), neck = tx(sk.neck), hc = tx(sk.headC);
-  const lw = LIMB_W * S * (v === 'tall' || v === 'pale' ? 0.8 : v === 'child' ? 1.15 : 1), tw = TORSO_W * S * (v === 'hoodie' ? 1.45 : v === 'tall' ? 0.85 : 1);
+  const ls = p.limbScale ?? 1;
+  const lw = ls * LIMB_W * S * (v === 'tall' || v === 'pale' ? 0.8 : v === 'child' ? 1.15 : 1), tw = ls * TORSO_W * S * (v === 'hoodie' ? 1.45 : v === 'tall' ? 0.85 : 1);
   const rH = tx(sk.rHand);
   const headR = sk.headR * S * (v === 'child' ? 1.28 : 1);
   const look = p.lookSide ?? facing;
   const tilt = sk.headAngle - 180;
   const headRot = `rotate(${(look * tilt).toFixed(2)} ${hc[0].toFixed(2)} ${hc[1].toFixed(2)})`;
   const torsoCol = v === 'hoodie' ? HOOD : col;
+  // one dark outline around the whole figure (limbs, head, hair, clothes), like a drawn cartoon
+  const fid = 'olf' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ol = Math.min(13, Math.max(2.5, S * 0.011));
   return (
     <g opacity={p.opacity ?? 1}>
+      <defs>
+        <filter id={fid} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={ol} result="d" />
+          <feFlood floodColor={C.stickLine} result="c" />
+          <feComposite in="c" in2="d" operator="in" result="o" />
+          <feMerge><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <g filter={`url(#${fid})`}>
       {p.rim && (
         <g opacity={0.55}>
           <Seg a={hip} b={neck} w={tw + S * 0.016} c={p.rim} />
@@ -201,6 +231,7 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
           <circle cx={rH[0]} cy={rH[1]} r={S * 0.013} fill="#D8332B" />
         </g>
       )}
+      </g>
     </g>
   );
 };

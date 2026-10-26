@@ -1,0 +1,349 @@
+{
+ "series": {
+  "tag": "GRANDMA'S HOUSE",
+  "night": 92,
+  "unit": "THE ATTIC",
+  "nextTime": "6:15 PM",
+  "part": 1,
+  "arc": "continues",
+  "format": "horror",
+  "style": "dawn",
+  "kit": {
+   "grade": "dawn",
+   "captionAccent": "paper",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "house",
+   "sting": "s3"
+  }
+ },
+ "hook": {
+  "screen": "Grandma's rocking chair rocks every night at one.",
+  "pattern": "wrongDetail"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "scene": "attic",
+   "vo": "Grandma's rocking chair rocks every night at one. Nobody has sat in it since Grandad died.",
+   "clock": "1:00",
+   "params": {
+    "rocking": true,
+    "rockAt": "w4"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "scene": "kitchen",
+   "vo": "You are staying with Grandma for half term. Every night she makes cocoa, and says goodnight to the ceiling.",
+   "clock": "1:00",
+   "chars": [
+    {
+     "id": "grandma",
+     "look": "elder",
+     "pose": "stand",
+     "face": "smile",
+     "x": 0.55,
+     "poseTo": "lookUp",
+     "poseAt": "w14"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "scene": "face",
+   "vo": "Goodnight, Arthur, she says, to the attic hatch. And every night, at one, the chair above you begins to move.",
+   "clock": "1:01",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "scene": "bedroom",
+   "vo": "On the third night you can't sleep. The rocking goes on and on. Faster than any old man would rock.",
+   "clock": "1:20",
+   "clockReason": "you lie and listen for twenty minutes",
+   "params": {
+    "dim": 0.6
+   },
+   "sfx": [
+    {
+     "cue": "creak",
+     "at": "w4",
+     "gainDb": -9
+    },
+    {
+     "cue": "creak",
+     "at": "w10",
+     "gainDb": -9
+    },
+    {
+     "cue": "creak",
+     "at": "w16",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverMouth",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "scene": "stairwell",
+   "vo": "You climb the ladder with Grandad's old torch. The hatch is already open, and warm light is coming down.",
+   "clock": "1:22",
+   "clockReason": "you find the torch in the kitchen drawer",
+   "params": {},
+   "sfx": [
+    {
+     "cue": "creak",
+     "at": "w3",
+     "gainDb": -10
+    },
+    {
+     "cue": "creak",
+     "at": "w7",
+     "gainDb": -10
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "crouchHide",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "scene": "attic",
+   "vo": "The chair is rocking on its own in the moonlight. There is nobody in it. But it is warm when you touch it.",
+   "clock": "1:23",
+   "params": {
+    "rocking": true,
+    "hatchOpen": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s7",
+   "scene": "attic",
+   "vo": "Then the sheet in the corner moves. Breathing. Something under it, very thin, as tall as the roof.",
+   "clock": "1:24",
+   "params": {
+    "rocking": true,
+    "hatchOpen": true
+   },
+   "sfx": [
+    {
+     "cue": "breath",
+     "at": "w6",
+     "gainDb": -7
+    },
+    {
+     "cue": "breath",
+     "at": "w12",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.3,
+     "poseTo": "crouchHide",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "scene": "face",
+   "vo": "Arthur, you whisper. Grandad? The breathing stops.",
+   "clock": "1:24",
+   "pauseSec": 0.6,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "scene": "attic",
+   "vo": "And the chair stops, and in it, all at once, there is a woman. Long black hair. Smiling under it.",
+   "clock": "1:25",
+   "params": {
+    "her": true,
+    "herAt": "w6",
+    "hatchOpen": true
+   },
+   "fx": [
+    {
+     "name": "zoomPunch",
+     "at": "w6"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "coverFace",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "scene": "hallway",
+   "vo": "You fall down the ladder. Grandma is standing on the landing in her nightdress, perfectly calm.",
+   "clock": "1:25",
+   "chars": [
+    {
+     "id": "grandma",
+     "look": "elder",
+     "pose": "stand",
+     "face": "calm",
+     "x": 0.6
+    }
+   ],
+   "sfx": [
+    {
+     "cue": "thump",
+     "at": "w2",
+     "gainDb": -5
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "s11",
+   "scene": "face",
+   "vo": "You've met her, then, Grandma says. She came with the house. Arthur kept her company for fifty years.",
+   "clock": "1:26",
+   "chars": [
+    {
+     "id": "grandma",
+     "look": "elder",
+     "pose": "stand",
+     "face": "smile",
+     "x": 0.5,
+     "poseTo": "reachForward",
+     "poseAt": "w12"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "scene": "face",
+   "vo": "Now he's gone, she says, and she's lonely. She needs someone new.",
+   "clock": "1:26",
+   "pauseSec": 0.5,
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "scene": "black",
+   "vo": "She takes your hand. Her grip is very strong. She wants you, dear. She's been watching you all week.",
+   "clock": "1:27",
+   "pauseSec": 0.8
+  },
+  {
+   "id": "s14",
+   "scene": "stairwell",
+   "vo": "Above you, the ladder creaks. Something is coming down it.",
+   "clock": "1:27",
+   "params": {
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "creak",
+     "at": "w4",
+     "gainDb": -8
+    },
+    {
+     "cue": "creak",
+     "at": "w8",
+     "gainDb": -8
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "PULL AWAY OR STAY?",
+  "vo": "Do you pull away from Grandma, or let her lead you up? Pull away, or stay?",
+  "a": {
+   "label": "PULL AWAY",
+   "icon": "run",
+   "color": "blue"
+  },
+  "b": {
+   "label": "STAY",
+   "icon": "hand",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tonight at six fifteen, you find out who Grandma talks to in the attic."
+ }
+}

@@ -1,0 +1,371 @@
+{
+ "series": {
+  "tag": "THE LAST VISITOR",
+  "night": 101,
+  "unit": "LONG HOUSE",
+  "nextTime": "1:15 PM",
+  "part": 2,
+  "arc": "complete",
+  "format": "horror",
+  "style": "midnight",
+  "kit": {
+   "grade": "midnight",
+   "captionAccent": "amber",
+   "captionEntrance": "rise",
+   "ruleCard": "plaque",
+   "locationSet": "home",
+   "transitionPack": "breath",
+   "character": "hair",
+   "bed": "wind",
+   "sting": "s2"
+  }
+ },
+ "hook": {
+  "screen": "You went upstairs.",
+  "pattern": "inversion"
+ },
+ "scenes": [
+  {
+   "id": "k-lighthouse",
+   "scene": "lighthouse",
+   "vo": "In the dark, the ship starts to move. Straight for the rock.",
+   "clock": "1:10",
+   "params": {
+    "lampOn": false,
+    "ship": true,
+    "shipLights": 9,
+    "approach": true
+   }
+  },
+  {
+   "id": "k-lamproom",
+   "scene": "lamproom",
+   "vo": "You held the hatch. Under it, the voice says your name, then your mother's, then the street you grew up on.",
+   "clock": "1:11",
+   "params": {
+    "hatch": "lift"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "crouchHide",
+     "face": "shock"
+    }
+   ]
+  },
+  {
+   "id": "k-spiral",
+   "scene": "spiral",
+   "vo": "You said thirteen. The bell did not ring, and the whole tower held its breath with you.",
+   "clock": "1:12",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-radio",
+   "scene": "radio",
+   "vo": "The phone on the wall rings. The pathologist, sleepy. Is twelve open? Listen to me.",
+   "clock": "1:13",
+   "params": {
+    "voice": true,
+    "channel": "EXT 12"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-logbook",
+   "scene": "logbook",
+   "vo": "The last page, in his shaking hand. She is not evil. She is lonely. She only takes the ones who fear her.",
+   "clock": "1:14",
+   "params": {
+    "lines": [
+     "SHE IS LONELY",
+     "SHE TAKES THE AFRAID",
+     "BE KIND TO HER"
+    ],
+    "date": "ARTHUR, MARCH"
+   }
+  },
+  {
+   "id": "k-gallery",
+   "scene": "gallery",
+   "vo": "Down in the lane, the vicarage light stays on. The other twelve houses stay dark.",
+   "clock": "1:15",
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "lookUp",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-woods",
+   "scene": "woods",
+   "vo": "You sing until your voices crack. At dawn, the woods are full of birds, and the thing is gone.",
+   "clock": "1:16",
+   "params": {
+    "creature": "none"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-cabin",
+   "scene": "cabin",
+   "vo": "You stopped him. You and Jade dragged Marcus back from the door, and the voice outside stopped, halfway through a word.",
+   "clock": "1:17",
+   "params": {
+    "fire": true
+   },
+   "chars": [
+    {
+     "id": "marcus",
+     "look": "hoodie",
+     "pose": "kneel",
+     "face": "shock",
+     "x": 0.4
+    }
+   ]
+  },
+  {
+   "id": "k-looming",
+   "scene": "looming",
+   "vo": "Below the window, it stands up to its full height. Ten feet tall. Its smooth face is level with the treehouse floor.",
+   "clock": "1:18",
+   "params": {
+    "setting": "forest",
+    "form": "smooth",
+    "leanAt": "w14",
+    "lean": 0.3
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "reachForward",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-tracks",
+   "scene": "tracks",
+   "vo": "But around the jetty are new prints. Yours. Jade's. Marcus's. Leo's. Walking down to the water.",
+   "clock": "1:19",
+   "params": {
+    "snow": false,
+    "count": 5,
+    "fresh": true
+   },
+   "rehook": true
+  },
+  {
+   "id": "k-basement",
+   "scene": "basement",
+   "vo": "You took the bundle. You pulled it out of Tasha's arms, and the woman under the stairs screamed.",
+   "clock": "1:20",
+   "params": {
+    "her": true,
+    "flicker": true
+   },
+   "sfx": [
+    {
+     "cue": "scream",
+     "at": "w14",
+     "gainDb": -3
+    }
+   ],
+   "fx": [
+    {
+     "name": "shake",
+     "at": "w14"
+    },
+    {
+     "name": "flashRed",
+     "at": "w14"
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-kitchen",
+   "scene": "kitchen",
+   "vo": "And downstairs, Biscuit is sitting by an empty chair at the table, wagging his tail.",
+   "clock": "1:21"
+  },
+  {
+   "id": "k-attic",
+   "scene": "attic",
+   "vo": "She is in the chair, with Grandma kneeling beside her. You sit on the floor. You say hello. You are not afraid.",
+   "clock": "1:22",
+   "params": {
+    "her": true,
+    "rocking": true,
+    "hatchOpen": true
+   },
+   "chars": [
+    {
+     "id": "grandma",
+     "look": "elder",
+     "pose": "kneel",
+     "face": "calm",
+     "x": 0.3
+    }
+   ],
+   "rehook": true
+  },
+  {
+   "id": "k-ward",
+   "scene": "ward",
+   "vo": "You pulled back the curtain. She was sitting on the edge of his bed, holding his hand, her face hidden in her hair.",
+   "clock": "1:23",
+   "params": {
+    "curtain": "open",
+    "flatline": "w20"
+   },
+   "chars": [
+    {
+     "id": "reyes",
+     "look": "elder",
+     "pose": "lieAsleep",
+     "face": "asleep",
+     "x": 0.3
+    },
+    {
+     "id": "her",
+     "look": "pale",
+     "pose": "sit",
+     "face": "blank",
+     "x": 0.52,
+     "appearAt": "w8"
+    }
+   ]
+  },
+  {
+   "id": "k-church",
+   "scene": "church",
+   "vo": "And in the tower, hanging where nothing has hung since nineteen sixty, is a small bell, green with river weed.",
+   "clock": "1:24",
+   "params": {},
+   "sfx": [
+    {
+     "cue": "bell",
+     "at": "w14",
+     "gainDb": -14
+    }
+   ],
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "stand",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-car",
+   "scene": "car",
+   "vo": "You talked to her. Where do you want to go, you ask, your voice shaking. The wheel stops turning.",
+   "clock": "1:25",
+   "params": {
+    "rain": true,
+    "mirror": true,
+    "wipers": true
+   }
+  },
+  {
+   "id": "k-nursery",
+   "scene": "nursery",
+   "vo": "Sam's camera is still in your bag. On the last clip there is a woman in the nursery, rocking the crib.",
+   "clock": "1:26",
+   "params": {
+    "mobile": true,
+    "her": true,
+    "herAt": "w12",
+    "rocking": true
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "worried",
+     "poseTo": "hunch",
+     "poseAt": "w4"
+    }
+   ]
+  },
+  {
+   "id": "k-livingroom",
+   "scene": "livingroom",
+   "vo": "You don't open the door. You back into the living room, and the old television comes on by itself.",
+   "clock": "1:27",
+   "params": {
+    "tv": "static"
+   },
+   "chars": [
+    {
+     "id": "you",
+     "pose": "stand",
+     "face": "shock",
+     "x": 0.5,
+     "poseTo": "coverMouth",
+     "poseAt": "w14"
+    }
+   ],
+   "rehook": true
+  }
+ ],
+ "poll": {
+  "question": "TELL ANYONE?",
+  "vo": "Would you tell anyone what happened at Long House? Tell, or keep it?",
+  "a": {
+   "label": "TELL",
+   "icon": "person",
+   "color": "blue"
+  },
+  "b": {
+   "label": "KEEP IT",
+   "icon": "hide",
+   "color": "orange"
+  }
+ },
+ "teaser": {
+  "vo": "Tomorrow at one fifteen, you find out what the studio has written next."
+ }
+}

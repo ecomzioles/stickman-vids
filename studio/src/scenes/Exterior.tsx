@@ -20,13 +20,13 @@ export const Bedroom: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const chars = ctx.sc.spec.chars ?? [];
   return (
     <SceneSvg>
-      <Backdrop id="bd-wall" top="#1D2447" bottom="#151B38" />
+      <Backdrop id="bd-wall" top="#4E416C" bottom="#3E3359" />
       {/* window: night sky + moon + skyline */}
       <defs>
         <clipPath id="bd-win"><rect x={win.x} y={win.y} width={win.w} height={win.h} /></clipPath>
         <VGrad id="bd-sky" stops={[[0, '#0B1230'], [1, '#22306A']]} />
-        <VGrad id="bd-beam" stops={[[0, '#9FB4FF', 0.22], [1, '#9FB4FF', 0]]} />
-        <VGrad id="bd-floor" stops={[[0, '#141A38'], [1, '#090C1E']]} />
+        <VGrad id="bd-beam" stops={[[0, '#C6BDDB', 0.22], [1, '#C6BDDB', 0]]} />
+        <VGrad id="bd-floor" stops={[[0, '#3D3159'], [1, '#251E37']]} />
       </defs>
       <g clipPath="url(#bd-win)">
         <rect x={win.x} y={win.y} width={win.w} height={win.h} fill="url(#bd-sky)" />
@@ -35,39 +35,39 @@ export const Bedroom: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         <Skyline x={win.x - 10} baseY={win.y + win.h + 8} w={win.w + 20} seed={9} />
       </g>
       {/* window frame + cross bars */}
-      <rect x={win.x - 14} y={win.y - 14} width={win.w + 28} height={win.h + 28} fill="none" stroke="#0E1330" strokeWidth={28} rx={4} />
-      <line x1={win.x + win.w / 2} y1={win.y} x2={win.x + win.w / 2} y2={win.y + win.h} stroke="#0E1330" strokeWidth={14} />
-      <line x1={win.x} y1={win.y + win.h / 2} x2={win.x + win.w} y2={win.y + win.h / 2} stroke="#0E1330" strokeWidth={14} />
-      <rect x={win.x - 34} y={win.y + win.h + 14} width={win.w + 68} height={18} fill="#0E1330" />
+      <rect x={win.x - 14} y={win.y - 14} width={win.w + 28} height={win.h + 28} fill="none" stroke="#34294D" strokeWidth={28} rx={4} />
+      <line x1={win.x + win.w / 2} y1={win.y} x2={win.x + win.w / 2} y2={win.y + win.h} stroke="#34294D" strokeWidth={14} />
+      <line x1={win.x} y1={win.y + win.h / 2} x2={win.x + win.w} y2={win.y + win.h / 2} stroke="#34294D" strokeWidth={14} />
+      <rect x={win.x - 34} y={win.y + win.h + 14} width={win.w + 68} height={18} fill="#34294D" />
       {/* moonlight beam onto the floor */}
       <polygon points={`${win.x},${win.y + win.h} ${win.x + win.w},${win.y + win.h} ${win.x + win.w * 0.6},${floorY + 260} ${win.x - win.w * 0.75},${floorY + 260}`} fill="url(#bd-beam)" style={{ mixBlendMode: 'screen' }} />
       {/* framed picture */}
-      <rect x={0.14 * W} y={0.20 * H} width={0.26 * W} height={0.10 * H} fill="#2A3360" stroke="#0E1330" strokeWidth={10} />
-      <polyline points={`${0.15 * W},${0.29 * H} ${0.21 * W},${0.235 * H} ${0.26 * W},${0.27 * H} ${0.31 * W},${0.225 * H} ${0.39 * W},${0.29 * H}`} fill="none" stroke="#56609A" strokeWidth={6} strokeLinejoin="round" />
+      <rect x={0.14 * W} y={0.20 * H} width={0.26 * W} height={0.10 * H} fill="#665391" stroke="#34294D" strokeWidth={10} />
+      <polyline points={`${0.15 * W},${0.29 * H} ${0.21 * W},${0.235 * H} ${0.26 * W},${0.27 * H} ${0.31 * W},${0.225 * H} ${0.39 * W},${0.29 * H}`} fill="none" stroke="#B4A8D0" strokeWidth={6} strokeLinejoin="round" />
       {/* wardrobe */}
       {pr.wardrobe && (
         <g>
-          <rect x={-60} y={0.16 * H} width={250} height={floorY - 0.16 * H} fill="#232C58" stroke="#141A3A" strokeWidth={6} />
-          <line x1={65} y1={0.17 * H} x2={65} y2={floorY - 8} stroke="#141A3A" strokeWidth={5} />
-          <circle cx={50} cy={0.39 * H} r={7} fill="#8EA2E6" /><circle cx={80} cy={0.39 * H} r={7} fill="#8EA2E6" />
+          <rect x={-60} y={0.16 * H} width={250} height={floorY - 0.16 * H} fill="#5C4C82" stroke="#3E325B" strokeWidth={6} />
+          <line x1={65} y1={0.17 * H} x2={65} y2={floorY - 8} stroke="#3E325B" strokeWidth={5} />
+          <circle cx={50} cy={0.39 * H} r={7} fill="#C6BDDB" /><circle cx={80} cy={0.39 * H} r={7} fill="#C6BDDB" />
         </g>
       )}
       {/* floor */}
       <rect x={OVER.x} y={floorY} width={OVER.w} height={H - floorY - OVER.y} fill="url(#bd-floor)" />
-      {Array.from({ length: 7 }, (_, i) => <line key={i} x1={OVER.x} y1={floorY + 40 + i * i * 22} x2={OVER.x + OVER.w} y2={floorY + 40 + i * i * 22} stroke="#1E2650" strokeWidth={2} opacity={0.5} />)}
-      <line x1={OVER.x} y1={floorY} x2={OVER.x + OVER.w} y2={floorY} stroke="#2B3466" strokeWidth={4} />
-      <ellipse cx={0.5 * W} cy={floorY + 140} rx={0.42 * W} ry={60} fill="#1C2350" opacity={0.7} />
+      {Array.from({ length: 7 }, (_, i) => <line key={i} x1={OVER.x} y1={floorY + 40 + i * i * 22} x2={OVER.x + OVER.w} y2={floorY + 40 + i * i * 22} stroke="#544477" strokeWidth={2} opacity={0.5} />)}
+      <line x1={OVER.x} y1={floorY} x2={OVER.x + OVER.w} y2={floorY} stroke="#6A5699" strokeWidth={4} />
+      <ellipse cx={0.5 * W} cy={floorY + 140} rx={0.42 * W} ry={60} fill="#524277" opacity={0.7} />
       {/* bed */}
-      <rect x={bed.x - 30} y={870} width={60} height={floorY - 870} rx={10} fill="#1C2452" />
-      <rect x={bed.x} y={bed.y} width={bed.w} height={floorY - bed.y - 10} rx={18} fill="#2E3A78" />
-      <rect x={bed.x} y={bed.y - 12} width={bed.w} height={40} rx={18} fill="#3A4790" />
-      <rect x={bed.x + 20} y={bed.y - 60} width={150} height={66} rx={30} fill="#7E86B5" />
-      <rect x={bed.x + bed.w - 30} y={bed.y + 20} width={30} height={floorY - bed.y - 30} fill="#232C5E" />
+      <rect x={bed.x - 30} y={870} width={60} height={floorY - 870} rx={10} fill="#534279" />
+      <rect x={bed.x} y={bed.y} width={bed.w} height={floorY - bed.y - 10} rx={18} fill="#7863AA" />
+      <rect x={bed.x} y={bed.y - 12} width={bed.w} height={40} rx={18} fill="#9584BD" />
+      <rect x={bed.x + 20} y={bed.y - 60} width={150} height={66} rx={30} fill="#C6BDDB" />
+      <rect x={bed.x + bed.w - 30} y={bed.y + 20} width={30} height={floorY - bed.y - 30} fill="#604E89" />
       {/* nightstand + lamp */}
-      <rect x={650} y={1010} width={150} height={floorY - 1010} rx={6} fill="#1E2550" />
-      <rect x={660} y={1060} width={130} height={6} fill="#141A3A" />
-      <rect x={719} y={940} width={12} height={70} fill="#11152E" />
-      <polygon points="680,940 770,940 752,880 698,880" fill={lampOn ? '#F7C97A' : '#3A3F66'} />
+      <rect x={650} y={1010} width={150} height={floorY - 1010} rx={6} fill="#544477" />
+      <rect x={660} y={1060} width={130} height={6} fill="#3E325B" />
+      <rect x={719} y={940} width={12} height={70} fill="#352B4C" />
+      <polygon points="680,940 770,940 752,880 698,880" fill={lampOn ? '#F7C97A' : '#735EA7'} />
       {lampOn > 0 && <Glow id="bd-lamp" cx={725} cy={920} rx={420} color={C.amber} o={0.55 * lampOn} />}
       {lampOn > 0 && <Glow id="bd-lampf" cx={725} cy={floorY + 40} rx={360} ry={90} color={C.amber} o={0.3 * lampOn} />}
       {/* characters: lying/sitting go on the bed */}
@@ -93,11 +93,11 @@ export const WindowScene: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const x = 90, y = 260, w = 900, h = 1180;
   return (
     <SceneSvg>
-      <Backdrop id="wn-wall" top="#1A2146" bottom="#10152F" />
+      <Backdrop id="wn-wall" top="#5A4D41" bottom="#41372F" />
       <defs>
         <clipPath id="wn-clip"><rect x={x} y={y} width={w} height={h} /></clipPath>
         <VGrad id="wn-sky" stops={[[0, '#070C24'], [0.7, '#1D2A62'], [1, '#2A3A7A']]} />
-        <VGrad id="wn-cur" x1={0} y1={0} x2={1} y2={0} stops={[[0, '#151B3C'], [0.5, '#232B5A'], [1, '#151B3C']]} />
+        <VGrad id="wn-cur" x1={0} y1={0} x2={1} y2={0} stops={[[0, '#4E4339'], [0.5, '#705F51'], [1, '#4E4339']]} />
       </defs>
       <g clipPath="url(#wn-clip)">
         <rect x={x} y={y} width={w} height={h} fill="url(#wn-sky)" />
@@ -111,27 +111,27 @@ export const WindowScene: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
           <Creature cx={x + w * 0.5} footY={y + h * 0.42 + CREATURE_H * 2.4 * 0.875 - (ctx.params.creatureAt ? (1 - EASE.inOutCubic(ramp(local, ctx.anchor(ctx.params.creatureAt), 40))) * 300 : 0)} size={CREATURE_H * 2.4} frame={local} fps={ctx.fps} form={ctx.params.form ?? 'smooth'} tilt={12} />
         </g>
       )}
-      <rect x={x - 24} y={y - 24} width={w + 48} height={h + 48} fill="none" stroke="#0B0F28" strokeWidth={48} />
-      <line x1={x + w / 2} y1={y} x2={x + w / 2} y2={y + h} stroke="#0B0F28" strokeWidth={26} />
-      <line x1={x} y1={y + h / 2} x2={x + w} y2={y + h / 2} stroke="#0B0F28" strokeWidth={26} />
+      <rect x={x - 24} y={y - 24} width={w + 48} height={h + 48} fill="none" stroke="#372F28" strokeWidth={48} />
+      <line x1={x + w / 2} y1={y} x2={x + w / 2} y2={y + h} stroke="#372F28" strokeWidth={26} />
+      <line x1={x} y1={y + h / 2} x2={x + w} y2={y + h / 2} stroke="#372F28" strokeWidth={26} />
       {/* curtains */}
       <path d={`M${OVER.x} ${y - 120} L${x + 70} ${y - 120} Q${x + 30} ${y + h / 2} ${x + 110} ${y + h + 160} L${OVER.x} ${y + h + 160}Z`} fill="url(#wn-cur)" />
       <path d={`M${OVER.x + OVER.w} ${y - 120} L${x + w - 70} ${y - 120} Q${x + w - 30} ${y + h / 2} ${x + w - 110} ${y + h + 160} L${OVER.x + OVER.w} ${y + h + 160}Z`} fill="url(#wn-cur)" />
       {ctx.params.shut && (
         <g>
           <rect x={x - 30} y={y - 120} width={w + 60} height={h + 280} fill="url(#wn-cur)" />
-          {Array.from({ length: 9 }, (_, i) => <line key={i} x1={x + i * (w / 8)} y1={y - 120} x2={x + i * (w / 8) + Math.sin(local / 40 + i) * 6} y2={y + h + 160} stroke="#0D1230" strokeWidth={10} opacity={0.6} />)}
+          {Array.from({ length: 9 }, (_, i) => <line key={i} x1={x + i * (w / 8)} y1={y - 120} x2={x + i * (w / 8) + Math.sin(local / 40 + i) * 6} y2={y + h + 160} stroke="#3F362E" strokeWidth={10} opacity={0.6} />)}
           {ctx.params.creature && (
             <g opacity={0.6 * (ctx.params.creatureAt ? ramp(local, ctx.anchor(ctx.params.creatureAt), 30) : 1)}>
-              <ellipse cx={x + w * 0.52} cy={y + h * 0.3} rx={110} ry={190} fill="#05060C" />
-              <path d={`M${x + w * 0.2} ${y + h * 1.1} Q${x + w * 0.52} ${y + h * 0.45} ${x + w * 0.84} ${y + h * 1.1} Z`} fill="#05060C" />
-              {[0, 1, 2, 3].map(j => <line key={j} x1={x + w * (0.24 + j * 0.05)} y1={y + h * 0.62} x2={x + w * (0.22 + j * 0.055)} y2={y + h * 0.36} stroke="#05060C" strokeWidth={18} strokeLinecap="round" />)}
+              <ellipse cx={x + w * 0.52} cy={y + h * 0.3} rx={110} ry={190} fill="#1D1915" />
+              <path d={`M${x + w * 0.2} ${y + h * 1.1} Q${x + w * 0.52} ${y + h * 0.45} ${x + w * 0.84} ${y + h * 1.1} Z`} fill="#1D1915" />
+              {[0, 1, 2, 3].map(j => <line key={j} x1={x + w * (0.24 + j * 0.05)} y1={y + h * 0.62} x2={x + w * (0.22 + j * 0.055)} y2={y + h * 0.36} stroke="#1D1915" strokeWidth={18} strokeLinecap="round" />)}
             </g>
           )}
         </g>
       )}
-      <rect x={OVER.x} y={y + h + 24} width={OVER.w} height={40} fill="#0B0F28" />
-      <rect x={OVER.x} y={y + h + 64} width={OVER.w} height={H} fill="#0D1129" />
+      <rect x={OVER.x} y={y + h + 24} width={OVER.w} height={40} fill="#372F28" />
+      <rect x={OVER.x} y={y + h + 64} width={OVER.w} height={H} fill="#3A312A" />
       <Glow id="wn-sill" cx={x + w * 0.7} cy={y + h + 40} rx={420} ry={60} color="#AFC0FF" o={0.18} />
     </SceneSvg>
   );
@@ -162,10 +162,10 @@ export const Building: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       <Stars x={OVER.x} y={OVER.y} w={OVER.w} h={600} n={70} frame={local} seed={31} />
       <Moon cx={860} cy={150 + pan * 0.3} r={54} id="bl-moon" />
       <g transform={`translate(0 ${pan})`}>
-        <defs><VGrad id="bl-fac" stops={[[0, '#1E2650'], [1, '#121838']]} /></defs>
+        <defs><VGrad id="bl-fac" stops={[[0, '#434E68'], [1, '#30394C']]} /></defs>
         <rect x={gx0 - 120} y={gy0 - 160} width={gridW + 240} height={H + 400} fill="url(#bl-fac)" />
-        <rect x={gx0 - 140} y={gy0 - 180} width={gridW + 280} height={30} fill="#2A3562" />
-        <rect x={gx0 - 120} y={gy0 - 160} width={8} height={H + 400} fill="#2A3562" opacity={0.6} />
+        <rect x={gx0 - 140} y={gy0 - 180} width={gridW + 280} height={30} fill="#526080" />
+        <rect x={gx0 - 120} y={gy0 - 160} width={8} height={H + 400} fill="#526080" opacity={0.6} />
         {Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
           const x = gx0 + c * (ww + gx), y = gy0 + r * (wh + gy);
           const key = `${c},${r}`;
@@ -180,9 +180,9 @@ export const Building: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
           }
           return (
             <g key={key}>
-              <rect x={x - 6} y={y - 6} width={ww + 12} height={wh + 12} fill="#0B1030" />
-              <rect x={x} y={y} width={ww} height={wh} fill={lit > 0 ? '#F7C97A' : '#0E1436'} opacity={lit > 0 ? 0.25 + 0.75 * lit : 1} />
-              {lit === 0 && <polygon points={`${x},${y} ${x + ww * 0.45},${y} ${x},${y + wh * 0.8}`} fill="#3A4A8C" opacity={0.18} />}
+              <rect x={x - 6} y={y - 6} width={ww + 12} height={wh + 12} fill="#293040" />
+              <rect x={x} y={y} width={ww} height={wh} fill={lit > 0 ? '#F7C97A' : '#2D3547'} opacity={lit > 0 ? 0.25 + 0.75 * lit : 1} />
+              {lit === 0 && <polygon points={`${x},${y} ${x + ww * 0.45},${y} ${x},${y + wh * 0.8}`} fill="#7685A7" opacity={0.18} />}
               {lit > 0 && <rect x={x} y={y + wh - 10} width={ww} height={10} fill="#F2A33C" opacity={lit} />}
               {isMain && lit > 0 && (
                 <g opacity={lit}>
@@ -212,27 +212,27 @@ export const Street: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       <Backdrop id="st-sky" top="#070B1F" bottom="#18204A" />
       <Stars x={OVER.x} y={OVER.y} w={OVER.w} h={500} n={40} frame={local} seed={41} />
       {/* building base across the street */}
-      <rect x={OVER.x} y={0.18 * H} width={OVER.w} height={kerbY - 0.18 * H} fill="#141A3C" />
+      <rect x={OVER.x} y={0.18 * H} width={OVER.w} height={kerbY - 0.18 * H} fill="#393E4B" />
       {Array.from({ length: 4 }, (_, r) => Array.from({ length: 6 }, (_, c) => (
-        <rect key={`${r}-${c}`} x={-20 + c * 200} y={0.22 * H + r * 210} width={120} height={120} fill={(r === 1 && c === 3) ? '#3A2A1E' : '#0D1230'} stroke="#0A0E26" strokeWidth={10} />
+        <rect key={`${r}-${c}`} x={-20 + c * 200} y={0.22 * H + r * 210} width={120} height={120} fill={(r === 1 && c === 3) ? '#3A2A1E' : '#2E333D'} stroke="#272B34" strokeWidth={10} />
       )))}
       {/* streetlamp */}
-      <rect x={884} y={0.30 * H} width={14} height={kerbY - 0.30 * H} fill="#0A0D22" />
-      <path d={`M891 ${0.30 * H} q 0 -60 -70 -60 l -40 0`} fill="none" stroke="#0A0D22" strokeWidth={14} />
+      <rect x={884} y={0.30 * H} width={14} height={kerbY - 0.30 * H} fill="#252831" />
+      <path d={`M891 ${0.30 * H} q 0 -60 -70 -60 l -40 0`} fill="none" stroke="#252831" strokeWidth={14} />
       <rect x={756} y={0.30 * H - 70} width={60} height={22} rx={8} fill="#F7C97A" />
       <LightCone id="st-cone" x0={760} x1={812} y={0.30 * H - 50} y2={kerbY + 200} spread={9} color="#F2B35A" o={0.32} />
       <Glow id="st-lamp" cx={786} cy={0.30 * H - 55} rx={200} color={C.amber} o={0.6} />
       {/* sidewalk + street */}
-      <rect x={OVER.x} y={kerbY - 30} width={OVER.w} height={30} fill="#232B55" />
-      <rect x={OVER.x} y={kerbY} width={OVER.w} height={H} fill="#0A0D1E" />
-      <line x1={OVER.x} y1={kerbY} x2={OVER.x + OVER.w} y2={kerbY} stroke="#3A4478" strokeWidth={5} />
-      {Array.from({ length: 7 }, (_, i) => <rect key={i} x={-60 + i * 200} y={kerbY + 260} width={110} height={12} fill="#2B3360" opacity={0.6} />)}
+      <rect x={OVER.x} y={kerbY - 30} width={OVER.w} height={30} fill="#4F5769" />
+      <rect x={OVER.x} y={kerbY} width={OVER.w} height={H} fill="#22262E" />
+      <line x1={OVER.x} y1={kerbY} x2={OVER.x + OVER.w} y2={kerbY} stroke="#707B93" strokeWidth={5} />
+      {Array.from({ length: 7 }, (_, i) => <rect key={i} x={-60 + i * 200} y={kerbY + 260} width={110} height={12} fill="#5A6377" opacity={0.6} />)}
       <Glow id="st-pool" cx={786} cy={kerbY + 40} rx={360} ry={70} color={C.amber} o={0.3} />
       {/* car silhouette */}
       <g transform={`translate(-40 ${kerbY + 10})`}>
-        <path d="M0 120 L40 60 Q70 10 150 10 L300 10 Q360 14 400 60 L470 70 Q500 80 500 120 Z" fill="#0F1430" />
-        <path d="M80 60 Q100 26 150 24 L230 24 L230 60Z M245 24 L300 24 Q340 28 370 60 L245 60Z" fill="#1E2A5C" opacity={0.8} />
-        <circle cx={110} cy={124} r={36} fill="#05070F" /><circle cx={400} cy={124} r={36} fill="#05070F" />
+        <path d="M0 120 L40 60 Q70 10 150 10 L300 10 Q360 14 400 60 L470 70 Q500 80 500 120 Z" fill="#2F343F" />
+        <path d="M80 60 Q100 26 150 24 L230 24 L230 60Z M245 24 L300 24 Q340 28 370 60 L245 60Z" fill="#50586A" opacity={0.8} />
+        <circle cx={110} cy={124} r={36} fill="#171A1F" /><circle cx={400} cy={124} r={36} fill="#171A1F" />
       </g>
       {/* the tall figure */}
       {pr.tall !== false && (

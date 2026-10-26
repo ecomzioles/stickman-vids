@@ -19,8 +19,9 @@ export function hookWindow(tl: Pick<Timeline, 'hook' | 'chunks' | 'scenes' | 'fp
 
 /** Caption chunks whose middle falls inside the hook card are not drawn (the card carries the line). */
 export function captionHiddenByHook(tl: Pick<Timeline, 'hook' | 'chunks' | 'scenes' | 'fps'>, frame: number): boolean {
-  const w = hookWindow(tl);
-  return !!w && frame < w.hold + 2;
+  // V3: the hook card shows the title only, so narration captions always play
+  void tl; void frame;
+  return false;
 }
 
 export type AccentOwner = 'hook' | 'rule' | 'caption';

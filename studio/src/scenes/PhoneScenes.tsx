@@ -11,8 +11,8 @@ import type { SceneCtx } from './ctx.ts';
 
 const DarkRoom: React.FC<{ id: string }> = ({ id }) => (
   <SceneSvg>
-    <Backdrop id={id} top="#121838" bottom="#070A18" />
-    <Glow id={`${id}-g`} cx={W / 2} cy={H * 0.45} rx={760} ry={900} color="#5A70D0" o={0.22} />
+    <Backdrop id={id} top="#493E35" bottom="#28221D" />
+    <Glow id={`${id}-g`} cx={W / 2} cy={H * 0.45} rx={760} ry={900} color="#D4CBC4" o={0.22} />
   </SceneSvg>
 );
 
@@ -77,7 +77,7 @@ export const Split: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const push = 1 + 0.04 * ctx.p;
   const look = doorLookFor({ ...ctx, params: { light: 'cone', shadows: true, ...ctx.params } });
   return (
-    <AbsoluteFill style={{ background: '#05070F' }}>
+    <AbsoluteFill style={{ background: '#201B17' }}>
       {/* right: the door */}
       <div style={{ position: 'absolute', left: W / 2, top: 0, width: W / 2, height: H, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: -W / 4, top: 0, width: W, height: H, transform: `scale(${push})`, transformOrigin: '50% 50%' }}>
@@ -85,7 +85,7 @@ export const Split: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
         </div>
       </div>
       {/* left: the phone */}
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W / 2, height: H, overflow: 'hidden', background: 'linear-gradient(180deg,#121838,#070A18)' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: W / 2, height: H, overflow: 'hidden', background: 'linear-gradient(180deg,#493E35,#28221D)' }}>
         <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, transform: `scale(${0.56 * push})`, transformOrigin: '0% 0%' }}>
           <div style={{ position: 'absolute', left: 50, top: 560, width: W - 140, height: (W - 140) * 2.05 }}>
             <PhoneFrame x={0} y={0} w={W - 140} h={(W - 140) * 2.05} rot={0}>

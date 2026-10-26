@@ -116,7 +116,7 @@ const ForestSky: React.FC<{ id: string; ctx: SceneCtx; horizon: number; moon?: b
 const Fog: React.FC<{ ctx: SceneCtx; y: number; o?: number }> = ({ ctx, y, o = 0.22 }) => (
   <g>{[0, 1, 2].map(i => {
     const x = ((ctx.sc.from + ctx.local) * (0.4 + i * 0.25) + i * 400) % (W + 900) - 450;
-    return <ellipse key={i} cx={x} cy={y + i * 50} rx={700} ry={60} fill="#AFC0DA" opacity={o * (1 - i * 0.25)} />;
+    return <ellipse key={i} cx={x} cy={y + i * 50} rx={700} ry={60} fill="#D4CBC4" opacity={o * (1 - i * 0.25)} />;
   })}</g>
 );
 
@@ -137,17 +137,17 @@ export const Woods: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
     <SceneSvg>
       <ForestSky id={`wd-${ctx.sc.id}`} ctx={ctx} horizon={horizon} />
       {/* far tree line */}
-      <g transform={drift(0.4, 90)}>{Array.from({ length: 16 }, (_, i) => <Pine key={`f${i}`} x={-60 + i * 90} base={horizon + 30} h={260 + (i % 4) * 50} color="#0C1426" seed={i} />)}</g>
+      <g transform={drift(0.4, 90)}>{Array.from({ length: 16 }, (_, i) => <Pine key={`f${i}`} x={-60 + i * 90} base={horizon + 30} h={260 + (i % 4) * 50} color="#234132" seed={i} />)}</g>
       <Fog ctx={ctx} y={horizon + 10} o={0.16} />
       {/* creature far/mid stands between the tree layers */}
       {where !== 'none' && where !== 'near' && !pr.eyesOnly && <Creature cx={cxC} footY={depth.y} size={CREATURE_H * depth.k} frame={ctx.local} fps={ctx.fps} form={cc.form} lean={cc.lean} tilt={cc.tilt} reach={cc.reach} mouth={cc.mouth} opacity={cc.appear} walking={walking} facing={pr.walkDir === 'left' ? -1 : 1} />}
-      <g transform={drift(1, 320)}>{Array.from({ length: 10 }, (_, i) => <Pine key={`m${i}`} x={-40 + i * 160 + (i % 2) * 40} base={0.8 * H} h={560 + (i % 3) * 90} color="#070C18" seed={i + 30} />)}</g>
-      <rect x={OVER.x} y={0.8 * H - 6} width={OVER.w} height={H} fill="#060912" />
-      <defs><RGrad id={`wd-g-${ctx.sc.id}`} stops={[[0, '#2A3A5C', 0.6], [1, '#060912', 0]]} /></defs>
+      <g transform={drift(1, 320)}>{Array.from({ length: 10 }, (_, i) => <Pine key={`m${i}`} x={-40 + i * 160 + (i % 2) * 40} base={0.8 * H} h={560 + (i % 3) * 90} color="#1A2F25" seed={i + 30} />)}</g>
+      <rect x={OVER.x} y={0.8 * H - 6} width={OVER.w} height={H} fill="#16291F" />
+      <defs><RGrad id={`wd-g-${ctx.sc.id}`} stops={[[0, '#518D6F', 0.6], [1, '#16291F', 0]]} /></defs>
       <ellipse cx={0.5 * W} cy={0.86 * H} rx={700} ry={140} fill={`url(#wd-g-${ctx.sc.id})`} />
       {pr.cabin && (
         <g>
-          <path d={`M${0.04 * W} ${0.8 * H} L${0.04 * W} ${0.68 * H} L${0.2 * W} ${0.6 * H} L${0.36 * W} ${0.68 * H} L${0.36 * W} ${0.8 * H} Z`} fill="#0B0F1C" stroke="#1A2238" strokeWidth={4} />
+          <path d={`M${0.04 * W} ${0.8 * H} L${0.04 * W} ${0.68 * H} L${0.2 * W} ${0.6 * H} L${0.36 * W} ${0.68 * H} L${0.36 * W} ${0.8 * H} Z`} fill="#1F352A" stroke="#395A49" strokeWidth={4} />
           <rect x={0.15 * W} y={0.7 * H} width={70} height={60} fill="#FFC57A" opacity={pr.cabinDark ? 0.08 : 0.9} />
           {!pr.cabinDark && <Glow id={`wd-cw-${ctx.sc.id}`} cx={0.15 * W + 35} cy={0.7 * H + 30} rx={160} color={FIRE} o={0.35} />}
         </g>
@@ -196,8 +196,8 @@ export const Cabin: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       {/* window: moonlit trees outside */}
       <clipPath id={`cb-clip-${ctx.sc.id}`}><rect x={win.x} y={win.y} width={win.w} height={win.h} /></clipPath>
       <g clipPath={`url(#cb-clip-${ctx.sc.id})`}>
-        <rect x={win.x} y={win.y} width={win.w} height={win.h} fill="#122038" />
-        {Array.from({ length: 6 }, (_, i) => <Pine key={i} x={win.x + i * 90} base={win.y + win.h + 30} h={300 + (i % 3) * 60} color="#08101E" seed={i + 70} />)}
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} fill="#5B4130" />
+        {Array.from({ length: 6 }, (_, i) => <Pine key={i} x={win.x + i * 90} base={win.y + win.h + 30} h={300 + (i % 3) * 60} color="#39281C" seed={i + 70} />)}
         {peek === 'legs' && (() => {
           const x = win.x - 120 + pk * (win.w + 240);
           return <g>{[0, 1].map(s => <line key={s} x1={x + s * 60} y1={win.y - 40} x2={x + s * 60 + Math.sin(ctx.local / 6 + s * 3) * 30} y2={win.y + win.h + 40} stroke={BODY} strokeWidth={34} strokeLinecap="round" />)}</g>;
@@ -214,7 +214,7 @@ export const Cabin: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       <line x1={win.x + win.w / 2} y1={win.y} x2={win.x + win.w / 2} y2={win.y + win.h} stroke="#3A2716" strokeWidth={14} />
       <line x1={win.x} y1={win.y + win.h / 2} x2={win.x + win.w} y2={win.y + win.h / 2} stroke="#3A2716" strokeWidth={14} />
       {/* fireplace */}
-      <rect x={0.04 * W} y={0.6 * H} width={0.34 * W} height={0.24 * H} fill="#2B2723" stroke="#3A3530" strokeWidth={8} />
+      <rect x={0.04 * W} y={0.6 * H} width={0.34 * W} height={0.24 * H} fill="#604431" stroke="#7E573D" strokeWidth={8} />
       <rect x={0.08 * W} y={0.66 * H} width={0.26 * W} height={0.18 * H} fill="#080605" />
       {out > 0.02 && [0, 1, 2, 3].map(i => <path key={i} d={`M${0.13 * W + i * 50} ${0.84 * H} q ${10 - i * 4} ${-60 * fk} ${20} ${-120 * fk + i * 12} q 10 60 16 120 Z`} fill={i % 2 ? '#FFD27A' : FIRE} opacity={0.9 * out} />)}
       <Bloom id={`cb-fire-${ctx.sc.id}`} cx={0.21 * W} cy={0.8 * H} r={520 * Math.max(0.05, fk)} color={FIRE} o={0.45 * out} />
@@ -223,7 +223,7 @@ export const Cabin: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       <rect x={0.3 * W} y={floorY + 40} width={0.5 * W} height={90} rx={45} fill="#3E1F17" opacity={0.7} />
       <Chars ctx={ctx} floorY={floorY + 60} defaultX={0.5} focus={peek !== 'none' ? [win.x + win.w * 0.5, win.y + win.h * 0.4] : null} lightX={0.21 * W} />
       {/* when the fire dies the room goes blue from the window */}
-      <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#0A1430" opacity={0.55 * (1 - out)} />
+      <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#503523" opacity={0.55 * (1 - out)} />
     </SceneSvg>
   );
 };
@@ -241,13 +241,13 @@ export const Looming: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   return (
     <SceneSvg>
       {setting === 'room'
-        ? <g><rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#141826" /><rect x={OVER.x} y={floorY} width={OVER.w} height={H} fill="#0B0D15" /></g>
+        ? <g><rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill="#2C4137" /><rect x={OVER.x} y={floorY} width={OVER.w} height={H} fill="#1E2B24" /></g>
         : <g><ForestSky id={`lm-${ctx.sc.id}`} ctx={ctx} horizon={0.7 * H} />{setting === 'forest' && Array.from({ length: 9 }, (_, i) => <Pine key={i} x={-60 + i * 140} base={floorY} h={700 + (i % 3) * 120} color="#080D1A" seed={i + 90} />)}
-          {setting === 'road' && <g><rect x={OVER.x} y={0.78 * H} width={OVER.w} height={H} fill="#0C0E14" />{[0, 1, 2].map(i => <rect key={i} x={0.47 * W} y={0.8 * H + i * 120} width={50} height={70} fill="#C9B76A" opacity={0.6} />)}</g>}
-          <rect x={OVER.x} y={floorY} width={OVER.w} height={H} fill="#05070D" /></g>}
+          {setting === 'road' && <g><rect x={OVER.x} y={0.78 * H} width={OVER.w} height={H} fill="#1E2A24" />{[0, 1, 2].map(i => <rect key={i} x={0.47 * W} y={0.8 * H + i * 120} width={50} height={70} fill="#C9B76A" opacity={0.6} />)}</g>}
+          <rect x={OVER.x} y={floorY} width={OVER.w} height={H} fill="#14221B" /></g>}
       {/* a doorframe for scale: 7 ft */}
-      <rect x={0.08 * W} y={floorY - FIGURE_H * 1.2} width={0.2 * W} height={FIGURE_H * 1.2} fill="none" stroke="#2A3150" strokeWidth={18} />
-      <Glow id={`lm-back-${ctx.sc.id}`} cx={0.6 * W} cy={topY + 160} rx={420} color="#4E6AA8" o={0.4} />
+      <rect x={0.08 * W} y={floorY - FIGURE_H * 1.2} width={0.2 * W} height={FIGURE_H * 1.2} fill="none" stroke="#4D7A63" strokeWidth={18} />
+      <Glow id={`lm-back-${ctx.sc.id}`} cx={0.6 * W} cy={topY + 160} rx={420} color="#A8CCBA" o={0.4} />
       <g transform={`translate(0 ${(1 - rise) * 180})`}>
         <Creature cx={0.6 * W} footY={floorY} size={size} frame={ctx.local} fps={ctx.fps} form={cc.form} lean={cc.lean} tilt={cc.tilt} reach={cc.reach} mouth={cc.mouth} opacity={cc.appear} facing={-1} />
       </g>
@@ -257,7 +257,7 @@ export const Looming: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
           <line x1={0.92 * W} y1={floorY} x2={0.92 * W} y2={floorY - (floorY - topY) * rulerK} stroke="#E8ECF8" strokeWidth={4} />
           {Array.from({ length: 11 }, (_, i) => { const y = floorY - (i / 10) * (floorY - topY); return <line key={i} x1={0.92 * W - (i % 5 === 0 ? 30 : 16)} y1={y} x2={0.92 * W} y2={y} stroke="#E8ECF8" strokeWidth={4} opacity={y >= floorY - (floorY - topY) * rulerK ? 1 : 0} />; })}
           <text x={0.92 * W - 40} y={topY - 20} textAnchor="end" fontFamily={FONT.display} fontSize={74} fill="#F2F4FA">10 FT</text>
-          <text x={0.92 * W - 40} y={floorY - FIGURE_H * 0.97 - 10} textAnchor="end" fontFamily={FONT.display} fontSize={46} fill="#9AA6C8">YOU</text>
+          <text x={0.92 * W - 40} y={floorY - FIGURE_H * 0.97 - 10} textAnchor="end" fontFamily={FONT.display} fontSize={46} fill="#BFD9CC">YOU</text>
         </g>
       )}
     </SceneSvg>
@@ -286,8 +286,8 @@ export const Tracks: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
       })}
       {/* your boot, for scale */}
       <g transform={`translate(${0.2 * W} ${0.78 * H})`}>
-        <rect x={-34} y={-90} width={68} height={180} rx={34} fill="#1C2233" />
-        <rect x={-26} y={-60} width={52} height={10} fill="#30384E" /><rect x={-26} y={-30} width={52} height={10} fill="#30384E" />
+        <rect x={-34} y={-90} width={68} height={180} rx={34} fill="#395547" />
+        <rect x={-26} y={-60} width={52} height={10} fill="#518269" /><rect x={-26} y={-30} width={52} height={10} fill="#518269" />
       </g>
       <defs><RGrad id={`tk-v-${ctx.sc.id}`} stops={[[0.55, '#000', 0], [1, '#000', 0.7]]} /></defs>
       <rect x={OVER.x} y={OVER.y} width={OVER.w} height={OVER.h} fill={`url(#tk-v-${ctx.sc.id})`} />

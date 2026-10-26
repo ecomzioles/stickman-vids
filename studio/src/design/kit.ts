@@ -41,7 +41,7 @@ export interface StyleKit {
 }
 
 export const CAPTION_ACCENT_HEX: Record<CaptionAccent, string> = {
-  amber: '#F6A94A', lime: '#B6F23A', cyan: '#7FE3FF', red: '#FF4B3E', paper: '#F4F1EA',
+  amber: '#FFC93C', lime: '#B6F23A', cyan: '#7FE3FF', red: '#FF4B3E', paper: '#F4F1EA',
 };
 
 /** Scene kinds that belong to each location set (the writer must mostly use these). */

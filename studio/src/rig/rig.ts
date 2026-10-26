@@ -10,8 +10,8 @@ export interface Pose {
   lLeg: [number, number]; rLeg: [number, number];   // [thigh, shin]
 }
 
-export const L = { torso: 0.325, neck: 0.03, R: 0.09, upper: 0.18, fore: 0.17, thigh: 0.23, shin: 0.23 };
-export const LIMB_W = 0.05, TORSO_W = 0.075;
+export const L = { torso: 0.32, neck: 0.025, R: 0.105, upper: 0.18, fore: 0.17, thigh: 0.23, shin: 0.23 };
+export const LIMB_W = 0.058, TORSO_W = 0.07;
 const rad = (d: number) => (d * Math.PI) / 180;
 export const dir = (a: number): V2 => [Math.sin(rad(a)), Math.cos(rad(a))];
 const add = (p: V2, d: V2, len: number): V2 => [p[0] + d[0] * len, p[1] + d[1] * len];

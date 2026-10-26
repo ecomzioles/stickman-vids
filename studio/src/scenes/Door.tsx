@@ -17,14 +17,14 @@ export const DoorArt: React.FC<{ id: string; look: DoorLook; frame: number; comp
   const gap = look.ajar * dw * 0.55;
   return (
     <g>
-      <Backdrop id={`${id}-wall`} top="#1E2550" bottom="#121733" />
+      <Backdrop id={`${id}-wall`} top="#467B77" bottom="#2F5552" />
       <defs>
         <VGrad id={`${id}-slab`} stops={[[0, '#3E2D20'], [1, '#221810']]} />
-        <VGrad id={`${id}-fl`} stops={[[0, '#0D1024'], [1, '#05060F']]} />
+        <VGrad id={`${id}-fl`} stops={[[0, '#24413F'], [1, '#142625']]} />
       </defs>
       {/* door frame */}
-      <rect x={x0 - 40} y={yTop - 40} width={dw + 80} height={yBot - yTop + 40} fill="#141A3A" />
-      <rect x={x0 - 22} y={yTop - 22} width={dw + 44} height={yBot - yTop + 22} fill="#0B0E22" />
+      <rect x={x0 - 40} y={yTop - 40} width={dw + 80} height={yBot - yTop + 40} fill="#335E5B" />
+      <rect x={x0 - 22} y={yTop - 22} width={dw + 44} height={yBot - yTop + 22} fill="#213E3C" />
       {/* light behind an ajar door */}
       {look.ajar > 0 && <rect x={x1 - gap} y={yTop} width={gap} height={yBot - yTop} fill={lightC} opacity={0.9 * flicker} />}
       {/* slab */}
@@ -38,7 +38,7 @@ export const DoorArt: React.FC<{ id: string; look: DoorLook; frame: number; comp
         ))}
         {/* peephole */}
         <circle cx={0.5 * W} cy={0.13 * H} r={20} fill="#1A120B" stroke="#8C7A5A" strokeWidth={5} />
-        <circle cx={0.5 * W} cy={0.13 * H} r={10} fill={look.peephole > 0 ? lightC : '#05060B'} opacity={look.peephole > 0 ? look.peephole : 1} />
+        <circle cx={0.5 * W} cy={0.13 * H} r={10} fill={look.peephole > 0 ? lightC : '#14201F'} opacity={look.peephole > 0 ? look.peephole : 1} />
         {look.peephole > 0 && <Glow id={`${id}-ph`} cx={0.5 * W} cy={0.13 * H} rx={90} color={lightC} o={0.6 * look.peephole} />}
         {/* handle, deadbolt, chain */}
         <rect x={x1 - 96} y={0.50 * H - 14} width={70} height={22} rx={10} fill="#B8A57E" />
@@ -104,17 +104,17 @@ export const DoorSide: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const slabFar = hingeX + 0.34 * W * Math.cos((ang * Math.PI) / 180);
   return (
     <SceneSvg>
-      <Backdrop id="ds-wall" top="#1D2450" bottom="#121735" />
+      <Backdrop id="ds-wall" top="#457B77" bottom="#305654" />
       <defs><VGrad id="ds-wedge" x1={0} y1={0} x2={1} y2={0} stops={[[0, lightC, 0.75], [1, lightC, 0]]} /></defs>
       {/* opening with light */}
-      <polygon points={`${hingeX},${top} ${hingeX + 0.34 * W},${top + 30} ${hingeX + 0.34 * W},${bot - 20} ${hingeX},${bot}`} fill="#0A0C1C" />
+      <polygon points={`${hingeX},${top} ${hingeX + 0.34 * W},${top + 30} ${hingeX + 0.34 * W},${bot - 20} ${hingeX},${bot}`} fill="#1F3635" />
       <polygon points={`${hingeX},${top} ${hingeX + openW},${top + 20} ${hingeX + openW},${bot - 10} ${hingeX},${bot}`} fill={lightC} opacity={0.92} />
       <Glow id="ds-g" cx={hingeX + openW / 2} cy={(top + bot) / 2} rx={420} ry={700} color={lightC} o={0.35} />
       {/* door slab swung toward the camera */}
       <polygon points={`${hingeX},${top} ${slabFar},${top - 80} ${slabFar},${bot + 70} ${hingeX},${bot}`} fill="#3A2A1E" stroke="#1C140C" strokeWidth={6} />
       <circle cx={slabFar - 40} cy={(top + bot) / 2 + 10} r={14} fill="#B8A57E" />
       {/* floor + light wedge */}
-      <rect x={OVER.x} y={bot} width={OVER.w} height={H} fill="#0A0D1E" />
+      <rect x={OVER.x} y={bot} width={OVER.w} height={H} fill="#203837" />
       <polygon points={`${hingeX},${bot} ${hingeX + openW},${bot - 10} ${W + 200},${H + 100} ${hingeX + 80},${H + 140}`} fill="url(#ds-wedge)" style={{ mixBlendMode: 'screen' }} />
       <Chars ctx={ctx} floorY={0.80 * H} defaultX={0.72} />
     </SceneSvg>
@@ -129,16 +129,16 @@ export const Switch: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   const on = !!pr.on;
   return (
     <SceneSvg>
-      <Backdrop id="sw-wall" top="#222A55" bottom="#141936" />
-      <Glow id="sw-g" cx={px} cy={py} rx={520} color="#3A4A8C" o={0.35} />
+      <Backdrop id="sw-wall" top="#4D827E" bottom="#335855" />
+      <Glow id="sw-g" cx={px} cy={py} rx={520} color="#8ABBB7" o={0.35} />
       {/* wall texture */}
-      {Array.from({ length: 18 }, (_, i) => <line key={i} x1={OVER.x} y1={OVER.y + i * 130} x2={OVER.x + OVER.w} y2={OVER.y + i * 130 + 40} stroke="#2A3366" strokeWidth={2} opacity={0.25} />)}
+      {Array.from({ length: 18 }, (_, i) => <line key={i} x1={OVER.x} y1={OVER.y + i * 130} x2={OVER.x + OVER.w} y2={OVER.y + i * 130 + 40} stroke="#5C9994" strokeWidth={2} opacity={0.25} />)}
       <rect x={px - 0.08 * W - 6} y={py - 0.05 * H + 10} width={0.16 * W + 12} height={0.10 * H + 12} rx={20} fill="#000" opacity={0.35} />
-      <rect x={px - 0.08 * W} y={py - 0.05 * H} width={0.16 * W} height={0.10 * H} rx={18} fill="#7E86A0" />
-      <rect x={px - 0.08 * W + 6} y={py - 0.05 * H + 6} width={0.16 * W - 12} height={0.10 * H - 12} rx={14} fill="none" stroke="#A3AAC0" strokeWidth={3} />
-      <rect x={px - 26} y={py - 60} width={52} height={120} rx={12} fill="#5E6680" />
-      <rect x={px - 20} y={on ? py - 54 : py - 4} width={40} height={58} rx={10} fill="#C6CBDA" />
-      <circle cx={px} cy={py - 0.05 * H + 22} r={5} fill="#5E6680" /><circle cx={px} cy={py + 0.05 * H - 22} r={5} fill="#5E6680" />
+      <rect x={px - 0.08 * W} y={py - 0.05 * H} width={0.16 * W} height={0.10 * H} rx={18} fill="#BFD9D7" />
+      <rect x={px - 0.08 * W + 6} y={py - 0.05 * H + 6} width={0.16 * W - 12} height={0.10 * H - 12} rx={14} fill="none" stroke="#BFD9D7" strokeWidth={3} />
+      <rect x={px - 26} y={py - 60} width={52} height={120} rx={12} fill="#A1C8C5" />
+      <rect x={px - 20} y={on ? py - 54 : py - 4} width={40} height={58} rx={10} fill="#BFD9D7" />
+      <circle cx={px} cy={py - 0.05 * H + 22} r={5} fill="#A1C8C5" /><circle cx={px} cy={py + 0.05 * H - 22} r={5} fill="#A1C8C5" />
       <PlayerArm from={[W + 160, py + 260]} to={[lerp(W + 160, px + 60, reach), lerp(py + 260, py + 10, reach)]} width={0.075 * W} />
     </SceneSvg>
   );
@@ -154,38 +154,38 @@ export const Closet: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   if (pr.inside) {
     return (
       <SceneSvg>
-        <Backdrop id="cl-in" top="#0B0E20" bottom="#05060F" />
+        <Backdrop id="cl-in" top="#2D2337" bottom="#1C1623" />
         {Array.from({ length: 7 }, (_, i) => (
-          <g key={i}><line x1={100 + i * 140} y1={0.12 * H} x2={100 + i * 140} y2={0.16 * H} stroke="#2A3260" strokeWidth={4} />
-            <path d={`M${60 + i * 140} ${0.16 * H} l 40 -20 l 40 20 l 10 ${300 + (i % 3) * 60} l -100 0 z`} fill="#141A38" /></g>
+          <g key={i}><line x1={100 + i * 140} y1={0.12 * H} x2={100 + i * 140} y2={0.16 * H} stroke="#70598B" strokeWidth={4} />
+            <path d={`M${60 + i * 140} ${0.16 * H} l 40 -20 l 40 20 l 10 ${300 + (i % 3) * 60} l -100 0 z`} fill="#443654" /></g>
         ))}
-        <rect x={OVER.x} y={0.12 * H - 6} width={OVER.w} height={10} fill="#2A3260" />
+        <rect x={OVER.x} y={0.12 * H - 6} width={OVER.w} height={10} fill="#70598B" />
         <Glow id="cl-eye" cx={0.48 * W} cy={0.47 * H} rx={300} color="#E0463C" o={0.18} />
         <Chars ctx={ctx} floorY={0.78 * H} defaultX={0.5} sizeMul={1.6} />
-        <Glow id="cl-door" cx={-80} cy={0.5 * H} rx={260} ry={1100} color="#5B7BD6" o={0.25} />
+        <Glow id="cl-door" cx={-80} cy={0.5 * H} rx={260} ry={1100} color="#CBC1D7" o={0.25} />
       </SceneSvg>
     );
   }
   return (
     <SceneSvg>
-      <Backdrop id="cl-wall" top="#1B2246" bottom="#11152F" />
-      <rect x={x0 - 30} y={top - 30} width={x1 - x0 + 60} height={bot - top + 30} fill="#141A3A" />
-      <rect x={x0 + half * (1 - openAmt) * 0} y={top} width={x1 - x0} height={bot - top} fill="#05060E" />
-      {openAmt > 0 && Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${x0 + 60 + i * 130} ${top + 60} l 40 -20 l 40 20 l 8 ${360 + (i % 2) * 80} l -96 0 z`} fill="#10142C" />)}
+      <Backdrop id="cl-wall" top="#534267" bottom="#3C2F4A" />
+      <rect x={x0 - 30} y={top - 30} width={x1 - x0 + 60} height={bot - top + 30} fill="#463756" />
+      <rect x={x0 + half * (1 - openAmt) * 0} y={top} width={x1 - x0} height={bot - top} fill="#1B1622" />
+      {openAmt > 0 && Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${x0 + 60 + i * 130} ${top + 60} l 40 -20 l 40 20 l 8 ${360 + (i % 2) * 80} l -96 0 z`} fill="#392D46" />)}
       {[0, 1].map(k => {
         const w = half * (1 - openAmt * 0.82);
         const x = k === 0 ? x0 : x1 - w;
         return (
           <g key={k}>
-            <rect x={x} y={top} width={w} height={bot - top} fill="#232C58" stroke="#141A3A" strokeWidth={6} />
-            <rect x={x + 24} y={top + 30} width={w - 48} height={(bot - top) * 0.42} rx={6} fill="none" stroke="#303B72" strokeWidth={4} />
-            <rect x={x + 24} y={top + 60 + (bot - top) * 0.42} width={w - 48} height={(bot - top) * 0.42} rx={6} fill="none" stroke="#303B72" strokeWidth={4} />
-            <circle cx={k === 0 ? x + w - 34 : x + 34} cy={(top + bot) / 2} r={12} fill={glow ? '#9CC6FF' : '#8EA2E6'} />
-            {glow > 0 && <Glow id={`cl-k${k}`} cx={k === 0 ? x + w - 34 : x + 34} cy={(top + bot) / 2} rx={120} color="#5BB6FF" o={0.7 * glow} />}
+            <rect x={x} y={top} width={w} height={bot - top} fill="#66507E" stroke="#463756" strokeWidth={6} />
+            <rect x={x + 24} y={top + 30} width={w - 48} height={(bot - top) * 0.42} rx={6} fill="none" stroke="#82689F" strokeWidth={4} />
+            <rect x={x + 24} y={top + 60 + (bot - top) * 0.42} width={w - 48} height={(bot - top) * 0.42} rx={6} fill="none" stroke="#82689F" strokeWidth={4} />
+            <circle cx={k === 0 ? x + w - 34 : x + 34} cy={(top + bot) / 2} r={12} fill={glow ? '#CBC1D7' : '#CBC1D7'} />
+            {glow > 0 && <Glow id={`cl-k${k}`} cx={k === 0 ? x + w - 34 : x + 34} cy={(top + bot) / 2} rx={120} color="#CBC1D7" o={0.7 * glow} />}
           </g>
         );
       })}
-      <rect x={OVER.x} y={bot} width={OVER.w} height={H} fill="#0A0D1E" />
+      <rect x={OVER.x} y={bot} width={OVER.w} height={H} fill="#2A2234" />
       <Chars ctx={ctx} floorY={0.86 * H} defaultX={0.5} />
     </SceneSvg>
   );

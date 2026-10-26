@@ -41,7 +41,7 @@ export interface Look {
   stamp?: string;
 }
 
-const MONT = { family: 'Montserrat', weight: '900', tracking: '0.01em', maxPx: 70, stroke: 10 } as const;
+const MONT = { family: 'Montserrat', weight: '900', tracking: '0.005em', maxPx: 76, stroke: 11 } as const;
 
 export const LOOKS = {
   midnight: {
@@ -52,66 +52,66 @@ export const LOOKS = {
   },
   crimson: {
     name: 'crimson', label: 'Crimson', mood: 'blood-red emergency light, deep black, slow alarm pulse; for dread and danger',
-    grade: { shadow: '#070103', mid: '#9A2A26', high: '#FFE0CF', strength: 0.74, contrast: 1.12 }, overlay: 'emergency',
+    grade: { shadow: '#070103', mid: '#9A2A26', high: '#FFE0CF', strength: 0.24, contrast: 1.12 }, overlay: 'emergency',
     accent: { lime: '#FF5A4E', blue: '#FFB3A6', orange: '#FF8A3D' }, caption: MONT,
     hud: '#FF4B3E', teaser: '#FF4B3E', teaserGlow: '255,75,62', grain: 0.07, vignette: 1.15, handheld: 2.5,
   },
   sodium: {
     name: 'sodium', label: 'Sodium', mood: 'orange sodium streetlight, rain on the glass, wet city; for outside / roads / late walks',
-    grade: { shadow: '#0B0603', mid: '#8C4C17', high: '#FFE6B5', strength: 0.7, contrast: 1.06 }, overlay: 'rain',
+    grade: { shadow: '#0B0603', mid: '#8C4C17', high: '#FFE6B5', strength: 0.2, contrast: 1.06 }, overlay: 'rain',
     accent: { lime: '#FFB347', blue: '#9CD3FF', orange: '#FF8A2A' }, caption: MONT,
     hud: '#FF9A2E', teaser: '#FF9A2E', teaserGlow: '255,154,46', grain: 0.07, vignette: 1.05, handheld: 2.5,
   },
   ice: {
     name: 'ice', label: 'Ice', mood: 'cold cyan winter night, falling snow, frosted edges; for isolation and cold places',
-    grade: { shadow: '#02080D', mid: '#2C6C8A', high: '#EEFBFF', strength: 0.72, contrast: 1.05 }, overlay: 'snow',
+    grade: { shadow: '#02080D', mid: '#2C6C8A', high: '#EEFBFF', strength: 0.22, contrast: 1.05 }, overlay: 'snow',
     accent: { lime: '#8FE3FF', blue: '#C7F1FF', orange: '#FFC37A' },
-    caption: { family: 'Bebas Neue', weight: '400', tracking: '0.04em', maxPx: 96, stroke: 9 },
+    caption: MONT,
     hud: '#8FE3FF', teaser: '#BFF0FF', teaserGlow: '143,227,255', grain: 0.05, vignette: 1.1, handheld: 1.8,
   },
   toxic: {
     name: 'toxic', label: 'Toxic', mood: 'green fluorescent tubes, security-camera feed; for buildings, offices, hospitals, surveillance',
-    grade: { shadow: '#020A05', mid: '#1F6E3C', high: '#E2FFE8', strength: 0.75, contrast: 1.1 }, overlay: 'cctv',
+    grade: { shadow: '#020A05', mid: '#1F6E3C', high: '#E2FFE8', strength: 0.24, contrast: 1.1 }, overlay: 'cctv',
     accent: { lime: '#5CFF8A', blue: '#B8FFCB', orange: '#E9FF6B' },
-    caption: { family: 'IBM Plex Mono', weight: '600', tracking: '0', maxPx: 62, stroke: 9 },
+    caption: MONT,
     hud: '#5CFF8A', teaser: '#5CFF8A', teaserGlow: '92,255,138', grain: 0.08, vignette: 1.1, handheld: 0, stamp: 'CAM 04',
   },
   vhs: {
     name: 'vhs', label: 'VHS', mood: 'found camcorder tape: magenta-violet, scanlines, tracking noise; for old houses, the past, recordings',
-    grade: { shadow: '#0B0412', mid: '#6A2D7A', high: '#FFE3F6', strength: 0.62, contrast: 1.08, chroma: 5 }, overlay: 'vhs',
+    grade: { shadow: '#0B0412', mid: '#6A2D7A', high: '#FFE3F6', strength: 0.22, contrast: 1.08, chroma: 5 }, overlay: 'vhs',
     accent: { lime: '#FF4FD8', blue: '#7FF6FF', orange: '#FFD34F' },
-    caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 96, stroke: 9 },
+    caption: MONT,
     hud: '#FF4FD8', teaser: '#FF4FD8', teaserGlow: '255,79,216', grain: 0.09, vignette: 1.1, handheld: 4.5, stamp: 'PLAY',
   },
   noir: {
     name: 'noir', label: 'Noir', mood: 'black-and-white film, hard contrast, flicker, red only in the text; for mysteries and doubles',
-    grade: { shadow: '#030303', mid: '#6C6C6C', high: '#F4F4F4', strength: 1, contrast: 1.22 }, overlay: 'film',
+    grade: { shadow: '#030303', mid: '#6C6C6C', high: '#F4F4F4', strength: 0.55, contrast: 1.22 }, overlay: 'film',
     accent: { lime: '#E3342B', blue: '#FFFFFF', orange: '#E3342B' },
-    caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 100, stroke: 9 },
+    caption: MONT,
     hud: '#E3342B', teaser: '#E3342B', teaserGlow: '227,52,43', grain: 0.12, vignette: 1.3, handheld: 1.5,
   },
 } as Record<LookName, Look>;
 
 LOOKS.dawn = {
   name: 'dawn', label: 'Grey dawn', mood: 'the grey hour before sunrise, washed-out blue-grey, low fog; for the night ending wrong',
-  grade: { shadow: '#06080B', mid: '#59626E', high: '#EEF0F2', strength: 0.82, contrast: 1.04 }, overlay: 'dust',
+  grade: { shadow: '#06080B', mid: '#59626E', high: '#EEF0F2', strength: 0.2, contrast: 1.04 }, overlay: 'dust',
   accent: { lime: '#F6A94A', blue: '#BFD3E6', orange: '#F6A94A' }, caption: MONT,
   hud: '#F6A94A', teaser: '#F4F1EA', teaserGlow: '246,169,74', grain: 0.07, vignette: 1.05, handheld: 1.5,
 };
 
 LOOKS.storm = {
   name: 'storm', label: 'Storm', mood: 'sea-teal night, driving rain, lightning, one warm lamp beam; for coasts, boats and lighthouses',
-  grade: { shadow: '#020709', mid: '#3B5963', high: '#FFE7BD', strength: 0.5, contrast: 1.12 }, overlay: 'rain',
+  grade: { shadow: '#020709', mid: '#3B5963', high: '#FFE7BD', strength: 0.18, contrast: 1.12 }, overlay: 'rain',
   accent: { lime: '#FFC46B', blue: '#BFE3EC', orange: '#FFC46B' },
-  caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 100, stroke: 9 },
+  caption: MONT,
   hud: '#FFC46B', teaser: '#FFE7BD', teaserGlow: '255,196,107', grain: 0.09, vignette: 1.2, handheld: 2.2,
 };
 
 LOOKS.pine = {
   name: 'pine', label: 'Pine night', mood: 'cold moonlit forest, blue-green shadows, one warm fire or window; for woods, cabins and the tall creature',
-  grade: { shadow: '#020406', mid: '#34506A', high: '#F2E6CF', strength: 0.5, contrast: 1.1 }, overlay: 'dust',
+  grade: { shadow: '#020406', mid: '#34506A', high: '#F2E6CF', strength: 0.18, contrast: 1.1 }, overlay: 'dust',
   accent: { lime: '#FFB067', blue: '#BFD6EE', orange: '#FFB067' },
-  caption: { family: 'Bebas Neue', weight: '400', tracking: '0.05em', maxPx: 100, stroke: 9 },
+  caption: MONT,
   hud: '#FFB067', teaser: '#F2E6CF', teaserGlow: '255,176,103', grain: 0.08, vignette: 1.2, handheld: 1.6,
 };
 

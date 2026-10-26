@@ -7,7 +7,7 @@ export const C = {
   nvGreen: '#3FB36B', nvGreenDark: '#0F3A24', nvText: '#9FE3B5',
   imsgBlue: '#0B84FF', pollBlue: '#2F6FE0', pollOrange: '#E8692A',
   lime: '#B6F23A', capBlue: '#5BB6FF', capOrange: '#F2A33C',
-  stick: '#C9CCD1', stickShade: '#A9ADB4', white: '#FFFFFF', ink: '#05070F',
+  stick: '#F5F5F2', stickShade: '#DCDCD7', stickLine: '#15161B', white: '#FFFFFF', ink: '#05070F',
   hudGrey: '#8B93A8', bubbleIn: '#26262A', bubbleGrey: '#8E8E93', phoneBezel: '#1B1D26',
   coldBlue: '#6C7894', coldInk: '#1B2236', moon: '#B9C1E8', moonGlow: 'rgba(185,193,232,0.35)',
 } as const;

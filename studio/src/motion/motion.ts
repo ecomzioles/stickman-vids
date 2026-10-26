@@ -46,12 +46,12 @@ export function shake(frame: number, amp: number, decayFrames: number, seed = 0)
 export interface CamMove { scale0: number; scale1: number; x0: number; x1: number; y0: number; y1: number; ease: EaseName }
 export const CAMS: Record<string, CamMove> = {
   static:   { scale0: 1.00, scale1: 1.00, x0: 0, x1: 0, y0: 0, y1: 0, ease: 'linear' },
-  slowPush: { scale0: 1.00, scale1: 1.06, x0: 0, x1: 0, y0: 0, y1: -10, ease: 'inOutQuad' },
-  pushIn:   { scale0: 1.00, scale1: 1.14, x0: 0, x1: 0, y0: 0, y1: -24, ease: 'inOutCubic' },
-  pullOut:  { scale0: 1.12, scale1: 1.00, x0: 0, x1: 0, y0: -20, y1: 0, ease: 'inOutCubic' },
-  panLeft:  { scale0: 1.08, scale1: 1.08, x0: 30, x1: -30, y0: 0, y1: 0, ease: 'inOutQuad' },
-  panRight: { scale0: 1.08, scale1: 1.08, x0: -30, x1: 30, y0: 0, y1: 0, ease: 'inOutQuad' },
-  creep:    { scale0: 1.02, scale1: 1.10, x0: 0, x1: 0, y0: 6, y1: -6, ease: 'linear' },
+  slowPush: { scale0: 1.00, scale1: 1.12, x0: 0, x1: 0, y0: 0, y1: -18, ease: 'inOutQuad' },
+  pushIn:   { scale0: 1.00, scale1: 1.30, x0: 0, x1: 0, y0: 0, y1: -46, ease: 'inOutCubic' },
+  pullOut:  { scale0: 1.24, scale1: 1.00, x0: 0, x1: 0, y0: -34, y1: 0, ease: 'inOutCubic' },
+  panLeft:  { scale0: 1.14, scale1: 1.16, x0: 60, x1: -60, y0: 0, y1: 0, ease: 'inOutQuad' },
+  panRight: { scale0: 1.14, scale1: 1.16, x0: -60, x1: 60, y0: 0, y1: 0, ease: 'inOutQuad' },
+  creep:    { scale0: 1.04, scale1: 1.20, x0: 0, x1: 0, y0: 8, y1: -12, ease: 'linear' },
 };
 export function camAt(name: string, frame: number, dur: number) {
   const c = CAMS[name] ?? CAMS.slowPush; const t = EASE[c.ease](progress(frame, 0, dur));

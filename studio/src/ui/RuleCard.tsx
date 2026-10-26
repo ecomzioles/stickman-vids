@@ -94,9 +94,23 @@ const Plaque: React.FC<BodyProps> = ({ n, lines, size, accent }) => {
   );
 };
 
+/** V3 (the reference look): a red "RULE #n" tag over big white condensed text with a red underline. */
+const Badge: React.FC<BodyProps> = ({ n, lines, size, local }) => {
+  const bar = EASE.outCubic(clamp01((local - 4) / 8));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ background: '#E0322B', padding: '8px 26px 6px', borderRadius: 4, fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: TYPE.m + 4, letterSpacing: '0.02em', color: '#FFFFFF', boxShadow: '0 6px 0 rgba(0,0,0,0.35)', transform: 'rotate(-2deg)' }}>RULE #{n}</div>
+      <div style={{ fontFamily: FACE.display, fontSize: size, lineHeight: 0.92, color: '#FFFFFF', textAlign: 'center', letterSpacing: '0.01em', marginTop: 14, WebkitTextStroke: '6px #000', paintOrder: 'stroke fill', textShadow: '0 7px 0 rgba(0,0,0,0.8)' } as React.CSSProperties}>
+        {lines.map((l, i) => <div key={i}>{l}</div>)}
+      </div>
+      <div style={{ width: `${86 * bar}%`, height: 9, background: '#E0322B', borderRadius: 2, marginTop: 8, boxShadow: '0 4px 0 rgba(0,0,0,0.5)' }} />
+    </div>
+  );
+};
+
 const DESIGNS: Record<RuleCardStyle, React.FC<BodyProps>> = { stamp: Stamp, sticky: Sticky, terminal: Terminal, plaque: Plaque };
 /** Inner text width each design leaves inside the safe column (padding + borders). */
-const INNER_W: Record<RuleCardStyle, number> = { stamp: COLUMN.w - 170, sticky: COLUMN.w - 110, terminal: COLUMN.w - 100, plaque: COLUMN.w - 180 };
+const INNER_W: Record<RuleCardStyle | 'badge', number> = { badge: COLUMN.w - 20, stamp: COLUMN.w - 170, sticky: COLUMN.w - 110, terminal: COLUMN.w - 100, plaque: COLUMN.w - 180 };
 
 export const RuleCards: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
@@ -107,7 +121,8 @@ export const RuleCards: React.FC<{ tl: Timeline }> = ({ tl }) => {
   });
   if (!cue) return null;
   const { kit, accent } = resolveStyle(tl);
-  const design = kit.ruleCard;
+  void kit;
+  const design = 'badge' as const;
   const local = frame - cue.frame;
   const dockAt = Number(cue.args.dockAfterFrames ?? 48);
   const sc = tl.scenes.find(s => s.id === cue.sceneId)!;
@@ -124,8 +139,8 @@ export const RuleCards: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const opacity = ez(local, 0, 3, 0.35, 1, EASE.outQuad) * fadeOut;
   const scrim = ez(local, 0, 6, 0, 0.55) * (1 - dock) * fadeOut;
   const lines = balanceLines(String(cue.args.text).toUpperCase(), 2, 12);
-  const size = fitDisplay(lines, INNER_W[design], TYPE.h2, TYPE.l, 0.03);
-  const Body = DESIGNS[design] ?? Stamp;
+  const size = fitDisplay(lines, INNER_W[design], TYPE.h2 + 12, TYPE.xl, 0.01);
+  const Body = Badge;
   const owner = accentOwner(tl, frame) === 'rule';
   return (
     <>
