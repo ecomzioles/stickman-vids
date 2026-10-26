@@ -59,7 +59,9 @@ async function tick(now: number, opts: { forceStats?: boolean }): Promise<Engage
   const state = raw.health?.find((d) => d.id === 'engage')?.data ?? {};
   const userOf = (ca: string) => [ap.instagram, ap.youtube].find((x: any) => x?.accountId === ca)?.userId ?? 'hushfloor';
   const execute = (slug: string, ca: string, args: Record<string, unknown>) => exec(key, slug, ca, args, userOf(ca));
-  const ig = ap.instagram?.accountId as string | undefined, yt = ap.youtube?.accountId as string | undefined;
+  // on a day YouTube's shared quota ran out, leave YouTube alone (uploads get what is left tomorrow)
+  const ytOut = ap.ytBlockedDay === new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const ig = ap.instagram?.accountId as string | undefined, yt = ytOut ? undefined : ap.youtube?.accountId as string | undefined;
   const posts = (raw.posts ?? []).filter((d) => d.data?.platforms).sort((a, b) => (b.data.publishedAt ?? 0) - (a.data.publishedAt ?? 0));
   const vault = new Map((raw.vault ?? []).map((d) => [d.id, d.data] as const));
   const patch: Record<string, unknown> = { lastRun: now };

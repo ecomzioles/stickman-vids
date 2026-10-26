@@ -170,6 +170,18 @@ class Writer:
         raise RuntimeError(f'no Gemini model answered ({last})')
 
 
+def ask_json(w, system, contents, temp):
+    """Ask for JSON; if the answer does not parse, show the model the error once and take its corrected answer."""
+    text, model = w.ask(system, contents, temp)
+    try: return parse_json(text), model
+    except Exception as e:
+        say(f'  answer was not valid JSON ({str(e)[:80]}); asking for a corrected copy')
+        fix = contents + [{'role': 'model', 'parts': [{'text': text[:60000]}]},
+                          {'role': 'user', 'parts': [{'text': f'That was not valid JSON ({str(e)[:120]}). Return the same object again as valid JSON only: no comments, no trailing commas, every string closed.'}]}]
+        text, model = w.ask(system, fix, 0.2)
+        return parse_json(text), model
+
+
 def parse_json(t):
     t = t.strip(); t = re.sub(r'^```(?:json)?\s*|```\s*$', '', t)
     try: return json.loads(t)
@@ -327,16 +339,14 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, ban
             + "Return the JSON object only.")
     meta = {'seed': seed, 'structure': structure, 'hook': hook}
     contents = [{'role': 'user', 'parts': [{'text': user}]}]
-    text, model = w.ask(sysp, contents)
-    story = parse_json(text)
+    story, model = ask_json(w, sysp, contents, 0.95)
     # self-review: does it make sense and is it scary?
     contents += [{'role': 'model', 'parts': [{'text': json.dumps(story, ensure_ascii=False)}]},
                  {'role': 'user', 'parts': [{'text': 'Now act as a strict horror editor. Check: does every event follow the threat\'s one logic? '
                   'Does every scene show exactly what its vo describes (right place, right people, the action happening), with a sound cue for every sound it mentions? Does Part 2 open with the chosen poll option and pay off what Part 1 set up? Is any line vague, generic or confusing? '
                   'Is it actually scary, with a memorable last image? Are all hard rules met (word counts, hook, clocks, anchors, params)? '
                   'Fix everything you find and return the complete corrected JSON object only.'}]}]
-    text, model = w.ask(sysp, contents, temp=0.6)
-    story = parse_json(text)
+    story, model = ask_json(w, sysp, contents, 0.6)
     for rnd in range(4):
         errs = problems_cb(story)
         if not errs: return story, model, meta
@@ -344,8 +354,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, ban
         contents += [{'role': 'model', 'parts': [{'text': json.dumps(story, ensure_ascii=False)}]},
                      {'role': 'user', 'parts': [{'text': 'The validator rejected it:\n- ' + '\n- '.join(errs[:30]) +
                       '\n(scenes[k] counts from 0 within that part.) Fix every problem (keep the story) and return the complete corrected JSON object only.'}]}]
-        text, model = w.ask(sysp, contents, temp=0.4)
-        story = parse_json(text)
+        story, model = ask_json(w, sysp, contents, 0.4)
     errs = problems_cb(story)
     if errs: raise RuntimeError('story still invalid: ' + ' | '.join(errs[:4]))
     return story, model, meta
