@@ -7,7 +7,7 @@ import { loadAll } from '@/lib/db';
 import { generateRequests, nextCheckAt, findVideo } from '@/lib/model';
 import { relative, time } from '@/lib/time';
 
-const STAGE: Record<string, string> = { queued: 'Waiting', starting: 'Starting the video maker', writing: 'Writing the story', voicing: 'Recording the narration', rendering: 'Voicing, animating and mixing Part 1 (about 25 min)', posting: 'Posting Part 1 to Instagram', part2: 'Part 1 posted · making Part 2', done: 'Posted', ready: 'Ready', failed: 'Failed' };
+const STAGE: Record<string, string> = { queued: 'Waiting', starting: 'Starting the video maker', writing: 'Writing the story', voicing: 'Recording the narration', rendering: 'Voicing, animating and mixing Part 1 (about 30 min)', posting: 'Posting Part 1 to Instagram', part2: 'Part 1 posted · making Part 2', done: 'Posted', ready: 'Ready', failed: 'Failed' };
 
 export default async function Generate() {
   const { data, fetchedAt: now } = await loadAll();
@@ -17,7 +17,7 @@ export default async function Generate() {
     <div className="stack-lg">
       <div className="page-head">
         <h1>Generate a video</h1>
-        <p className="muted">Write your own story and characters. The video maker starts straight away: Gemini writes it as a two-part story, Kokoro voices it, it is animated and checked, and <b>Part 1 posts itself to Instagram the moment it is ready</b> (about 25 minutes, the time the free GitHub server needs to render). Part 2 follows in the next free slot.</p>
+        <p className="muted">Write your own story and characters. The video maker starts straight away: Gemini writes it as a two-part story, Kokoro voices it, it is animated and checked, and <b>Part 1 posts itself to Instagram the moment it is ready</b> (about 35 minutes: 5 to write, 30 for the free GitHub server to voice and animate it). Part 2 follows in the next free slot.</p>
       </div>
       {!token && (
         <section className="card stack">

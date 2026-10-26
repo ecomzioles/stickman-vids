@@ -5,6 +5,7 @@ import { BanForm, DirectionForm, Unban } from '@/components/Factory';
 import { forgetGeminiKey, saveFactoryDirection, saveGeminiKey, setBannedTheme, setFactory } from '@/app/actions';
 import { callRpc, loadAll } from '@/lib/db';
 import { time } from '@/lib/time';
+import { githubToken, monthMinutes } from '@/lib/github';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Daily videos' };
@@ -43,6 +44,16 @@ export default async function Factory() {
     }),
   }));
   const free = days.flatMap((d) => d.cells).filter((c) => !c.v && !c.past).length;
+  // render budget: GitHub Pro gives 3,000 Actions minutes a month for private repositories
+  const FREE_MIN = 3000;
+  const perVideo = health?.minutes && health?.made?.length ? Math.max(15, Math.round(health.minutes / health.made.length)) : 31;
+  const monthly = perDay * 30 * perVideo;
+  const fitsPerDay = [6, 4, 2].find((n) => n * 30 * perVideo <= FREE_MIN * 0.95) ?? 2;
+  const tok = await githubToken();
+  const usage = tok ? await monthMinutes(tok).catch(() => null) : null;
+  const dayOfMonth = new Date(now).getUTCDate();
+  const daysInMonth = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth() + 1, 0)).getUTCDate();
+  const projected = usage ? Math.round(usage.used + (daysInMonth - dayOfMonth) * perDay * perVideo) : null;
 
   return (
     <div className="stack-lg">
@@ -50,7 +61,7 @@ export default async function Factory() {
 
       <section className="card stack">
         <div className="card-head"><h2>Robot writer</h2><span className={`chip ${gemini && on ? 'chip-scheduled' : 'chip-held'}`}>{!gemini ? 'Needs a Gemini key' : on ? `On · up to ${perDay} a day` : 'Off'}</span></div>
-        <p className="muted">Every night at about 2 AM a GitHub server writes new two-part horror stories with Google Gemini, checks they make sense, voices them with Kokoro, renders and tests them, then drops them into the empty slots below. Claude is not involved and it costs nothing.</p>
+        <p className="muted">Every night at about 2 AM a GitHub server writes new two-part horror stories with Google Gemini, checks that every scene shows what the narrator says, voices them with Kokoro, animates them with sound on every action, tests them, then drops them into the empty slots below. Claude is not involved and it costs nothing.</p>
         {gemini ? (
           <div className="setting-row"><div className="muted small">Your Gemini key is stored in the database's private vault, never in the browser or the code.</div>
             <ActionButton action={forgetGeminiKey} args={[]} tone="quiet" confirm="Remove the Gemini key? New videos stop being made.">Remove key</ActionButton></div>
@@ -70,6 +81,32 @@ export default async function Factory() {
         {health?.lastRun
           ? <p className="hint">Last run {new Date(health.lastRun).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })} {time(health.lastRun)} · {health.made?.length ? `made ${health.made.length} (${health.made.join(', ')})` : 'made nothing'}{health.minutes ? ` · took ${health.minutes} min` : ''}{health.errors?.length ? ` · problems: ${health.errors.join(' · ')}` : ''}</p>
           : <p className="hint">No run yet. The first one is tonight once the key is saved.</p>}
+      </section>
+
+      <section className="card stack">
+        <div className="card-head"><h2>Render budget</h2><span className={`chip ${(projected ?? monthly) > FREE_MIN ? 'chip-held' : 'chip-scheduled'}`}>{(projected ?? monthly) > FREE_MIN ? 'Over the free minutes' : 'Within the free minutes'}</span></div>
+        <p className="muted small">GitHub Pro includes {FREE_MIN.toLocaleString('en-GB')} free render minutes a month for this private repo. One video takes about {perVideo} min to write, voice, animate and check.</p>
+        {usage ? (
+          <>
+            <div className="row-between"><span>Used since the 1st</span><b>{usage.used.toLocaleString('en-GB')} / {FREE_MIN.toLocaleString('en-GB')} min</b></div>
+            <div className="meter"><span className={usage.used > FREE_MIN * 0.9 ? 'warn' : ''} style={{ width: `${Math.min(100, (usage.used / FREE_MIN) * 100)}%` }} /></div>
+            <p className="hint">{usage.runs} runs this month · at {perDay} a day the month ends near {projected?.toLocaleString('en-GB')} min{projected && projected > FREE_MIN ? `, so GitHub would stop the video maker around day ${Math.max(dayOfMonth, Math.floor(dayOfMonth + (FREE_MIN - usage.used) / Math.max(1, perDay * perVideo)))}` : ''}.</p>
+          </>
+        ) : (
+          <p className="hint">At {perDay} a day that is about {monthly.toLocaleString('en-GB')} min a month. Add the GitHub key on the Generate page to see the real minutes used.</p>
+        )}
+        {monthly > FREE_MIN && <p className="small"><b>Tip:</b> {fitsPerDay} a day fits inside the free minutes. More than that needs paid minutes (about $0.008 a minute, set a spending limit in GitHub billing) or a public repository (unlimited free minutes).</p>}
+      </section>
+
+      <section className="card stack">
+        <div className="card-head"><h2>Video style</h2><span className="chip chip-scheduled">New look</span></div>
+        <img src="/v3-style.jpg" alt="Frames in the current video style" style={{ width: '100%', borderRadius: 10, display: 'block' }} />
+        <ul className="muted small" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
+          <li>Every place has its own colours: teal halls, purple bedrooms, green woods, warm cabins, mint wards.</li>
+          <li>Outlined white stickmen with cartoon eyes; emotional close-ups that glance, blink, breathe and sweat.</li>
+          <li>Chunky captions with one keyword in colour, red RULE cards, a big title card and a red PART 2 ending.</li>
+          <li>What the narrator says happens on that word: knocks, creaks, screams, whispers, glass, thunder, each with its own sound and a shake, flash or zoom.</li>
+        </ul>
       </section>
 
       <section className="card stack">
