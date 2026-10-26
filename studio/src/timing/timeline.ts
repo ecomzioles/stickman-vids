@@ -1,5 +1,6 @@
 // src/timing/timeline.ts  (dependency-free; tested)
 // The single source of truth for A/V sync. Everything visual AND every sound effect is scheduled from here.
+import { narrationHits } from './narrationSync.ts';
 import { parseVo, type DisplayTok } from '../text/spoken.ts';
 import { applyPronunciations } from '../voice/pronounce.ts';
 import { buildChunks, DEFAULT_CHUNK_OPTS, type CaptionChunk, type TokTiming } from './captions.ts';
@@ -251,6 +252,20 @@ export function compileTimeline(ep: EpisodeInput, words: TimedWord[], cfg: Timel
       if ((fx.name === 'lightOff' || fx.name === 'lightOn') && LAMP_SCENES.has(sc.scene)) addSfx(sc.id, 'motor', ff, -8, { cueRef: `fx:${sc.id}:${fx.name}:motor` });
     }
     for (const e of s.sfx ?? []) addSfx(sc.id, e.cue, resolve(sc.id, e.at), e.gainDb ?? -6, { duckBefore: e.duckBefore });
+    // narration sync: sound and impact words get their sound and a visual hit on the exact spoken word
+    {
+      const spokenNow = blocks[sceneById.get(sc.id)!.i].parsed.spoken;
+      const skipSfx = new Set<string>([...(s.sfx ?? []).map(e => e.cue as string), ...(s.knock?.length ? ['knock'] : [])]);
+      const skipFx = new Set<string>((s.fx ?? []).map(f => f.name as string));
+      for (const h of narrationHits(spokenNow, { skipSfx, skipFx, max: 3 })) {
+        const f = sc.wordFrames[Math.min(h.word, nW - 1)];
+        if (f === undefined) continue;
+        if (h.sfx) for (let k = 0; k < (h.repeat ?? 1); k++) addSfx(sc.id, h.sfx, Math.min(last - 2, f + k * Math.round(0.42 * fps)), h.gainDb ?? -8, { cueRef: `sync:${sc.id}:${h.word}:${k}` });
+        if (h.fx) cues.push({ kind: 'fx', sceneId: sc.id, frame: f, args: { name: h.fx, auto: true } });
+        if (h.fx === 'lightFlicker') addSfx(sc.id, 'buzz', f, -14, { cueRef: `sync:${sc.id}:${h.word}:buzz` });
+        if (h.fx === 'lightning') addSfx(sc.id, 'thunder', f + 9, -5, { cueRef: `sync:${sc.id}:${h.word}:thunder` });
+      }
+    }
     // footsteps under walking / running characters (surface from the scene kind)
     for (const c of s.chars ?? []) {
       const anim = c.anim ?? (c.pose === 'walk' ? 'walk' : c.pose === 'run' ? 'run' : 'none');

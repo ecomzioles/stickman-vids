@@ -276,6 +276,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, ban
             f"- Story shape: {structure}.\n"
             f"- Hook style for Part 1's first sentence: {hook}. Make it fresh, not a copy of the example.\n"
             f"- Do NOT use these kit grades (used by the last stories): {', '.join(avoid_grades) or 'none'}. Pick a bed and sting that fit the setting.\n"
+            "- Picture what is said: every scene shows exactly the place, people and action its vo describes, at that moment (vo says the phone rings = a phone scene; vo says she is at the window = the window scene with her in it). Never a scene that does not match its words. Every sound the narrator mentions also gets a matching sfx cue anchored on that word (creak, knock, scream, whisper, drip, static, glassBreak, thump...), and the scary words get an fx on the same anchor (shake, zoomPunch, flashRed, lightFlicker, glitch). Use the face scene for every strong reaction.\n"
             "- Make it look alive: every scene has at least one visible change after it starts (a character poseTo/poseAt, appearAt or vanishAt, "
             "an fx at a word anchor, a phone bubble), most scenes have 1-3 sfx cues, and the scary beats use zoomPunch, glitch, lightFlicker, "
             "flashRed, shake or blackout. Use 3-5 different scene kinds and at least 2 named characters besides you.\n"
@@ -290,7 +291,7 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, ban
     # self-review: does it make sense and is it scary?
     contents += [{'role': 'model', 'parts': [{'text': json.dumps(story, ensure_ascii=False)}]},
                  {'role': 'user', 'parts': [{'text': 'Now act as a strict horror editor. Check: does every event follow the threat\'s one logic? '
-                  'Does Part 2 open with the chosen poll option and pay off what Part 1 set up? Is any line vague, generic or confusing? '
+                  'Does every scene show exactly what its vo describes (right place, right people, the action happening), with a sound cue for every sound it mentions? Does Part 2 open with the chosen poll option and pay off what Part 1 set up? Is any line vague, generic or confusing? '
                   'Is it actually scary, with a memorable last image? Are all hard rules met (word counts, hook, clocks, anchors, params)? '
                   'Fix everything you find and return the complete corrected JSON object only.'}]}]
     text, model = w.ask(sysp, contents, temp=0.6)
