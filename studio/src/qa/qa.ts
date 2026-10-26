@@ -200,10 +200,11 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   g('D8', 'KNOCK visible', knockBad.length === 0, knockBad.length ? `${knockBad.length} missing` : `${knocks.length} hits`, '>= 300 red px');
   const pollIm = img(tl.poll.from + 40);
   if (pollIm) {
-    const y0 = 0.372 * H, y1 = 0.372 * H + 120;
-    const blue = count(pollIm, { x0: 0.1 * W, x1: 0.48 * W, y0, y1 }, p => { const [h, s] = rgbToHsv(...p); return h > 200 && h < 235 && s > 0.5; });
-    const org = count(pollIm, { x0: 0.52 * W, x1: 0.9 * W, y0, y1 }, p => { const [h, s] = rgbToHsv(...p); return h > 10 && h < 35 && s > 0.5; });
-    g('D9', 'poll pills', blue > 3000 && org > 3000, `blue ${blue} px, orange ${org} px`, '> 3000 px each');
+    // V3 pills: dark with a green (A) and a red (B) outline; the box allows for a two-line question above
+    const y0 = 0.372 * H, y1 = 0.372 * H + 170;
+    const blue = count(pollIm, { x0: 0.1 * W, x1: 0.48 * W, y0, y1 }, p => { const [h, s, v] = rgbToHsv(...p); return h > 115 && h < 165 && s > 0.45 && v > 0.45; });
+    const org = count(pollIm, { x0: 0.52 * W, x1: 0.9 * W, y0, y1 }, p => { const [h, s, v] = rgbToHsv(...p); return (h < 15 || h > 345) && s > 0.45 && v > 0.45; });
+    g('D9', 'poll pills', blue > 2000 && org > 2000, `green ${blue} px, red ${org} px`, '> 2000 px each');
   }
   const bgC = hex(C.ink);
   const edgeBad: string[] = [];
