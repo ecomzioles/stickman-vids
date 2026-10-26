@@ -97,7 +97,7 @@ export const FaceV3: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   // the set: an explicit param, else the place of the nearest earlier non-face shot
   let set: SetName = (ctx.params.set as SetName) in PAL ? ctx.params.set : 'plain';
   if (!ctx.params.set) for (let i = idx - 1; i >= 0; i--) { const k = ctx.tl.scenes[i].scene; if (k !== 'face' && k !== 'black' && !k.startsWith('phone.')) { set = SET_OF[k] ?? 'plain'; break; } }
-  const [, , , key, rim] = PAL[set];
+  const [, , , key] = PAL[set];
   const id = `fv-${ctx.sc.id}`;
   const L = ctx.local;
   const seed = hashStr(ctx.sc.id);
@@ -112,8 +112,7 @@ export const FaceV3: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
   return (
     <SceneSvg>
       <SetArt set={set} id={id} frame={L} />
-      <Glow id={`${id}-key`} cx={0.5 * W} cy={0.36 * H} rx={0.75 * W} color={key} o={0.3} />
-      <Glow id={`${id}-rim`} cx={0.95 * W} cy={0.3 * H} rx={0.45 * W} color={rim} o={0.25} />
+      <Glow id={`${id}-key`} cx={0.62 * W} cy={0.33 * H} rx={0.5 * W} ry={0.36 * H} color={key} o={0.26} />
       <Stickman pose={pose} size={S} cx={0.5 * W} cy={0.42 * H + 0.45 * S} face={face} facing={1} lookSide={glance} limbScale={0.5} blink={blink}
         sweat={face === 'shock' ? (L % 50) / 50 : 0} variant={variant} tint={c?.tint === 'red' ? 'red' : undefined}
         color={c?.tint === 'red' ? '#F1D9D6' : undefined} />

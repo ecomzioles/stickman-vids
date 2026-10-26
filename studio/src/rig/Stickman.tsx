@@ -23,9 +23,12 @@ export const VARIANT_HEIGHT: Record<CharacterVariant, number> = { hoodie: 1, hai
 const LONG_HAIR = new Set<CharacterVariant>(['dress', 'pale']);
 const HOOD = '#3E5C8A', HOOD_SHADE = '#2C4468', HAIR = '#3A2A22';
 
-const Seg: React.FC<{ a: V2; b: V2; w: number; c: string }> = ({ a, b, w, c }) => (
-  <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth={w} strokeLinecap="round" />
-);
+/** > 0 while drawing the outline copy: every shape is drawn in the line colour, this much fatter. */
+const SilCtx = React.createContext(0);
+const Seg: React.FC<{ a: V2; b: V2; w: number; c: string }> = ({ a, b, w, c }) => {
+  const ol = React.useContext(SilCtx);
+  return <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={ol ? C.stickLine : c} strokeWidth={w + 2 * ol} strokeLinecap="round" />;
+};
 
 export const FaceMarks: React.FC<{ face: Face; c: V2; r: number; tilt: number; facing: 1 | -1; sweat?: number; blink?: boolean }> = ({ face, c, r, tilt, facing, sweat = 0, blink }) => {
   const ink = '#12141C', white = '#F7F8FB', red = '#D8332B', drop = '#8EC9FF';
@@ -129,20 +132,12 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
   const tilt = sk.headAngle - 180;
   const headRot = `rotate(${(look * tilt).toFixed(2)} ${hc[0].toFixed(2)} ${hc[1].toFixed(2)})`;
   const torsoCol = v === 'hoodie' ? HOOD : col;
-  // one dark outline around the whole figure (limbs, head, hair, clothes), like a drawn cartoon
-  const fid = 'olf' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  // one dark outline around the whole figure (limbs, head, hair, clothes), like a drawn cartoon: the figure
+  // is drawn once in the line colour with every shape fattened (cheap), then normally on top
   const ol = Math.min(13, Math.max(2.5, S * 0.011));
-  return (
-    <g opacity={p.opacity ?? 1}>
-      <defs>
-        <filter id={fid} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-          <feMorphology in="SourceAlpha" operator="dilate" radius={ol} result="d" />
-          <feFlood floodColor={C.stickLine} result="c" />
-          <feComposite in="c" in2="d" operator="in" result="o" />
-          <feMerge><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
-      <g filter={`url(#${fid})`}>
+  const sid = 'sil' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const body = (sil: boolean) => (
+    <>
       {p.rim && (
         <g opacity={0.55}>
           <Seg a={hip} b={neck} w={tw + S * 0.016} c={p.rim} />
@@ -199,7 +194,7 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
       )}
       {/* soft top highlight on the head for depth */}
       {v !== 'hair' && !(v && LONG_HAIR.has(v)) && <ellipse cx={hc[0] - look * headR * 0.25} cy={hc[1] - headR * 0.35} rx={headR * 0.55} ry={headR * 0.35} fill="#FFFFFF" opacity={0.10} />}
-      <FaceMarks face={p.face ?? 'neutral'} c={hc} r={headR} tilt={tilt} facing={look} sweat={p.sweat} blink={p.blink} />
+      {!sil && <FaceMarks face={p.face ?? 'neutral'} c={hc} r={headR} tilt={tilt} facing={look} sweat={p.sweat} blink={p.blink} />}
       {v && LONG_HAIR.has(v) && (
         <g transform={headRot}>
           {/* crown and parting; the pale figure's hair hangs straight down over her face, leaving a thin gap for one eye */}
@@ -231,7 +226,15 @@ export const Stickman: React.FC<StickmanProps> = (p) => {
           <circle cx={rH[0]} cy={rH[1]} r={S * 0.013} fill="#D8332B" />
         </g>
       )}
+    </>
+  );
+  return (
+    <g opacity={p.opacity ?? 1}>
+      <g className={sid}>
+        <style>{`.${sid} circle, .${sid} ellipse, .${sid} path, .${sid} rect { fill: ${C.stickLine} !important; stroke: ${C.stickLine} !important; stroke-width: ${(2 * ol).toFixed(1)}px !important; opacity: 1 !important; } .${sid} [fill="none"] { fill: none !important; stroke: none !important; } .${sid} line { opacity: 1 !important; }`}</style>
+        <SilCtx.Provider value={ol}>{body(true)}</SilCtx.Provider>
       </g>
+      {body(false)}
     </g>
   );
 };
