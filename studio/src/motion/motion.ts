@@ -45,13 +45,16 @@ export function shake(frame: number, amp: number, decayFrames: number, seed = 0)
 
 export interface CamMove { scale0: number; scale1: number; x0: number; x1: number; y0: number; y1: number; ease: EaseName }
 export const CAMS: Record<string, CamMove> = {
+  // V10 camera budget (see src/camera/budget.ts): the TOTAL zoom of camera x beat framing x punch x fx stays under 1.16.
   static:   { scale0: 1.00, scale1: 1.00, x0: 0, x1: 0, y0: 0, y1: 0, ease: 'linear' },
-  slowPush: { scale0: 1.00, scale1: 1.12, x0: 0, x1: 0, y0: 0, y1: -18, ease: 'inOutQuad' },
-  pushIn:   { scale0: 1.00, scale1: 1.30, x0: 0, x1: 0, y0: 0, y1: -46, ease: 'inOutCubic' },
-  pullOut:  { scale0: 1.24, scale1: 1.00, x0: 0, x1: 0, y0: -34, y1: 0, ease: 'inOutCubic' },
-  panLeft:  { scale0: 1.14, scale1: 1.16, x0: 60, x1: -60, y0: 0, y1: 0, ease: 'inOutQuad' },
-  panRight: { scale0: 1.14, scale1: 1.16, x0: -60, x1: 60, y0: 0, y1: 0, ease: 'inOutQuad' },
-  creep:    { scale0: 1.04, scale1: 1.20, x0: 0, x1: 0, y0: 8, y1: -12, ease: 'linear' },
+  drift:    { scale0: 1.00, scale1: 1.02, x0: 0, x1: 0, y0: 0, y1: -6, ease: 'linear' },
+  handheld: { scale0: 1.00, scale1: 1.00, x0: 0, x1: 0, y0: 0, y1: 0, ease: 'linear' },
+  slowPush: { scale0: 1.00, scale1: 1.04, x0: 0, x1: 0, y0: 0, y1: -10, ease: 'inOutQuad' },
+  pushIn:   { scale0: 1.00, scale1: 1.08, x0: 0, x1: 0, y0: 0, y1: -18, ease: 'inOutCubic' },
+  pullOut:  { scale0: 1.08, scale1: 1.00, x0: 0, x1: 0, y0: -12, y1: 0, ease: 'inOutCubic' },
+  panLeft:  { scale0: 1.04, scale1: 1.04, x0: 40, x1: -40, y0: 0, y1: 0, ease: 'inOutQuad' },
+  panRight: { scale0: 1.04, scale1: 1.04, x0: -40, x1: 40, y0: 0, y1: 0, ease: 'inOutQuad' },
+  creep:    { scale0: 1.02, scale1: 1.05, x0: 0, x1: 0, y0: 3, y1: -3, ease: 'linear' },
 };
 export function camAt(name: string, frame: number, dur: number) {
   const c = CAMS[name] ?? CAMS.slowPush; const t = EASE[c.ease](progress(frame, 0, dur));

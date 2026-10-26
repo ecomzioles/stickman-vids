@@ -32,7 +32,7 @@ An episode is ONE JSON object that passes `npm run validate -- <file> --writer`.
 ## Scenes
 Each scene has:
 - `id`, `scene` (a kind from the catalogue below), `vo`, `clock`
-- optional: `cam` (static, slowPush, pushIn, pullOut, panLeft, panRight, creep), `transition` (cut, fade, dip, whip), `pauseSec`
+- optional: `cam` (static, drift, handheld, slowPush, pushIn, pullOut, panLeft, panRight, creep; keep the camera calm: prefer static or drift, at most one pushIn per episode), `transition` (cut, fade, dip, whip), `pauseSec`
 - optional: `chars` [{ id, pose, poseTo, poseAt, face, x, y, scale, facing, prop, anim }]. The protagonist's id is "you".
 - optional: `params` (per kind), `ruleChip` { n, text ≤28, at }, `knock`, `lowerThird`, `fx` [{ name, at }], `sfx` [{ cue, at, gainDb, duckBefore }], `phone`
 - optional: `payoff`, `rehook`, `room` (small, hallway, stairwell, outdoors), `clockReason`

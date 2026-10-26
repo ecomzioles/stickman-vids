@@ -17,7 +17,7 @@ test('shake is deterministic and decays to zero', () => {
 });
 test('camera moves hit their end values', () => {
   const a = camAt('pushIn', 0, 90), b = camAt('pushIn', 90, 90);
-  expect(a.scale).toBe(1); expect(Math.abs(b.scale - 1.30)).toBeLessThan(1e-9);
+  expect(a.scale).toBe(1); expect(Math.abs(b.scale - 1.08)).toBeLessThan(1e-9);   // V10 budget: pushIn ends at 1.08 (was 1.30)
   expect(camAt('nonsense', 0, 10).scale).toBe(1);
 });
 test('tween/progress clamp', () => { expect(tween(-5, 0, 10, 3, 7)).toBe(3); expect(tween(50, 0, 10, 3, 7)).toBe(7); expect(progress(5, 0, 0)).toBe(1); });

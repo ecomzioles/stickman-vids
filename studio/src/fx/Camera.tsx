@@ -1,20 +1,15 @@
 import React, { createContext, useContext } from 'react';
-import { CAMS, shake, lerp, EASE } from '../motion/motion.ts';
+import { shake } from '../motion/motion.ts';
+import { camMove as camMoveShared } from '../camera/factors.ts';
 import { W, H } from '../design/tokens.ts';
-import { inOutSine } from '../ui/anim.ts';
 
 /** Camera state shared with depth layers: scale and translation (CSS px) applied around the origin. */
 export interface CamState { s: number; tx: number; ty: number; ox: number; oy: number }
 const IDENTITY: CamState = { s: 1, tx: 0, ty: 0, ox: W / 2, oy: H * 0.46 };
 const CamCtx = createContext<CamState>(IDENTITY);
 
-/** Camera move at a frame. Every move is eased (the old linear 'creep' rides a sine ease). */
-export function camMove(name: string, frame: number, dur: number) {
-  const c = CAMS[name] ?? CAMS.slowPush;
-  const p = Math.max(0, Math.min(1, frame / Math.max(1, dur)));
-  const t = c.ease === 'linear' ? inOutSine(p) : EASE[c.ease](p);
-  return { scale: lerp(c.scale0, c.scale1, t), x: lerp(c.x0, c.x1, t), y: lerp(c.y0, c.y1, t) };
-}
+/** Camera move at a frame (shared with the planner: src/camera/factors.ts). */
+export const camMove = camMoveShared;
 
 /** Extra transform for a depth layer z (1 = the plane the camera move is designed for, < 1 farther, > 1 nearer).
  *  The layer ends up scaled by 1 + z (s - 1) and translated by z · t: background drifts less, foreground more. */

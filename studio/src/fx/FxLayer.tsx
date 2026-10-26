@@ -4,6 +4,7 @@ import { AbsoluteFill } from 'remotion';
 import { W, H } from '../design/tokens.ts';
 import { hashNoise } from '../motion/motion.ts';
 import type { SceneCtx } from '../scenes/ctx.ts';
+import { fxScale } from '../camera/factors.ts';
 
 /** Full-frame FX drawn above a scene (inside its transition layer, outside the camera). */
 export const FxLayer: React.FC<{ ctx: SceneCtx }> = ({ ctx }) => {
@@ -63,9 +64,6 @@ export function shakeFramesFor(ctx: SceneCtx): number[] {
 }
 
 export function zoomPunchAt(ctx: SceneCtx): number {
-  // every cut lands with a small punch-in that settles over 9 frames
-  let s = ctx.backdrop ? 1 : 1 + 0.07 * (1 - EASE.outCubic(Math.min(1, ctx.local / 9)));
-  for (const f of ctx.cueFrames('fx', 'zoomPunch')) { const d = ctx.local - f; if (d >= 0 && d < 10) s *= 1 + 0.18 * Math.sin((d / 10) * Math.PI); }
-  for (const f of ctx.cueFrames('knock')) { const d = ctx.local - f; if (d >= 0 && d < 8) s *= 1 + 0.025 * Math.sin((d / 8) * Math.PI); }
-  return s;
+  // V10: shared with the camera planner (src/camera/factors.ts) so the pre-render check matches the render
+  return fxScale(ctx.local, !!ctx.backdrop, ctx.cueFrames('fx', 'zoomPunch'), ctx.cueFrames('knock'));
 }

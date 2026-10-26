@@ -18,6 +18,7 @@ import { resolveStyle, mapTransition } from './ui/style.ts';
 import { rehookAt } from './ui/hook.ts';
 import { hashNoise, EASE } from './motion/motion.ts';
 import { beatAt } from './motion/beats.ts';
+import { beatPunch } from './camera/factors.ts';
 import { SceneExtras, LightWash } from './scenes/Extras.tsx';
 
 export interface EpisodeProps { timeline: Timeline; debug?: boolean; placeholderVoice?: boolean; [k: string]: unknown }
@@ -27,7 +28,7 @@ const BeatFrame: React.FC<{ tl: Timeline; sc: TimelineScene; frame: number; off:
   if (off) return <>{children}</>;
   const b = beatAt(tl, sc, frame);
   if (b.index === 0) return <>{children}</>;
-  const punch = 1 + 0.06 * (1 - EASE.outCubic(Math.min(1, b.since / 8)));
+  const punch = beatPunch(b.framing.s, b.since);   // V10: 2% on tight beats only (was 6% on every beat)
   const f = b.framing;
   return <AbsoluteFill style={{ transformOrigin: `${f.fx * 100}% ${f.fy * 100}%`, transform: `scale(${(f.s * punch).toFixed(4)}) rotate(${f.rot}deg)` }}>{children}</AbsoluteFill>;
 };

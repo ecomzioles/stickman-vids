@@ -24,6 +24,7 @@ PUBLIC = 'https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/public/vide
 PREFIX = 'hf-u9Kq4mZ2vT7xR3pL/'
 LON = ZoneInfo('Europe/London')
 DRY = '--dry' in sys.argv
+import guard
 DEFAULTS = {'enabled': True, 'perDay': 6, 'slotsLocal': ['09:15', '11:15', '13:15', '16:15', '18:15', '21:15'], 'aheadDays': 3}
 
 
@@ -333,13 +334,13 @@ def write_story(w, sysp, avoid, rng, problems_cb, direction='', recent=None, ban
             "- Other voices: when a character speaks, give them their own short scene (vo = only their words, max 12 words, no quote marks) with voice girl, woman, man, oldman, oldwoman, child or monster; the narrator tells the rest. Use 1-3 such lines per part, they make it feel alive.\n"
             "- Make it easy to follow: short simple sentences, one event per line, always clear who is where and what just happened; name the place early; no vague lines. Part 2 must make sense to someone who only half remembers Part 1.\n"
             "- Add life when it fits the story (most stories, not every scene): other people and named side characters, animals (extras dog, cat, crows), a crowd (crowd kind zombies, people, shadows or police, moving toward / across / still), vehicles (extras policeCar, ambulance, fireTruck, car) and coloured light (lights police, fire, alarm, neon); characters can look zombie, alien or police (chars[].look). Use them in wide scenes, never in face or phone scenes.\n"
-            "- Picture what is said: every scene shows exactly the place, people and action its vo describes, at that moment (vo says the phone rings = a phone scene; vo says she is at the window = the window scene with her in it). Never a scene that does not match its words. Every sound the narrator mentions also gets a matching sfx cue anchored on that word (creak, knock, scream, whisper, drip, static, glassBreak, thump...), and the scary words get an fx on the same anchor (shake, zoomPunch, flashRed, lightFlicker, glitch). Use the face scene for every strong reaction.\n"
+            "- Picture what is said: every scene shows exactly the place, people and action its vo describes, at that moment (vo says the phone rings = a phone scene; vo says she is at the window = the window scene with her in it). Never a scene that does not match its words. Every sound the narrator mentions also gets a matching sfx cue anchored on that word (creak, knock, scream, whisper, drip, static, glassBreak, thump...), and the scary words get an fx on the same anchor (shake, flashRed, lightFlicker, glitch; zoomPunch only once per episode). Use the face scene for every strong reaction.\n"
             "- Make it look alive: every scene has at least one visible change after it starts (a character poseTo/poseAt, appearAt or vanishAt, "
-            "an fx at a word anchor, a phone bubble), most scenes have 1-3 sfx cues, and the scary beats use zoomPunch, glitch, lightFlicker, "
+            "an fx at a word anchor, a phone bubble), most scenes have 1-3 sfx cues, and the scary beats use glitch, lightFlicker, "
             "flashRed, shake or blackout. Use 3-5 different scene kinds and at least 2 named characters besides you.\n"
             f"AVOID these premises, titles and places (already made): {'; '.join(avoid[-80:])}.\n"
             + (f"NEVER use these themes, banned by the owner: {', '.join(banned)}.\n" if banned else '')
-            + (f"The channel owner's direction (follow it, it overrides the setting above): {direction.strip()[:600]}\n" if direction.strip() else '')
+            + (f"The channel owner's direction (follow it, except it can never ask for more zooming or camera motion; camera moves are slow and small): {re.sub(r'(?i)(more )?zoom(ing)?( in( and out)?)?','calm camera',direction.strip())[:600]}\n" if direction.strip() else '')
             + "Return the JSON object only.")
     meta = {'seed': seed, 'structure': structure, 'hook': hook}
     contents = [{'role': 'user', 'parts': [{'text': user}]}]
@@ -382,7 +383,7 @@ def text_when(a, b):
 
 
 POSE_TO = ['lookUp', 'coverMouth', 'hunch', 'reachForward', 'crouchHide', 'coverFace']
-FX_FILL = ['vignettePulse', 'lightFlicker', 'zoomPunch', 'glitch']
+FX_FILL = ['vignettePulse', 'lightFlicker', 'glitch']
 
 
 def add_motion(s, i):
@@ -554,8 +555,11 @@ def main():
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
     # a big batch looks further ahead so every video gets its own posting slot
     if '--count=' in ' '.join(sys.argv): cfg['aheadDays'] = max(cfg['aheadDays'], -(-want // len(cfg['slotsLocal'])) + 2)
+    cfg['aheadDays'] = guard.clamp_ahead(cfg['aheadDays'])
     free = free_slots(cfg, vault, now)
     stories_n = min(want // 2, len(free) // 2)
+    stories_n = min(stories_n, guard.allowed_new_videos(vault, stories_n * 2) // 2)
+    if stories_n <= 0 and '--force' not in sys.argv: log('storage guard: queue is full (' + str(guard.queued_videos(vault)) + ' scheduled); not making more until it drains', 'warn')
     if not os.environ.get('FACTORY_PROMPT') and '--count=' not in ' '.join(sys.argv):
         allowed, used = budget_videos(want)
         if used is not None:
