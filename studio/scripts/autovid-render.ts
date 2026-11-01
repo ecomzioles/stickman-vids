@@ -1,6 +1,7 @@
 // Render an Animated Auto Vid episode.
 //   npx tsx scripts/autovid-render.ts <episodeDir> [--out file.mp4] [--frames a-b] [--still frame[,frame...]] [--concurrency n]
-// Reads <episodeDir>/episode.json; clips/music paths in it are relative to <episodeDir>. Missing clips render as placeholders.
+// Reads <episodeDir>/episode.json; clip/still/audio/music paths in it are relative to <episodeDir>.
+// A shot with no usable clip renders its still (animated per its camera word); with neither, a placeholder.
 import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -38,8 +39,9 @@ function parseArgs(argv: string[]) {
 
 /**
  * The episode dir itself is the bundle's public dir (symlinked into the bundle, not copied), so
- * staticFile('clips/shot-01.mp4') resolves. Missing clips are dropped (placeholder) and missing music is skipped.
- * Remotion's file server refuses symlinked files, so clips must be real files inside the episode dir.
+ * staticFile('clips/shot-01.mp4') resolves. Missing clips fall back to the shot's still (or a placeholder); missing
+ * stills/audio/music are skipped. Remotion's file server refuses symlinked files, so media must be real files inside the episode dir.
+ * Returns the shots that have neither a clip nor a still.
  */
 function checkMedia(dir: string, ep: AutoVidEpisode): number[] {
   const missing: number[] = [];
@@ -50,10 +52,16 @@ function checkMedia(dir: string, ep: AutoVidEpisode): number[] {
     if (lstatSync(abs).isSymbolicLink()) throw new Error(`${rel} is a symlink; Remotion only serves real files (copy or hard-link it)`);
     return true;
   };
+  const local = (p: string | null | undefined): p is string => !!p && !/^https?:/.test(p);
+  const lost: string[] = [];
   for (const s of ep.shots) {
-    if (s.kind !== 'shot' || !s.clip || /^https?:/.test(s.clip)) continue;
-    if (!usable(s.clip)) { missing.push(s.n); s.clip = null; }
+    if (s.kind !== 'shot') continue;
+    if (local(s.clip) && !usable(s.clip)) s.clip = null;
+    if (local(s.still) && !usable(s.still)) { lost.push(s.still); s.still = null; }
+    if (local(s.audio) && !usable(s.audio)) { lost.push(s.audio); s.audio = null; }
+    if (!s.clip && !s.still) missing.push(s.n);
   }
+  if (lost.length) console.warn(`autovid-render: ${lost.length} still/audio file(s) not found, skipped: ${lost.join(', ')}`);
   if (ep.music?.file && !/^https?:/.test(ep.music.file) && !usable(ep.music.file)) {
     console.warn(`autovid-render: music file not found, rendering without music: ${ep.music.file}`);
     ep.music.file = null;
@@ -72,7 +80,7 @@ async function main() {
   mkdirSync(path.dirname(out), { recursive: true });
 
   const missing = checkMedia(dir, episode);
-  if (missing.length) console.warn(`autovid-render: ${missing.length} clip(s) missing, using placeholders for shots ${missing.join(', ')}`);
+  if (missing.length) console.warn(`autovid-render: ${missing.length} shot(s) with no clip or still, using placeholders for shots ${missing.join(', ')}`);
   const t0 = Date.now();
   let serveUrl: string | null = null;
   try {

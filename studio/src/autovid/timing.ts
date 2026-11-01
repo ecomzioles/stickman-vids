@@ -7,6 +7,8 @@ export const DEFAULT_CENSOR_WORD = 'PLACEHOLDER';
 export const SPEECH_LEAD = 0.12;
 /** Words are spread over this share of the shot's duration. */
 export const SPEECH_SPAN = 0.92;
+/** With recorded dialogue (`audioDur`), words start this long into the shot and are spread to the end of the audio. */
+export const AUDIO_LEAD = 0.08;
 /** Seconds per weight unit used to decide whether a line is too long for its shot (weight = letters + 2 per word). */
 export const SECONDS_PER_WEIGHT = 0.06;
 
@@ -96,6 +98,8 @@ export interface CaptionWord {
  * Estimated word timings for the whole episode.
  * - Speech starts 0.12 s into the shot (or later, if the previous line carried over into this shot).
  * - Words are spaced by character weight across dur × 0.92.
+ * - Shots with recorded dialogue (`audioDur`): words start 0.08 s in and are spaced across [0.08 s, audioDur] (the audio
+ *   plays from the shot start), and the last word holds at least until the shot ends.
  * - A line longer than its shot carries over into the following consecutive film shots that have no line of their own.
  * - Each word stays up until the next one starts; the last word holds until the line's window ends.
  * - Captions never run into a card.
@@ -112,10 +116,13 @@ export function wordTimings(ep: Pick<AutoVidEpisode, 'shots' | 'fps' | 'censorWo
     if (shot.kind !== 'shot' || !shot.line || !shot.line.text?.trim()) continue;
     const words = lineWords(shot.line, ep.censorWord ?? DEFAULT_CENSOR_WORD);
     if (!words.length) continue;
+    const audioDur = typeof shot.audioDur === 'number' && shot.audioDur > 0 ? shot.audioDur : null;
+    const audioEnd = audioDur !== null ? r.start + Math.max(audioDur, AUDIO_LEAD + 0.05 * words.length) : 0;
     const need = requiredSeconds(words);
     // extend over following shots without a line while the line does not fit
     let k = i;
-    while ((ranges[k].end - r.start) * SPEECH_SPAN < need && k + 1 < ranges.length) {
+    const fits = (end: number) => (audioDur !== null ? end >= audioEnd : (end - r.start) * SPEECH_SPAN >= need);
+    while (!fits(ranges[k].end) && k + 1 < ranges.length) {
       const nx = ranges[k + 1].shot;
       if (nx.kind !== 'shot' || (nx.line && nx.line.text?.trim())) break;
       k++;
@@ -127,19 +134,34 @@ export function wordTimings(ep: Pick<AutoVidEpisode, 'shots' | 'fps' | 'censorWo
       if (ranges[j].shot.kind === 'card') { hardEnd = ranges[j].start; break; }
       if (ranges[j].shot.kind === 'shot') break;
     }
-    const start = Math.max(r.start + SPEECH_LEAD, carry);
-    const span = (rangeEnd - r.start) * SPEECH_SPAN;
-    const end = Math.min(start + span, rangeEnd + SPEECH_LEAD, hardEnd);
+    let start: number, end: number, hold: number;
+    if (audioDur !== null) {
+      // the audio starts with the shot, so the captions do too (an earlier line that ran long is cut back below)
+      start = r.start + AUDIO_LEAD;
+      // squeeze rather than run under the next line (its audio cuts this one off there too)
+      let nextLine = total;
+      for (let j = i + 1; j < ranges.length; j++) {
+        const sj = ranges[j].shot;
+        if (sj.kind === 'shot' && sj.line && sj.line.text?.trim()) { nextLine = ranges[j].start + AUDIO_LEAD; break; }
+      }
+      end = Math.min(audioEnd, hardEnd, nextLine);
+      hold = Math.min(Math.max(end, r.end), hardEnd);
+    } else {
+      start = Math.max(r.start + SPEECH_LEAD, carry);
+      const span = (rangeEnd - r.start) * SPEECH_SPAN;
+      end = Math.min(start + span, rangeEnd + SPEECH_LEAD, hardEnd);
+      hold = end;
+    }
     if (end <= start) continue;
     const totalW = words.reduce((s, w) => s + w.weight, 0);
     let acc = 0;
     const starts = words.map(w => { const t = start + ((end - start) * acc) / totalW; acc += w.weight; return t; });
     words.forEach((w, wi) => {
       const ws = starts[wi];
-      const we = wi + 1 < words.length ? starts[wi + 1] : end;
+      const we = wi + 1 < words.length ? starts[wi + 1] : hold;
       out.push({ text: w.text, start: ws, end: we, from: Math.round(ws * fps), to: Math.round(we * fps), shot: shot.n, speaker: shot.line!.speaker });
     });
-    carry = end;
+    carry = hold;
     i = Math.max(i, k); // shots covered by the carry have no line anyway
   }
   // frame-level: no overlaps, no zero-length words (drop words that round to nothing)
@@ -187,4 +209,34 @@ export function fitFontSize(text: string, base: number, maxWidth: number, measur
 
 export function dbToGain(db: number): number {
   return Math.pow(10, db / 20);
+}
+
+export interface ShotAudio {
+  /** Shot number. */
+  n: number;
+  src: string;
+  /** First frame (the shot's start). */
+  from: number;
+  /** How long the audio may play, in frames: its length (`audioDur`) or, if unknown, until the next audio line / the end. */
+  frames: number;
+  /** Frames during which someone is audibly speaking (for music ducking). */
+  speaking: number;
+}
+
+/**
+ * Dialogue audio per shot. Each plays from its shot's start (it may run past the shot, over following shots), but is
+ * cut where the next shot with audio starts so two lines never overlap.
+ */
+export function shotAudio(shots: Shot[], fps: number): ShotAudio[] {
+  const ranges = shotRanges(shots, fps);
+  const total = ranges.length ? ranges[ranges.length - 1].from + ranges[ranges.length - 1].frames : 0;
+  const withAudio = ranges.filter(r => r.shot.kind === 'shot' && r.shot.audio);
+  return withAudio.map((r, i) => {
+    const shot = r.shot as Extract<Shot, { kind: 'shot' }>;
+    const limit = (i + 1 < withAudio.length ? withAudio[i + 1].from : total) - r.from;
+    const known = typeof shot.audioDur === 'number' && shot.audioDur > 0 ? Math.ceil(shot.audioDur * fps) : null;
+    const frames = Math.max(1, Math.min(limit, known ?? limit));
+    const speaking = Math.max(1, Math.min(frames, known ?? r.frames));
+    return { n: shot.n, src: shot.audio!, from: r.from, frames, speaking };
+  });
 }

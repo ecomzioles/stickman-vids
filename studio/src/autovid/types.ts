@@ -40,6 +40,7 @@ export interface FilmShot extends ShotBase {
   cast?: string[];
   size?: ShotSize | string;
   angle?: ShotAngle | string;
+  /** push-in | pull-out | pan-left | pan-right | tilt-up | tilt-down | whip | shake | static (also: track, orbit, tilt; "slow …" = gentler). */
   camera?: string;
   action?: string;
   line?: Line | null;
@@ -48,6 +49,12 @@ export interface FilmShot extends ShotBase {
   clip?: string | null;
   /** Second within the clip to start from (default 0.3). */
   clipIn?: number;
+  /** FREE mode: 9:16 still image (relative to the episode dir), animated with a camera move when there is no usable clip. */
+  still?: string | null;
+  /** FREE mode: the shot's dialogue audio (e.g. Kokoro TTS wav), played from the shot's start. */
+  audio?: string | null;
+  /** Length of `audio` in seconds; captions are spread over it when present. */
+  audioDur?: number | null;
 }
 
 export interface CardShot extends ShotBase {
@@ -80,6 +87,8 @@ export interface AutoVidEpisode {
   hook?: string;
   /** Watermark text. */
   handle: string;
+  /** Draw the watermark (default false). */
+  watermark?: boolean;
   fps: number;
   width: number;
   height: number;

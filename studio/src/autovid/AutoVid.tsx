@@ -1,11 +1,13 @@
-// "Animated Auto Vids" compositor: Veo clips cut to `dur`, one-word captions, cards, flashes, watermark and music.
-import React, { useMemo } from 'react';
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, type CalculateMetadataFunction } from 'remotion';
+// "Animated Auto Vids" compositor: Veo clips cut to `dur` — or, in FREE mode, still images animated with a camera move —
+// plus per-shot dialogue audio, one-word captions, cards, flashes, optional watermark and music.
+import React, { useId, useMemo } from 'react';
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, type CalculateMetadataFunction } from 'remotion';
 import { measureText } from '@remotion/layout-utils';
 import type { AutoVidEpisode, AutoVidProps, CardShot, FilmShot } from './types.ts';
 import { AV_CONDENSED, AV_FONT, useAutoVidFonts } from './fonts.ts';
 import { STYLE } from './style.ts';
-import { DEFAULT_CLIP_IN, captionAt, dbToGain, fitFontSize, shotRanges, totalFrames, wordTimings, type CaptionWord, type ShotRange } from './timing.ts';
+import { DEFAULT_CLIP_IN, captionAt, dbToGain, fitFontSize, shotAudio, shotRanges, totalFrames, wordTimings, type CaptionWord, type ShotAudio, type ShotRange } from './timing.ts';
+import { stillCss, stillTransform } from './motion.ts';
 
 export const calculateAutoVidMetadata: CalculateMetadataFunction<AutoVidProps> = ({ props }) => {
   const ep = props.episode;
@@ -28,10 +30,37 @@ const Placeholder: React.FC<{ shot: FilmShot }> = ({ shot }) => (
   </AbsoluteFill>
 );
 
+/** A still image moved per the shot's camera word inside an overscan (see motion.ts), with a horizontal motion blur on whips. */
+const StillView: React.FC<{ shot: FilmShot; frame: number; frames: number }> = ({ shot, frame, frames }) => {
+  const { fps, width, height } = useVideoConfig();
+  const id = `avblur${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const t = stillTransform({ camera: shot.camera, size: shot.size, sfx: !!shot.sfx?.length, n: shot.n, frame, frames, fps, width, height });
+  const blur = t.blurX > 0.05;
+  return (
+    <AbsoluteFill style={{ transform: stillCss(t), transformOrigin: `${t.originX * 100}% ${t.originY * 100}%` }}>
+      {blur ? (
+        <svg width={0} height={0} style={{ position: 'absolute' }}>
+          <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation={`${t.blurX.toFixed(2)} 0`} edgeMode="duplicate" />
+          </filter>
+        </svg>
+      ) : null}
+      <Img src={src(shot.still!)} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: blur ? `url(#${id})` : undefined }} />
+    </AbsoluteFill>
+  );
+};
+
 /** `offset`: frames of this shot already shown earlier (under a preceding flash). */
 const FilmShotView: React.FC<{ shot: FilmShot; frames: number; offset?: number }> = ({ shot, frames, offset = 0 }) => {
   const frame = useCurrentFrame() + offset;
   const { fps } = useVideoConfig();
+  if (!shot.clip && shot.still) {
+    return (
+      <AbsoluteFill style={{ backgroundColor: '#000', overflow: 'hidden' }}>
+        <StillView shot={shot} frame={frame} frames={frames + offset} />
+      </AbsoluteFill>
+    );
+  }
   const scale = interpolate(frame, [0, Math.max(1, frames + offset)], [STYLE.pushIn[0], STYLE.pushIn[1]], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ backgroundColor: '#000', overflow: 'hidden' }}>
@@ -145,9 +174,15 @@ export function duckFactor(spans: [number, number][], frame: number, ramp: numbe
   return d;
 }
 
-const MusicBed: React.FC<{ ep: AutoVidEpisode; words: CaptionWord[] }> = ({ ep, words }) => {
+/** Duck spans: where recorded dialogue plays; without any recorded dialogue (clip mode), the caption estimate. */
+function duckSpans(audio: ShotAudio[], words: CaptionWord[]): [number, number][] {
+  if (!audio.length) return dialogueSpans(words);
+  return audio.map(a => [a.from, a.from + a.speaking] as [number, number]);
+}
+
+const MusicBed: React.FC<{ ep: AutoVidEpisode; words: CaptionWord[]; audio: ShotAudio[] }> = ({ ep, words, audio }) => {
   const music = ep.music;
-  const spans = useMemo(() => dialogueSpans(words), [words]);
+  const spans = useMemo(() => duckSpans(audio, words), [audio, words]);
   if (!music?.file) return null;
   const base = dbToGain(music.gainDb ?? STYLE.music.defaultGainDb);
   const duck = dbToGain(STYLE.music.duckDb);
@@ -160,6 +195,7 @@ export const AutoVid: React.FC<AutoVidProps> = ({ episode }) => {
   const { fps } = useVideoConfig();
   const ranges: ShotRange[] = useMemo(() => shotRanges(episode.shots, fps), [episode.shots, fps]);
   const words = useMemo(() => wordTimings({ ...episode, fps }), [episode, fps]);
+  const audio = useMemo(() => shotAudio(episode.shots, fps), [episode.shots, fps]);
   if (!ready) return null;
   return (
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
@@ -170,9 +206,14 @@ export const AutoVid: React.FC<AutoVidProps> = ({ episode }) => {
             : <FlashView frames={r.frames} next={ranges[r.index + 1] ?? null} />}
         </Sequence>
       ))}
-      <Watermark handle={episode.handle} />
+      {audio.map(a => (
+        <Sequence key={`audio-${a.n}-${a.from}`} from={a.from} durationInFrames={a.frames} name={`line ${a.n}`} layout="none">
+          <Audio src={src(a.src)} volume={1} />
+        </Sequence>
+      ))}
+      {episode.watermark === true ? <Watermark handle={episode.handle} /> : null}
       <Caption word={captionAt(words, frame)} />
-      <MusicBed ep={episode} words={words} />
+      <MusicBed ep={episode} words={words} audio={audio} />
     </AbsoluteFill>
   );
 };

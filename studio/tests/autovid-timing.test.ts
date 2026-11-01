@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  approxTextWidth, captionAt, censorSubstitute, displayWord, fitFontSize, lineWords, shotRanges, totalFrames, wordTimings, SPEECH_LEAD, SPEECH_SPAN,
+  approxTextWidth, captionAt, censorSubstitute, displayWord, fitFontSize, lineWords, shotAudio, shotRanges, totalFrames, wordTimings, AUDIO_LEAD, SPEECH_LEAD, SPEECH_SPAN,
 } from '../src/autovid/timing.ts';
 import type { Shot } from '../src/autovid/types.ts';
 
@@ -85,6 +85,57 @@ describe('wordTimings', () => {
   it('uses the episode censor word', () => {
     const words = wordTimings({ fps: 30, censorWord: 'clown', shots: [film(1, 2, 'you idiot', 'x', ['idiot'])] });
     expect(words.map(w => w.text)).toEqual(['YOU', 'CLOWN']);
+  });
+});
+
+const voiced = (n: number, dur: number, text: string, audioDur: number): Shot =>
+  ({ n, kind: 'shot', dur, line: { speaker: 'hero', text, censor: [] }, audio: `audio/shot-${n}.wav`, audioDur });
+
+describe('wordTimings with recorded audio', () => {
+  it('starts 0.08 s in and spreads words over audioDur instead of dur × 0.92', () => {
+    const words = wordTimings({ fps: 30, shots: [voiced(1, 3, 'I love you', 1.2)] });
+    expect(words.map(w => w.text)).toEqual(['I', 'LOVE', 'YOU']);
+    expect(words[0].start).toBeCloseTo(AUDIO_LEAD, 6);
+    // weights 3, 6, 5 of 14 across [0.08, 1.2]
+    expect(words[1].start).toBeCloseTo(AUDIO_LEAD + ((1.2 - AUDIO_LEAD) * 3) / 14, 6);
+    expect(words[2].start).toBeCloseTo(AUDIO_LEAD + ((1.2 - AUDIO_LEAD) * 9) / 14, 6);
+    // the last word holds until the shot ends
+    expect(words[2].end).toBeCloseTo(3, 6);
+  });
+  it('runs past a short shot into following shots without a line, matching the audio', () => {
+    const shots: Shot[] = [voiced(1, 0.6, 'Walk home you broke idiot', 1.5), film(2, 0.5), film(3, 1, 'Next')];
+    const words = wordTimings({ fps: 30, shots });
+    const line1 = words.filter(w => w.shot === 1);
+    expect(line1).toHaveLength(5);
+    expect(line1[4].start).toBeGreaterThan(0.6);
+    expect(line1[4].start).toBeLessThan(1.5);
+    expect(words.find(w => w.shot === 3)!.start).toBeGreaterThanOrEqual(line1[4].end - 1e-9);
+  });
+  it('stops at a card even if the audio is longer', () => {
+    const words = wordTimings({ fps: 30, shots: [voiced(1, 1, 'Walk home you broke idiot', 2), { n: 2, kind: 'card', dur: 0.6, text: 'LATER' }] });
+    expect(words[words.length - 1].to).toBeLessThanOrEqual(30);
+  });
+  it('is cut back by the next voiced shot rather than overlapping it', () => {
+    const words = wordTimings({ fps: 30, shots: [voiced(1, 0.5, 'This line runs long', 1.4), voiced(2, 1.5, 'Next one', 0.8)] });
+    for (let i = 1; i < words.length; i++) expect(words[i].from).toBeGreaterThanOrEqual(words[i - 1].to);
+    expect(words.find(w => w.shot === 2)!.start).toBeCloseTo(0.5 + AUDIO_LEAD, 6);
+  });
+  it('falls back to the estimate without audioDur', () => {
+    const shots: Shot[] = [{ n: 1, kind: 'shot', dur: 3, line: { speaker: 'x', text: 'I love you' }, audio: 'a.wav' }];
+    expect(wordTimings({ fps: 30, shots })[0].start).toBeCloseTo(SPEECH_LEAD, 6);
+  });
+});
+
+describe('shotAudio', () => {
+  it('plays each line from its shot start for audioDur, cut at the next voiced shot', () => {
+    const shots: Shot[] = [voiced(1, 1, 'Hey', 0.5), film(2, 1), voiced(3, 0.5, 'Long one here', 2.0), voiced(4, 1, 'Last', 3)];
+    const a = shotAudio(shots, 30);
+    expect(a.map(x => [x.n, x.from, x.frames, x.speaking])).toEqual([[1, 0, 15, 15], [3, 60, 15, 15], [4, 75, 30, 30]]);
+    expect(a[0].src).toBe('audio/shot-1.wav');
+  });
+  it('without audioDur runs until the next voiced shot (ducking only for the shot itself)', () => {
+    const shots: Shot[] = [{ n: 1, kind: 'shot', dur: 1, audio: 'a.wav' }, film(2, 1), { n: 3, kind: 'card', dur: 1, text: 'x' }];
+    expect(shotAudio(shots, 30)).toEqual([{ n: 1, src: 'a.wav', from: 0, frames: 90, speaking: 30 }]);
   });
 });
 
