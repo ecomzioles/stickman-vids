@@ -78,16 +78,16 @@ Episode ids are `av-001`, `av-002`, and so on.
 ## Captions (compositor)
 
 - One word at a time, UPPERCASE, Montserrat Black (900), white #FFFFFF, drop shadow `0 4px 10px rgba(0,0,0,.55)` plus a 2 px dark outline at about 35 % opacity.
-- Centred horizontally; baseline at 54 % of the frame height. Size 64 px at 1080 wide (about 6 % of the width), or smaller to fit long words within 86 % of the width.
+- Centred horizontally; baseline at 56.25 % of the frame height (y = 1080, measured from the reference). Size 64 px at 1080 wide (about 6 % of the width), or smaller to fit long words within 86 % of the width.
 - Each word stays up from its start until the next word starts (no gaps inside a line). Hard switch, no animation. Censored words show the configured substitute (default `PLACEHOLDER`).
 - Word timing is estimated per line: the speech starts 0.12 s into the shot (or the carried-over offset) and words are spaced by character weight across `dur × 0.92`.
 
 ## Watermark
 
-- Instagram glyph (white, 44 px) + `handle` (Montserrat 700, 22 px, white, 90 % opacity).
-- Left, x = 80 px; glyph centre at y = 1010 px (1080×1920). Hidden for the first 2.0 s.
+- Instagram glyph (white, 61 px) + `handle` (Bebas Neue 31 px, white, letter-spacing 1.9), matched to the reference.
+- Left, x = 87 px; glyph centre at y = 1085 px (1080×1920). Hidden for the first 2.0 s. All values live in studio/src/autovid/style.ts.
 
 ## Cards and flashes
 
-- Card: solid #000, centred text, Montserrat Black 84 px, uppercase, white, 6-frame fade in, hard cut out.
+- Card: solid #000, text centred (baseline y = 990), Montserrat Black 84 px, uppercase, white, 6-frame fade in, hard cut out.
 - Flash: full-frame white, opacity 1 → 0 over `dur`.
