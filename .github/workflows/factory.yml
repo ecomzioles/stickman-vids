@@ -105,6 +105,8 @@ jobs:
 
       - name: Install
         run: |
+          # kokoro-onnx + soundfile + numpy: the stickman narrator AND the free autovid voices (automation/autovid/voices.py);
+          # both use KOKORO_DIR (.tts, cached above) for the model files
           pip install -q -r automation/factory/requirements.txt
           # the Animated auto vids engine's own Python packages (only once that engine ships a requirements file)
           if [ -f automation/autovid/requirements.txt ]; then pip install -q -r automation/autovid/requirements.txt; fi

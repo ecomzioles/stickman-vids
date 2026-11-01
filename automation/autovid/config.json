@@ -1,14 +1,23 @@
 {
   "handle": "@vidpro",
+  "backend": "free",
+  "watermark": false,
   "hero": {
     "id": "hero",
     "name": "Kai",
     "sheet": "Kai, a young man in his early 20s, wavy dark hair with a low fade, light-brown skin, bright green eyes, thin silver chain with a small compass pendant, black crew-neck tee under a cream varsity jacket, dark slim jeans, white sneakers",
-    "voice": "young man, early 20s, warm, quietly confident, American"
+    "voice": "young man, early 20s, warm, quietly confident, American",
+    "kokoroVoice": "am_michael"
   },
   "maxUsdPerVideo": 25,
   "censorWord": "PLACEHOLDER",
   "veoModel": "",
   "imageModel": "",
-  "textModel": ""
+  "textModel": "",
+  "imageProviders": [
+    "pollinations",
+    "gemini"
+  ],
+  "pollinationsGapSec": 15,
+  "kokoroSpeed": 1.0
 }

@@ -7,13 +7,17 @@ validate_episode() checks it against the contract, and the writer retries with t
 import json, os, random, re
 
 from gem import say, list_models, text_models, ask_text, parse_json
+from voices import KOKORO_VOICES, assign_voices
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLE = os.path.join(HERE, 'examples', 'av-000.episode.json')
 
 SIZES = {'ECU', 'CU', 'MCU', 'MS', 'FS', 'WS', 'INSERT'}
 ANGLES = {'eye', 'low', 'high', 'ots', 'pov'}
-CAMERAS = ('push-in', 'push', 'pull-out', 'pull', 'track', 'whip', 'static', 'orbit', 'tilt')   # a camera string must contain one
+# a camera string must contain one; the free (stills) backend uses push-in, pull-out, pan-left, pan-right, tilt-up,
+# tilt-down, whip, shake, static (the older Veo words stay accepted)
+CAMERAS = ('push-in', 'push', 'pull-out', 'pull', 'pan', 'tilt', 'whip', 'shake', 'static', 'track', 'orbit')
+STILL_CAMERAS = ('push-in', 'pull-out', 'pan-left', 'pan-right', 'tilt-up', 'tilt-down', 'whip', 'shake', 'static')
 KINDS = {'shot', 'card', 'flash'}
 
 # Story flavours picked at random when no direction is given (all original, generic set-ups).
@@ -53,6 +57,8 @@ def validate_episode(ep):
     for c in cast:
         for k in ('id', 'name', 'sheet', 'voice'):
             if not isinstance(c, dict) or not str(c.get(k, '')).strip(): p.append(f'cast entry {c.get("id") if isinstance(c, dict) else c} needs {k}'); break
+        if isinstance(c, dict) and c.get('kokoroVoice') is not None and c.get('kokoroVoice') not in KOKORO_VOICES:
+            p.append(f'cast entry {c.get("id")}: kokoroVoice "{c.get("kokoroVoice")}" is not a Kokoro voice')
     if not sets: p.append('sets is empty')
     for s in sets:
         for k in ('id', 'sheet', 'lighting'):
@@ -194,6 +200,23 @@ CRAFT (what makes it go viral):
 """
 
 
+# Added to SYSTEM for the free backend: every shot is ONE still image (moved by the compositor) + a local TTS voice.
+STILLS_RULES = """
+THIS EPISODE IS MADE FROM STILL IMAGES (no video model, no lip-sync). Each shot is ONE frozen frame that the editor moves
+with a camera move, and the line is spoken by a text-to-speech voice over it. So:
+- "camera" is EXACTLY one of: push-in, pull-out, pan-left, pan-right, tilt-up, tilt-down, whip, shake, static.
+  Mostly push-in; whip on cuts into slapstick; shake on impacts and shocks; pan/tilt to reveal (car, watch, outfit).
+- "action" must be a STRONG, READABLE FROZEN POSE with a clear facial expression, caught at the peak of the moment
+  (mid-slap with a splash frozen in the air, jaw dropped with wide eyes, smug smirk with raised eyebrow, kneeling with
+  the ring box open). No "starts to", "turns and walks", or slow motion that only works on video.
+- Every cast entry also gets "kokoroVoice": one voice id from this list that fits the character:
+  young men am_michael, am_adam, am_puck, am_fenrir, am_eric, am_liam, am_echo, bm_daniel; women af_bella, af_sarah,
+  af_nicole, af_heart, af_nova, af_jessica, af_sky; older men bm_george, am_onyx, bm_lewis, bm_fable; older women bf_emma,
+  af_kore, bf_alice. Each character a different voice. The hero's kokoroVoice is given: copy it.
+- Lines are read by TTS, so keep them short and plainly spelled (no "uhh", no stage directions, no ALL CAPS words).
+"""
+
+
 def build_user_prompt(ep_id, handle, hero, direction, avoid, premise, example):
     u = [f'Write episode {ep_id}.',
          'The recurring hero (copy exactly as the cast entry with id "hero"):\n' + json.dumps(hero, ensure_ascii=False),
@@ -210,13 +233,13 @@ def finish(ep, ep_id, handle, hero):
     """Fill the fields the writer does not choose and force the hero entry to match the config verbatim."""
     ep['id'], ep['format'], ep['handle'] = ep_id, 'autovid', handle
     ep['fps'], ep['width'], ep['height'] = 30, 1080, 1920
-    h = {k: hero[k] for k in ('name', 'sheet', 'voice')}
+    h = {k: hero[k] for k in ('name', 'sheet', 'voice', 'kokoroVoice') if k in hero}
     cast = [c for c in ep.get('cast') or [] if isinstance(c, dict)]
     found = False
     for c in cast:
         if c.get('id') == 'hero': c.update(h); found = True
     if not found: cast.insert(0, {'id': 'hero', **h})
-    ep['cast'] = cast
+    ep['cast'] = assign_voices(cast, hero.get('kokoroVoice'))
     for i, s in enumerate(ep.get('shots') or []):
         if isinstance(s, dict):
             s['n'] = i + 1
@@ -224,12 +247,15 @@ def finish(ep, ep_id, handle, hero):
                 s.setdefault('sfx', [])
                 s.setdefault('line', None)
     ep.setdefault('music', {'mood': 'playful-drama', 'gainDb': -18})
+    ep.setdefault('watermark', False)
     ep['cost'] = {'veoSeconds': 0, 'usd': 0}
     return ep
 
 
-def write_episode(key, ep_id, handle, hero, direction='', avoid=[], rng=None, models=None, tries=3):
-    """Ask Gemini for an episode, validate it, and retry up to `tries` times with the problems fed back."""
+def write_episode(key, ep_id, handle, hero, direction='', avoid=[], rng=None, models=None, tries=3, backend='veo'):
+    """Ask Gemini for an episode, validate it, and retry up to `tries` times with the problems fed back.
+    backend "free" adds STILLS_RULES (frozen poses, still-friendly camera moves, Kokoro voices)."""
+    system = SYSTEM + (STILLS_RULES if backend == 'free' else '')
     rng = rng or random.Random()
     if models is None:
         try: models = text_models(list_models(key))
@@ -245,7 +271,7 @@ def write_episode(key, ep_id, handle, hero, direction='', avoid=[], rng=None, mo
     contents = [{'role': 'user', 'parts': [{'text': build_user_prompt(ep_id, handle, hero, direction, avoid, premise, example)}]}]
     best, best_problems = None, None
     for attempt in range(tries):
-        text, model = ask_text(key, models, SYSTEM, contents, temp=0.95 if attempt == 0 else 0.6)
+        text, model = ask_text(key, models, system, contents, temp=0.95 if attempt == 0 else 0.6)
         try:
             ep = finish(parse_json(text), ep_id, handle, hero)
             problems = validate_episode(ep)

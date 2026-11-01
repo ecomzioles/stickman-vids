@@ -5,4 +5,5 @@ __pycache__/
 studio/autovids/*/refs/
 studio/autovids/*/stills/
 studio/autovids/*/clips/
+studio/autovids/*/audio/
 studio/autovids/*/out/

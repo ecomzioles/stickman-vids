@@ -44,7 +44,7 @@ run.probe_seconds = lambda p: 40.0
 def fake_make(aid, key, max_usd, direction='', handle=''):
     made.append((aid, round(max_usd, 2))); return {'id': aid, 'title': aid, 'hook': 'h', 'cost': {'usd': 9}}, '/tmp/x.mp4'
 run.make_autovid = fake_make
-cfg = {**run.DEFAULTS, 'contentMode': 'autovid', 'perDay': 6, 'autovidMaxUsd': 25}
+cfg = {**run.DEFAULTS, 'contentMode': 'autovid', 'perDay': 6, 'autovidMaxUsd': 25, 'autovidBackend': 'veo'}
 rc = run.autovid_main({'vault': [{'id': 'av-004', 'status': 'published'}]}, cfg, 'k', 0)
 assert rc == 0, rc
 # each engine run gets what is left of the cap; below $15 left no new video starts
@@ -52,4 +52,24 @@ assert made == [('av-005', 25), ('av-006', 16)], made
 vids = [d for d in puts if d['collection'] == 'vault']
 assert len(vids) == 2 and all(d['data']['status'] == 'scheduled' and d['data']['format'] == 'autovid' for d in vids)
 slots = [d['data']['slotAt'] for d in vids]; assert len(set(slots)) == 2 and slots == sorted(slots)
+assert os.environ.get('AUTOVID_BACKEND') == 'veo'
+
+# the backend switch: dashboard field, else the engine config (free by default)
+assert run.autovid_backend({'autovidBackend': 'VEO'}) == 'veo' and run.autovid_backend({'autovidBackend': 'x'}) == 'free'
+assert run.autovid_backend({}) == 'free'          # automation/autovid/config.json ships "backend": "free"
+
+# free backend: $0 per video, so the dollar cap never stops it (even a $0 cap) and every free slot gets a video
+puts.clear(); made.clear(); budget = []
+run.budget_videos = lambda want, per_video=31, even=True: budget.append(per_video) or (want, None)
+def free_make(aid, key, max_usd, direction='', handle=''):
+    made.append(aid); return {'id': aid, 'title': aid, 'hook': 'h', 'cost': {'usd': 0, 'veoSeconds': 0}}, '/tmp/x.mp4'
+run.make_autovid = free_make
+cfg = {**run.DEFAULTS, 'contentMode': 'autovid', 'perDay': 6, 'autovidMaxUsd': 0}
+rc = run.autovid_main({'vault': [{'id': 'av-004', 'status': 'published'}]}, cfg, 'k', 0)
+assert rc == 0, rc
+assert budget == [run.AUTOVID_FREE_MINUTES] and run.AUTOVID_FREE_MINUTES == 10, budget
+assert os.environ.get('AUTOVID_BACKEND') == 'free'
+vids = [d for d in puts if d['collection'] == 'vault']
+assert len(made) == len(vids) >= 2 and made[0] == 'av-005', made
+assert all(d['data']['cost']['usd'] == 0 for d in vids)
 print('autovid ok')

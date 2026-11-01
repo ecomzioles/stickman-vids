@@ -550,6 +550,8 @@ AUTOVID_MAKE = os.path.join(ROOT, 'automation', 'autovid', 'make.py')
 AUTOVID_MAX_USD = 25          # default per-run spend cap (Veo); dashboard field factory.autovidMaxUsd overrides it
 AUTOVID_MIN_USD = 15          # do not start another video once less than this is left of the cap (low end of a Veo episode)
 AUTOVID_MINUTES = 45          # rough Actions minutes per autovid (writing, Veo waits, render), for the free-minutes budget
+AUTOVID_FREE_MINUTES = 10     # the same for the free backend (Pollinations stills + Kokoro voices, no Veo)
+AUTOVID_CONFIG = os.path.join(ROOT, 'automation', 'autovid', 'config.json')
 AUTOVID_POST_MB = 15          # re-encode the post file above this size (the 1 GB bucket holds the whole queue)
 AUTOVID_TAGS = ['#animation', '#storytime', '#3danimation', '#animatedstory', '#drama', '#story', '#fyp']
 
@@ -557,6 +559,16 @@ AUTOVID_TAGS = ['#animation', '#storytime', '#3danimation', '#animatedstory', '#
 def content_mode(cfg):
     m = str((cfg or {}).get('contentMode') or 'stickman').strip().lower()
     return m if m in ('stickman', 'autovid') else 'stickman'
+
+
+def autovid_backend(cfg):
+    """'free' ($0: stills + Kokoro) or 'veo' (paid clips): dashboard field factory.autovidBackend, else the engine's
+    config.json "backend", else free."""
+    b = str((cfg or {}).get('autovidBackend') or '').strip().lower()
+    if not b:
+        try: b = str(json.load(open(AUTOVID_CONFIG)).get('backend') or '').strip().lower()
+        except Exception: b = ''
+    return b if b in ('free', 'veo') else 'free'
 
 
 def autovid_test_requested():
@@ -664,7 +676,8 @@ def autovid_test():
     if not key: say('AUTOVID TEST: no Gemini key'); return 1
     aid = os.environ.get('AUTOVID_ID') or f'av-{next_autovid_number(conf.get("vault", [])):03d}'
     direction = os.environ.get('FACTORY_PROMPT', '').strip()[:600] or str(cfg.get('autovidDirection') or '')
-    say(f'AUTOVID TEST {aid} (content switch is "{content_mode(cfg)}"; this test never posts)')
+    os.environ['AUTOVID_BACKEND'] = autovid_backend(cfg)      # make.py reads it
+    say(f'AUTOVID TEST {aid} (content switch is "{content_mode(cfg)}", backend {os.environ["AUTOVID_BACKEND"]}; this test never posts)')
     try:
         ep, mp4 = make_autovid(aid, key, autovid_cap(cfg), direction, str(cfg.get('autovidHandle') or ''))
     except Exception as e:
@@ -702,10 +715,12 @@ def autovid_main(conf, cfg, key, t0):
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
     if '--count=' in ' '.join(sys.argv): cfg['aheadDays'] = max(cfg['aheadDays'], -(-want // len(cfg['slotsLocal'])) + 2)
     cfg['aheadDays'] = guard.clamp_ahead(cfg['aheadDays'])
+    backend = autovid_backend(cfg)
+    os.environ['AUTOVID_BACKEND'] = backend      # make.py reads it
     free = free_slots(cfg, vault, now)
     n = min(want, len(free), guard.allowed_new_videos(vault, want))
     if not custom and '--count=' not in ' '.join(sys.argv):
-        allowed, used = budget_videos(want, AUTOVID_MINUTES, even=False)
+        allowed, used = budget_videos(want, AUTOVID_FREE_MINUTES if backend == 'free' else AUTOVID_MINUTES, even=False)
         if used is not None:
             say(f'render budget: {used} of {FREE_MINUTES} min used this month; tonight fits {allowed} autovids of {want}')
             n = min(n, allowed)
@@ -719,7 +734,7 @@ def autovid_main(conf, cfg, key, t0):
     base = next_autovid_number(vault)
     cap = autovid_cap(cfg)
     if shards > 1 and not custom: cap = cap / shards   # the cap is for the whole run, shared by its machines
-    say(f'autovid mode: {len(free)} free slots; making {len(mine)} of {n} (cap ${cap:.2f})')
+    say(f'autovid mode ({backend}): {len(free)} free slots; making {len(mine)} of {n}' + (f' (cap ${cap:.2f})' if backend == 'veo' else ' ($0)'))
     direction = (f"Write THIS story, it is the owner's own idea: {prompt}" + (f" Use these characters: {chars}." if chars else '')) if custom else str(cfg.get('autovidDirection') or '')
     if DRY:
         say('dry run: would make', [f'av-{base + g:03d} for {free[g]:%a %d %b %H:%M}' for g in mine]); return 0
@@ -727,7 +742,7 @@ def autovid_main(conf, cfg, key, t0):
     for g in mine:
         aid, slot = f'av-{base + g:03d}', free[g]
         left = cap - spent
-        if left < AUTOVID_MIN_USD:
+        if backend == 'veo' and left < AUTOVID_MIN_USD:     # the free backend costs nothing, so no cap
             log(f'autovid: stopping, ${spent:.2f} of the ${cap:.2f} cap is spent', 'warn'); break
         try:
             say(f'producing {aid} for {slot:%a %d %b %H:%M}')
