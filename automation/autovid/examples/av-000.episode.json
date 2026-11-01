@@ -1,0 +1,682 @@
+{
+  "id": "av-000",
+  "format": "autovid",
+  "title": "Walk Home",
+  "hook": "He laughed me out of the dealership.",
+  "handle": "@animatedautovids",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "cast": [
+    {
+      "id": "hero",
+      "name": "Kai",
+      "sheet": "Kai, a young man in his early 20s, wavy dark hair with a low fade, light-brown skin, bright green eyes, thin silver chain with a small compass pendant, black crew-neck tee under a cream varsity jacket, dark slim jeans, white sneakers",
+      "voice": "young man, early 20s, warm, quietly confident, American"
+    },
+    {
+      "id": "brent",
+      "name": "Brent",
+      "sheet": "Brent, a car salesman in his mid 30s, slicked-back blond hair, thin pencil mustache, pale skin with pink cheeks, small blue eyes, shiny navy suit one size too tight, pink tie, gold name tag on the lapel, smug grin",
+      "voice": "man, mid 30s, nasal, smug, fast-talking salesman, American"
+    },
+    {
+      "id": "dez",
+      "name": "Dez",
+      "sheet": "Dez, a dealership owner in his late 20s, tall and broad, shaved head, short black beard, dark-brown skin, warm brown eyes, rimless glasses, charcoal turtleneck under a black tailored blazer, silver watch",
+      "voice": "man, late 20s, deep calm baritone, measured, American"
+    }
+  ],
+  "sets": [
+    {
+      "id": "showroom",
+      "sheet": "luxury car dealership showroom, glossy white marble floor, a red unbadged supercar on a slowly turning platform, floor-to-ceiling glass walls, velvet rope stanchions, floating glass staircase up to a glass office, daytime",
+      "lighting": "bright cool daylight through glass, soft overhead fill, glossy reflections"
+    },
+    {
+      "id": "lot",
+      "sheet": "front entrance of the dealership, palm trees, wide sidewalk, glass doors, lawn sprinklers along the curb, sunny afternoon, blue sky",
+      "lighting": "warm low afternoon sun, long shadows, golden rim light"
+    },
+    {
+      "id": "office",
+      "sheet": "glass-walled owner's office above the showroom, walnut desk, framed photos on the wall, model cars on shelves, view down onto the showroom floor",
+      "lighting": "warm desk lamp key with cool daylight from the glass"
+    }
+  ],
+  "shots": [
+    {
+      "n": 1,
+      "kind": "shot",
+      "dur": 0.7,
+      "set": "showroom",
+      "cast": [
+        "hero",
+        "brent"
+      ],
+      "size": "MS",
+      "angle": "eye",
+      "camera": "slow push-in",
+      "action": "reaches for the door handle of the red supercar while Brent swats his hand away",
+      "line": {
+        "speaker": "hero",
+        "text": "One test drive?",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-01.mp4"
+    },
+    {
+      "n": 2,
+      "kind": "shot",
+      "dur": 0.8,
+      "set": "showroom",
+      "cast": [
+        "brent",
+        "hero"
+      ],
+      "size": "MCU",
+      "angle": "low",
+      "camera": "whip",
+      "action": "sprays glass cleaner straight into Kai's face with a smug grin",
+      "line": {
+        "speaker": "brent",
+        "text": "Hands off the paint",
+        "censor": []
+      },
+      "sfx": [
+        "spray"
+      ],
+      "clip": "clips/shot-02.mp4"
+    },
+    {
+      "n": 3,
+      "kind": "shot",
+      "dur": 0.9,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "MS",
+      "angle": "high",
+      "camera": "whip",
+      "action": "stumbles backwards blinking, trips over a velvet rope and slams flat onto the glossy floor",
+      "line": null,
+      "sfx": [
+        "thud"
+      ],
+      "clip": "clips/shot-03.mp4"
+    },
+    {
+      "n": 4,
+      "kind": "shot",
+      "dur": 0.5,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "INSERT",
+      "angle": "eye",
+      "camera": "static",
+      "action": "a worn, empty wallet falls open on the marble floor and a single coin rolls away",
+      "line": null,
+      "sfx": [
+        "coin clink"
+      ],
+      "clip": "clips/shot-04.mp4"
+    },
+    {
+      "n": 5,
+      "kind": "shot",
+      "dur": 1.6,
+      "set": "showroom",
+      "cast": [
+        "brent"
+      ],
+      "size": "MCU",
+      "angle": "low",
+      "camera": "slow push-in",
+      "action": "leans over the camera, smirking, thumb pointing at the exit",
+      "line": {
+        "speaker": "brent",
+        "text": "Walk home, you broke idiot",
+        "censor": [
+          "idiot"
+        ]
+      },
+      "sfx": [],
+      "clip": "clips/shot-05.mp4"
+    },
+    {
+      "n": 6,
+      "kind": "card",
+      "dur": 0.6,
+      "text": "2 YEARS LATER..."
+    },
+    {
+      "n": 7,
+      "kind": "shot",
+      "dur": 1.35,
+      "set": "lot",
+      "cast": [],
+      "size": "WS",
+      "angle": "low",
+      "camera": "track",
+      "action": "a matte-black unbadged supercar glides up to the dealership entrance past the palm trees",
+      "line": null,
+      "sfx": [
+        "engine roar"
+      ],
+      "clip": "clips/shot-07.mp4"
+    },
+    {
+      "n": 8,
+      "kind": "shot",
+      "dur": 0.8,
+      "set": "lot",
+      "cast": [
+        "hero"
+      ],
+      "size": "INSERT",
+      "angle": "eye",
+      "camera": "slow push-in",
+      "action": "Kai's hand on the steering wheel, a chunky silver watch on his wrist and the compass pendant swinging from the mirror",
+      "line": null,
+      "sfx": [],
+      "clip": "clips/shot-08.mp4"
+    },
+    {
+      "n": 9,
+      "kind": "shot",
+      "dur": 1.2,
+      "set": "lot",
+      "cast": [
+        "hero"
+      ],
+      "size": "FS",
+      "angle": "low",
+      "camera": "slow push-in",
+      "action": "the car's butterfly door rises and Kai steps out wearing dark designer sunglasses, calm",
+      "line": null,
+      "sfx": [
+        "door hiss"
+      ],
+      "clip": "clips/shot-09.mp4"
+    },
+    {
+      "n": 10,
+      "kind": "shot",
+      "dur": 1.0,
+      "set": "showroom",
+      "cast": [
+        "brent"
+      ],
+      "size": "MCU",
+      "angle": "eye",
+      "camera": "push-in",
+      "action": "behind the glass, Brent freezes with a coffee cup halfway to his mouth, jaw dropping",
+      "line": {
+        "speaker": "brent",
+        "text": "Who is that?",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-10.mp4"
+    },
+    {
+      "n": 11,
+      "kind": "flash",
+      "dur": 0.15
+    },
+    {
+      "n": 12,
+      "kind": "shot",
+      "dur": 1.4,
+      "set": "showroom",
+      "cast": [
+        "brent",
+        "hero"
+      ],
+      "size": "MS",
+      "angle": "ots",
+      "camera": "slow push-in",
+      "action": "Brent rushes over grinning, straightening his tie, bowing slightly",
+      "line": {
+        "speaker": "brent",
+        "text": "Welcome, sir! Coffee? Champagne?",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-12.mp4"
+    },
+    {
+      "n": 13,
+      "kind": "shot",
+      "dur": 1.0,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "MCU",
+      "angle": "eye",
+      "camera": "static",
+      "action": "Kai lowers his sunglasses an inch and gives a flat look",
+      "line": {
+        "speaker": "hero",
+        "text": "We've met",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-13.mp4"
+    },
+    {
+      "n": 14,
+      "kind": "shot",
+      "dur": 0.9,
+      "set": "showroom",
+      "cast": [
+        "brent"
+      ],
+      "size": "ECU",
+      "angle": "eye",
+      "camera": "push-in",
+      "action": "Brent squints, recognition hits, a bead of sweat rolls down",
+      "line": {
+        "speaker": "brent",
+        "text": "No way",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-14.mp4"
+    },
+    {
+      "n": 15,
+      "kind": "shot",
+      "dur": 0.7,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "INSERT",
+      "angle": "eye",
+      "camera": "orbit",
+      "action": "Kai spins a sleek black car key fob around his finger",
+      "line": null,
+      "sfx": [
+        "jingle"
+      ],
+      "clip": "clips/shot-15.mp4"
+    },
+    {
+      "n": 16,
+      "kind": "shot",
+      "dur": 1.6,
+      "set": "showroom",
+      "cast": [
+        "brent",
+        "hero"
+      ],
+      "size": "MS",
+      "angle": "eye",
+      "camera": "static",
+      "action": "Brent fake-laughs and steps in front of Kai, blocking the staircase",
+      "line": {
+        "speaker": "brent",
+        "text": "Boss is busy. Real busy.",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-16.mp4"
+    },
+    {
+      "n": 17,
+      "kind": "shot",
+      "dur": 1.3,
+      "set": "office",
+      "cast": [
+        "dez"
+      ],
+      "size": "WS",
+      "angle": "high",
+      "camera": "static",
+      "action": "Dez stands at the glass wall of his office, arms crossed, looking down at the showroom",
+      "line": null,
+      "sfx": [],
+      "clip": "clips/shot-17.mp4"
+    },
+    {
+      "n": 18,
+      "kind": "shot",
+      "dur": 1.2,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "MCU",
+      "angle": "low",
+      "camera": "slow push-in",
+      "action": "Kai smirks and looks past Brent up toward the office",
+      "line": {
+        "speaker": "hero",
+        "text": "He'll make time",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-18.mp4"
+    },
+    {
+      "n": 19,
+      "kind": "shot",
+      "dur": 1.8,
+      "set": "showroom",
+      "cast": [
+        "dez"
+      ],
+      "size": "MS",
+      "angle": "low",
+      "camera": "track",
+      "action": "Dez walks down the floating glass staircase buttoning his blazer, breaking into a wide smile",
+      "line": {
+        "speaker": "dez",
+        "text": "Kai! You finally came!",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-19.mp4"
+    },
+    {
+      "n": 20,
+      "kind": "shot",
+      "dur": 0.9,
+      "set": "showroom",
+      "cast": [
+        "brent"
+      ],
+      "size": "ECU",
+      "angle": "eye",
+      "camera": "push-in",
+      "action": "the colour drains from Brent's face, one eye twitching",
+      "line": {
+        "speaker": "brent",
+        "text": "You know him?",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-20.mp4"
+    },
+    {
+      "n": 21,
+      "kind": "shot",
+      "dur": 1.6,
+      "set": "showroom",
+      "cast": [
+        "dez",
+        "hero"
+      ],
+      "size": "MS",
+      "angle": "eye",
+      "camera": "static",
+      "action": "Dez and Kai do a long handshake that ends in a back-slapping hug",
+      "line": {
+        "speaker": "dez",
+        "text": "He funded this place",
+        "censor": []
+      },
+      "sfx": [
+        "clap"
+      ],
+      "clip": "clips/shot-21.mp4"
+    },
+    {
+      "n": 22,
+      "kind": "shot",
+      "dur": 0.8,
+      "set": "office",
+      "cast": [
+        "dez",
+        "hero"
+      ],
+      "size": "INSERT",
+      "angle": "eye",
+      "camera": "slow push-in",
+      "action": "a framed photo on the office wall of Dez and Kai cutting a ribbon in front of the dealership",
+      "line": null,
+      "sfx": [],
+      "clip": "clips/shot-22.mp4"
+    },
+    {
+      "n": 23,
+      "kind": "shot",
+      "dur": 1.7,
+      "set": "showroom",
+      "cast": [
+        "brent"
+      ],
+      "size": "MCU",
+      "angle": "eye",
+      "camera": "slow push-in",
+      "action": "Brent laughs nervously, sweating, tugging at his collar",
+      "line": {
+        "speaker": "brent",
+        "text": "I was joking earlier, sir!",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-23.mp4"
+    },
+    {
+      "n": 24,
+      "kind": "shot",
+      "dur": 1.8,
+      "set": "showroom",
+      "cast": [
+        "dez",
+        "brent"
+      ],
+      "size": "MCU",
+      "angle": "low",
+      "camera": "slow push-in",
+      "action": "Dez turns slowly to Brent, calm, light glinting off his glasses",
+      "line": {
+        "speaker": "dez",
+        "text": "He told me everything.",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-24.mp4"
+    },
+    {
+      "n": 25,
+      "kind": "shot",
+      "dur": 0.8,
+      "set": "showroom",
+      "cast": [
+        "dez",
+        "brent"
+      ],
+      "size": "INSERT",
+      "angle": "eye",
+      "camera": "static",
+      "action": "Dez's hand plucks the gold name tag off Brent's lapel",
+      "line": null,
+      "sfx": [
+        "rip"
+      ],
+      "clip": "clips/shot-25.mp4"
+    },
+    {
+      "n": 26,
+      "kind": "shot",
+      "dur": 1.0,
+      "set": "showroom",
+      "cast": [
+        "brent"
+      ],
+      "size": "ECU",
+      "angle": "eye",
+      "camera": "push-in",
+      "action": "Brent's mouth falls open in shock",
+      "line": {
+        "speaker": "brent",
+        "text": "Wait, what?",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-26.mp4"
+    },
+    {
+      "n": 27,
+      "kind": "shot",
+      "dur": 1.9,
+      "set": "showroom",
+      "cast": [
+        "dez"
+      ],
+      "size": "MS",
+      "angle": "eye",
+      "camera": "static",
+      "action": "Dez holds the glass door open and points out to the street, palm open for the keys",
+      "line": {
+        "speaker": "dez",
+        "text": "You're fired. Keys, please.",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-27.mp4"
+    },
+    {
+      "n": 28,
+      "kind": "shot",
+      "dur": 1.0,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "ECU",
+      "angle": "eye",
+      "camera": "static",
+      "action": "Kai slides his sunglasses back on, expression flat",
+      "line": {
+        "speaker": "hero",
+        "text": "Hey, Brent",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-28.mp4"
+    },
+    {
+      "n": 29,
+      "kind": "flash",
+      "dur": 0.2
+    },
+    {
+      "n": 30,
+      "kind": "shot",
+      "dur": 2.2,
+      "set": "showroom",
+      "cast": [
+        "hero"
+      ],
+      "size": "ECU",
+      "angle": "low",
+      "camera": "slow push-in",
+      "action": "Kai delivers the line deadpan, compass pendant catching the light",
+      "line": {
+        "speaker": "hero",
+        "text": "Walk home, you broke idiot",
+        "censor": [
+          "idiot"
+        ]
+      },
+      "sfx": [],
+      "clip": "clips/shot-30.mp4"
+    },
+    {
+      "n": 31,
+      "kind": "shot",
+      "dur": 1.8,
+      "set": "lot",
+      "cast": [
+        "brent"
+      ],
+      "size": "WS",
+      "angle": "high",
+      "camera": "track",
+      "action": "Brent shuffles out into the sun carrying a cardboard box when a lawn sprinkler swings round and soaks him",
+      "line": null,
+      "sfx": [
+        "sprinkler hiss",
+        "splash"
+      ],
+      "clip": "clips/shot-31.mp4"
+    },
+    {
+      "n": 32,
+      "kind": "shot",
+      "dur": 1.2,
+      "set": "lot",
+      "cast": [
+        "brent"
+      ],
+      "size": "ECU",
+      "angle": "eye",
+      "camera": "push-in",
+      "action": "soaked Brent, hair flattened, lip trembling",
+      "line": null,
+      "sfx": [],
+      "clip": "clips/shot-32.mp4"
+    },
+    {
+      "n": 33,
+      "kind": "shot",
+      "dur": 1.8,
+      "set": "showroom",
+      "cast": [
+        "dez",
+        "hero"
+      ],
+      "size": "MS",
+      "angle": "eye",
+      "camera": "slow push-in",
+      "action": "Dez tosses Kai the keys to the red supercar, both grinning",
+      "line": {
+        "speaker": "dez",
+        "text": "Test drive's on me",
+        "censor": []
+      },
+      "sfx": [
+        "jingle"
+      ],
+      "clip": "clips/shot-33.mp4"
+    },
+    {
+      "n": 34,
+      "kind": "shot",
+      "dur": 1.8,
+      "set": "lot",
+      "cast": [
+        "brent",
+        "hero"
+      ],
+      "size": "MS",
+      "angle": "eye",
+      "camera": "pull-out",
+      "action": "dripping Brent runs back into frame toward Kai, hands clasped, pleading",
+      "line": {
+        "speaker": "brent",
+        "text": "Wait, Kai, I can...",
+        "censor": []
+      },
+      "sfx": [],
+      "clip": "clips/shot-34.mp4"
+    }
+  ],
+  "music": {
+    "mood": "playful-drama",
+    "gainDb": -18
+  },
+  "cost": {
+    "veoSeconds": 0,
+    "usd": 0
+  }
+}

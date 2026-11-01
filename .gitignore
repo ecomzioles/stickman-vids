@@ -1,1 +1,8 @@
 __pycache__/
+
+# animated auto vids: generated media
+# Animated Auto Vids: generated media (episode.json stays committed)
+studio/autovids/*/refs/
+studio/autovids/*/stills/
+studio/autovids/*/clips/
+studio/autovids/*/out/
