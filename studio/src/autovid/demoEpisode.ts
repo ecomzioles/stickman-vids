@@ -6,7 +6,7 @@ export const DEMO_EPISODE: AutoVidEpisode = {
   format: 'autovid',
   title: 'Demo',
   hook: 'Demo episode',
-  handle: '@animatedautovids',
+  handle: '@vidpro',
   fps: 30,
   width: 1080,
   height: 1920,

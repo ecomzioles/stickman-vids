@@ -31,7 +31,7 @@ Episode ids are `av-001`, `av-002`, and so on.
   "format": "autovid",
   "title": "The Placeholder",                // short, for the dashboard
   "hook": "She dumped me at the proposal.",  // post caption first line
-  "handle": "@animatedautovids",             // watermark text (from config, never a third party's)
+  "handle": "@vidpro",             // watermark text (from config, never a third party's)
   "fps": 30, "width": 1080, "height": 1920,
   "cast": [
     { "id": "hero", "name": "Kai", "sheet": "full visual description reused verbatim in every prompt", "voice": "young man, warm, confident, American" }

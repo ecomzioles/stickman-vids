@@ -2,7 +2,7 @@
 validate_episode() checks it against the contract, and the writer retries with the problems fed back.
 
     from writer import write_episode, validate_episode
-    ep = write_episode(key, 'av-001', '@animatedautovids', hero, direction='', avoid=['Walk Home'])
+    ep = write_episode(key, 'av-001', '@vidpro', hero, direction='', avoid=['Walk Home'])
 """
 import json, os, random, re
 
