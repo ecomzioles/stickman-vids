@@ -83,15 +83,16 @@ def month_minutes():
     return used
 
 
-def budget_videos(want, per_video=31):
-    """How many videos tonight fit the free minutes: what is left this month, shared over the days left (even number)."""
+def budget_videos(want, per_video=31, even=True):
+    """How many videos tonight fit the free minutes: what is left this month, shared over the days left (even number
+    for the stickman two-parters; any number for standalone autovids)."""
     used = month_minutes()
     if used is None: return want, None
     now = datetime.datetime.now(datetime.timezone.utc)
     days_left = (datetime.date(now.year + (now.month == 12), now.month % 12 + 1, 1) - now.date()).days
     left = FREE_MINUTES - RESERVE_MINUTES - used
     fit = max(0, int(left / max(1, days_left) / per_video))
-    return min(want, fit - fit % 2), used
+    return min(want, fit - fit % 2 if even else fit), used
 
 
 def log(msg, level='info'):
@@ -539,10 +540,225 @@ def render_test(eid):
     return 0 if not why else 1
 
 
+# ------------------------------------------------------------------ animated auto vids (contentMode "autovid")
+# The engine (automation/autovid/make.py) writes studio/autovids/<id>/episode.json + refs + Veo clips; the compositor
+# (studio/scripts/autovid-render.ts) turns that into out/<id>.mp4. This file only drives them, uploads the result and
+# writes the vault entry. One standalone video per posting slot (no two-parters). Nothing here runs while the
+# dashboard's Content switch (settings/main.factory.contentMode) is "stickman".
+AUTOVIDS = os.path.join(STUDIO, 'autovids')
+AUTOVID_MAKE = os.path.join(ROOT, 'automation', 'autovid', 'make.py')
+AUTOVID_MAX_USD = 25          # default per-run spend cap (Veo); dashboard field factory.autovidMaxUsd overrides it
+AUTOVID_MIN_USD = 15          # do not start another video once less than this is left of the cap (low end of a Veo episode)
+AUTOVID_MINUTES = 45          # rough Actions minutes per autovid (writing, Veo waits, render), for the free-minutes budget
+AUTOVID_POST_MB = 15          # re-encode the post file above this size (the 1 GB bucket holds the whole queue)
+AUTOVID_TAGS = ['#animation', '#storytime', '#3danimation', '#animatedstory', '#drama', '#story', '#fyp']
+
+
+def content_mode(cfg):
+    m = str((cfg or {}).get('contentMode') or 'stickman').strip().lower()
+    return m if m in ('stickman', 'autovid') else 'stickman'
+
+
+def autovid_test_requested():
+    return '--autovid-test' in sys.argv or os.environ.get('FACTORY_AUTOVID_TEST', '').strip().lower() in ('1', 'yes', 'true')
+
+
+def autovid_cap(cfg):
+    try: return max(0.0, float((cfg or {}).get('autovidMaxUsd') or AUTOVID_MAX_USD))
+    except (TypeError, ValueError): return float(AUTOVID_MAX_USD)
+
+
+def next_autovid_number(vault):
+    """av-NNN continues from the highest number in the vault and on this machine."""
+    nums = [int(m.group(1)) for v in vault for m in [re.match(r'^av-(\d{3,})$', str(v.get('id', '')))] if m]
+    if os.path.isdir(AUTOVIDS):
+        nums += [int(m.group(1)) for d in os.listdir(AUTOVIDS) for m in [re.match(r'^av-(\d{3,})$', d)] if m]
+    return max(nums + [0]) + 1
+
+
+def make_help():
+    try: return subprocess.run([sys.executable, AUTOVID_MAKE, '--help'], cwd=ROOT, capture_output=True, text=True, timeout=60).stdout
+    except Exception: return ''
+
+
+def make_autovid(aid, key, max_usd, direction='', handle=''):
+    """Engine + compositor for one episode. Returns (episode dict, mp4 path)."""
+    env = {**os.environ, 'GEMINI_API_KEY': key, 'AUTOVID_MAX_USD': f'{max_usd:.2f}'}
+    if handle: env['AUTOVID_HANDLE'] = handle
+    cmd = [sys.executable, '-u', AUTOVID_MAKE, '--id', aid]
+    helptext = make_help()
+    if direction.strip(): cmd += ['--direction', direction.strip()[:600]]
+    if '--max-usd' in helptext: cmd += ['--max-usd', f'{max_usd:.2f}']   # the cap always goes in the env too
+    os.makedirs(os.path.join(STUDIO, 'out'), exist_ok=True)
+    say(f'autovid {aid}: engine (cap ${max_usd:.2f})')
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=200 * 60, env=env)
+    open(os.path.join(STUDIO, 'out', f'{aid}.make.log'), 'w').write(r.stdout + r.stderr)
+    ep_path = os.path.join(AUTOVIDS, aid, 'episode.json')
+    ep = json.load(open(ep_path)) if os.path.exists(ep_path) else None
+    if r.returncode != 0 or not ep:
+        raise RuntimeError(f'engine failed (exit {r.returncode}): {(r.stdout + r.stderr)[-300:]}', ep)
+    say(f'autovid {aid}: compositor')
+    rel = f'autovids/{aid}/out/{aid}.mp4'
+    rc, o = run(['npx', 'tsx', 'scripts/autovid-render.ts', f'autovids/{aid}', '--out', rel], 3600)
+    open(os.path.join(STUDIO, 'out', f'{aid}.render.log'), 'w').write(o)
+    mp4 = os.path.join(STUDIO, rel)
+    if rc != 0 or not os.path.exists(mp4): raise RuntimeError(f'render failed (exit {rc}): {o[-300:]}', ep)
+    return ep, mp4
+
+
+def autovid_cost(ep):
+    try: return round(float(((ep or {}).get('cost') or {}).get('usd') or 0), 2)
+    except (TypeError, ValueError): return 0.0
+
+
+def probe_seconds(path):
+    try:
+        r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True, timeout=60)
+        return round(float(r.stdout.strip()), 1)
+    except Exception: return None
+
+
+def autovid_post_files(aid, mp4):
+    """studio/out/<id>/post.mp4 (small enough for the bucket) + poster.jpg, the same files upload() sends for stickman."""
+    out = os.path.join(STUDIO, 'out', aid); os.makedirs(out, exist_ok=True)
+    post, poster = os.path.join(out, 'post.mp4'), os.path.join(out, 'poster.jpg')
+    if os.path.getsize(mp4) > AUTOVID_POST_MB * 1024 * 1024:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp4, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-maxrate', '2.6M', '-bufsize', '5M',
+                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', post], check=True, timeout=1800)
+    else:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp4, '-c', 'copy', '-movflags', '+faststart', post], check=True, timeout=600)
+    # the cover: a frame just after the hook, once the watermark is up
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '2.5', '-i', post, '-frames:v', '1', '-q:v', '3', poster], check=True, timeout=120)
+    return post, poster
+
+
+def autovid_vault_doc(aid, ep, status, slot=None, direction='', test=False):
+    title = str(ep.get('title') or aid).strip()[:80]
+    hook = str(ep.get('hook') or title).strip()[:150]
+    tags = ' '.join(AUTOVID_TAGS)
+    B = PUBLIC + PREFIX + aid
+    usd = autovid_cost(ep)
+    doc = {'status': status, 'format': 'autovid', 'title': title, 'hook': hook, 'episodeId': aid, 'factory': True,
+           'factoryMeta': {'kind': 'autovid', 'direction': direction[:300] or None, 'costUsd': usd},
+           'cost': {'usd': usd, 'veoSeconds': ((ep.get('cost') or {}).get('veoSeconds'))},
+           'runtimeSec': probe_seconds(os.path.join(STUDIO, 'out', aid, 'post.mp4')), 'createdAt': int(time.time() * 1000),
+           'previewUrl': B + '/post.mp4', 'finalUrl': B + '/post.mp4', 'posterUrl': B + '/poster.jpg',
+           'instagram': {'caption': f'{hook}\n\n{title}\n\n{tags} #reels #explore', 'share_to_feed': True, 'thumbOffsetMs': 2500},
+           'youtubeMeta': {'title': (hook if len(hook) <= 88 else title[:88]) + ' #shorts', 'description': f'{hook}\n\n{title}. An original animated short.\n\n{tags} #shorts',
+                           'tags': ['animation', 'animated story', 'storytime', '3d animation', 'shorts'], 'categoryId': '1'},
+           'seedComment': 'Would you have done the same? Tell us below.'}
+    if slot is not None: doc['slotAt'] = int(slot.timestamp() * 1000)
+    if test: doc.update(review=True, test=True, hold=True)   # never posts: no slot, status "review", held
+    return doc
+
+
+def autovid_test():
+    """FACTORY_AUTOVID_TEST=1 / --autovid-test: make ONE autovid end to end and keep it for review. Nothing is scheduled or
+    posted: the vault entry has status "review" and no slot, so the website's poster never picks it up. The mp4 is also
+    copied to studio/out/autovid-test/ for the workflow's `autovid-test` artifact."""
+    t0 = time.time()
+    try: conf = gw('config')
+    except Exception as e: say('gateway not reachable, the test is kept locally only:', e); conf = {}
+    cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
+    key = conf.get('gemini') or os.environ.get('GEMINI_API_KEY')
+    if not key: say('AUTOVID TEST: no Gemini key'); return 1
+    aid = os.environ.get('AUTOVID_ID') or f'av-{next_autovid_number(conf.get("vault", [])):03d}'
+    direction = os.environ.get('FACTORY_PROMPT', '').strip()[:600] or str(cfg.get('autovidDirection') or '')
+    say(f'AUTOVID TEST {aid} (content switch is "{content_mode(cfg)}"; this test never posts)')
+    try:
+        ep, mp4 = make_autovid(aid, key, autovid_cap(cfg), direction, str(cfg.get('autovidHandle') or ''))
+    except Exception as e:
+        msg = str(e.args[0] if isinstance(e, RuntimeError) and e.args else e)[:300]
+        say('AUTOVID TEST failed:', msg)
+        if conf: log(f'autovid test {aid} failed: {msg}', 'error')
+        return 1
+    keep = os.path.join(STUDIO, 'out', 'autovid-test'); os.makedirs(keep, exist_ok=True)
+    subprocess.run(['cp', mp4, os.path.join(keep, f'{aid}.mp4')], check=False)
+    subprocess.run(['cp', os.path.join(AUTOVIDS, aid, 'episode.json'), os.path.join(keep, f'{aid}.episode.json')], check=False)
+    mins, usd = round((time.time() - t0) / 60, 1), autovid_cost(ep)
+    if conf and not DRY:
+        try:
+            autovid_post_files(aid, mp4); upload(aid)
+            gw('put', docs=[{'collection': 'vault', 'id': aid, 'data': autovid_vault_doc(aid, ep, 'review', None, direction, test=True)}])
+            log(f'autovid test {aid} ready for review on the Watch page ("{ep.get("title")}", ${usd:.2f}, {mins} min); it will not post')
+        except Exception as e:
+            say('AUTOVID TEST: upload for the dashboard failed (the artifact still has it):', e)
+    say(f'AUTOVID TEST {aid}: ok in {mins} min, ${usd:.2f}')
+    return 0
+
+
+def autovid_main(conf, cfg, key, t0):
+    """contentMode "autovid": one standalone autovid per free slot, through the same upload + vault path as stickman."""
+    vault = conf.get('vault', [])
+    now = datetime.datetime.now(LON)
+    req = re.sub(r'[^A-Za-z0-9_-]', '', os.environ.get('FACTORY_REQUEST', ''))[:40]
+    prompt = os.environ.get('FACTORY_PROMPT', '').strip()[:600]
+    chars = os.environ.get('FACTORY_CHARACTERS', '').strip()[:300]
+    custom = bool(prompt)
+    def stage(st, **extra):
+        if req and not DRY:
+            try: gw('put', docs=[{'collection': 'requests', 'id': req, 'data': {'stage': st, **extra}}])
+            except Exception as e: say('stage write failed', e)
+    want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
+    if '--count=' in ' '.join(sys.argv): cfg['aheadDays'] = max(cfg['aheadDays'], -(-want // len(cfg['slotsLocal'])) + 2)
+    cfg['aheadDays'] = guard.clamp_ahead(cfg['aheadDays'])
+    free = free_slots(cfg, vault, now)
+    n = min(want, len(free), guard.allowed_new_videos(vault, want))
+    if not custom and '--count=' not in ' '.join(sys.argv):
+        allowed, used = budget_videos(want, AUTOVID_MINUTES, even=False)
+        if used is not None:
+            say(f'render budget: {used} of {FREE_MINUTES} min used this month; tonight fits {allowed} autovids of {want}')
+            n = min(n, allowed)
+    if custom:
+        free, n = [now], 1   # a Generate request: one autovid from the owner's idea, posted the moment it is ready
+        stage('writing', status='running')
+    if n <= 0:
+        log(f'autovid: nothing to make (free slots {len(free)}, queue {guard.queued_videos(vault)})'); health(True, [], []); return 0
+    shard, shards = int(os.environ.get('SHARD', '0') or 0), max(1, int(os.environ.get('SHARDS', '1') or 1))
+    mine = list(range(n)) if custom else [g for g in range(n) if g % shards == shard]
+    base = next_autovid_number(vault)
+    cap = autovid_cap(cfg)
+    if shards > 1 and not custom: cap = cap / shards   # the cap is for the whole run, shared by its machines
+    say(f'autovid mode: {len(free)} free slots; making {len(mine)} of {n} (cap ${cap:.2f})')
+    direction = (f"Write THIS story, it is the owner's own idea: {prompt}" + (f" Use these characters: {chars}." if chars else '')) if custom else str(cfg.get('autovidDirection') or '')
+    if DRY:
+        say('dry run: would make', [f'av-{base + g:03d} for {free[g]:%a %d %b %H:%M}' for g in mine]); return 0
+    made, errors, spent = [], [], 0.0
+    for g in mine:
+        aid, slot = f'av-{base + g:03d}', free[g]
+        left = cap - spent
+        if left < AUTOVID_MIN_USD:
+            log(f'autovid: stopping, ${spent:.2f} of the ${cap:.2f} cap is spent', 'warn'); break
+        try:
+            say(f'producing {aid} for {slot:%a %d %b %H:%M}')
+            if custom: stage('rendering', vaultId=aid)
+            try: ep, mp4 = make_autovid(aid, key, left, direction, str(cfg.get('autovidHandle') or ''))
+            except RuntimeError as e:
+                if len(e.args) > 1 and e.args[1]: spent += autovid_cost(e.args[1])
+                raise RuntimeError(e.args[0])
+            spent += autovid_cost(ep)
+            autovid_post_files(aid, mp4)
+            upload(aid)
+            doc = autovid_vault_doc(aid, ep, 'scheduled', slot, direction)
+            if custom:
+                ms = int(time.time() * 1000)
+                doc.update(slotAt=ms - 1000, postNowAt=ms, requestId=req)
+            gw('put', docs=[{'collection': 'vault', 'id': aid, 'data': doc}])
+            if custom: stage('posting', vaultId=aid)
+            made.append(aid); log(f'{aid} ready (autovid "{doc["title"]}", ${autovid_cost(ep):.2f}), posts {slot:%a %d %b %H:%M}')
+        except Exception as e:
+            errors.append(f'{aid}: {str(e)[:300]}'); log(f'{aid} failed: {str(e)[:300]}', 'error')
+    if custom: stage('done' if made else 'failed', status='done' if made else 'failed', vaultId=made[0] if made else None, error=errors[0][:200] if errors and not made else None, doneAt=int(time.time() * 1000))
+    else: health(not errors, made, errors, round((time.time() - t0) / 60))
+    say('done', made, errors, f'spent ${spent:.2f}')
+    return 0 if made else 1
+
+
 def main():
     t0 = time.time()
     test = next((a.split('=')[1] for a in sys.argv if a.startswith('--test=')), None)
     if test: return render_test(test)
+    if autovid_test_requested(): return autovid_test()
     conf = gw('config')
     cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
     if not cfg.get('enabled', True) and '--force' not in sys.argv and not os.environ.get('FACTORY_PROMPT'):
@@ -550,6 +766,8 @@ def main():
     key = conf.get('gemini') or os.environ.get('GEMINI_API_KEY')
     if not key:
         log('no Gemini key yet (add it on the dashboard Posting page)', 'warn'); health(False, [], ['no Gemini key']); return 1
+    # the owner's content switch: "stickman" (default) keeps everything below exactly as it was
+    if content_mode(cfg) == 'autovid': return autovid_main(conf, cfg, key, t0)
     vault = conf.get('vault', [])
     now = datetime.datetime.now(LON)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ActionButton } from '@/components/Client';
 import { KeyForm } from '@/components/Connections';
 import { BanForm, DirectionForm, Unban } from '@/components/Factory';
-import { forgetGeminiKey, saveFactoryDirection, saveGeminiKey, setBannedTheme, setFactory } from '@/app/actions';
+import { forgetGeminiKey, makeTestAutovid, saveFactoryDirection, saveGeminiKey, setBannedTheme, setContentMode, setFactory } from '@/app/actions';
 import { callRpc, loadAll } from '@/lib/db';
 import { time } from '@/lib/time';
 import { githubToken, monthMinutes } from '@/lib/github';
@@ -34,6 +34,11 @@ export default async function Factory() {
   let gemini = false; try { gemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }); } catch { /* demo */ }
   const vault = data.vault.map((d) => ({ id: d.id, ...(d.data as any) })).filter((v) => v.slotAt);
   const made = vault.filter((v) => v.factory).sort((a, b) => b.createdAt - a.createdAt);
+  const mode: 'stickman' | 'autovid' = fac.contentMode === 'autovid' ? 'autovid' : 'stickman';
+  const capUsd = Number(fac.autovidMaxUsd ?? 25);
+  const autovids = data.vault.map((d) => ({ id: d.id, ...(d.data as any) })).filter((v) => v.format === 'autovid').sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  const tests = autovids.filter((v) => v.status === 'review');
+  const queuedStickman = vault.filter((v) => v.status === 'scheduled' && v.format !== 'autovid' && v.slotAt > now).length;
   const log = data.log.filter((d) => String((d.data as any)?.msg ?? '').startsWith('factory:')).slice(0, 12);
   const days = [0, 1, 2, 3].map((o) => ({
     label: o === 0 ? 'Today' : o === 1 ? 'Tomorrow' : new Date(now + o * DAY).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }),
@@ -81,6 +86,28 @@ export default async function Factory() {
         {health?.lastRun
           ? <p className="hint">Last run {new Date(health.lastRun).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })} {time(health.lastRun)} · {health.made?.length ? `made ${health.made.length} (${health.made.join(', ')})` : 'made nothing'}{health.minutes ? ` · took ${health.minutes} min` : ''}{health.errors?.length ? ` · problems: ${health.errors.join(' · ')}` : ''}</p>
           : <p className="hint">No run yet. The first one is tonight once the key is saved.</p>}
+      </section>
+
+      <section className="card stack">
+        <div className="card-head"><h2>Content</h2><span className={`chip ${mode === 'autovid' ? 'chip-autovid' : 'chip-scheduled'}`}>{mode === 'autovid' ? 'Animated auto vids' : 'Stickman'}</span></div>
+        <p className="muted small">What the robot makes each night. Stickman is the horror two-parter you have now. Animated auto vids are 30 to 45 second Pixar-style 3D shorts with character dialogue, one standalone video per slot, made with Gemini and Veo (an estimated $15 to $30 of Veo per video, capped at ${capUsd} a run).</p>
+        <div className="slots" role="group" aria-label="Content">
+          <ActionButton action={setContentMode} args={['stickman']} tone={mode === 'stickman' ? 'primary' : 'default'} disabled={mode === 'stickman'}>Stickman</ActionButton>
+          <ActionButton action={setContentMode} args={['autovid']} tone={mode === 'autovid' ? 'primary' : 'default'} disabled={mode === 'autovid'}
+            confirm={`Switch to Animated auto vids? New stickman stories stop from tonight. The ${queuedStickman} stickman video${queuedStickman === 1 ? '' : 's'} already queued still post unless you cancel them. Each autovid costs an estimated $15 to $30.`}>Animated auto vids</ActionButton>
+        </div>
+        <div className="setting-row">
+          <div><div className="strong">Make a test autovid</div><div className="muted small">One video, made now on GitHub and kept for review: it shows on the Watch page marked For review and never posts. About $15 to $30.</div></div>
+          <ActionButton action={makeTestAutovid} args={[]} disabled={!tok || !gemini} title={!tok ? 'Add the GitHub key on the Generate page first' : !gemini ? 'Save the Gemini key first' : undefined}
+            confirm="Make one test autovid now? It uses Veo (an estimated $15 to $30) and is not posted.">Make a test autovid</ActionButton>
+        </div>
+        {tests.length > 0 && tests.slice(0, 6).map((v) => (
+          <div key={v.id} className="setting-row">
+            <div><div className="strong">{v.title} <span className="chip chip-review">For review</span></div><div className="muted small">{v.id}{v.cost?.usd ? ` · $${Number(v.cost.usd).toFixed(2)}` : ''}{v.createdAt ? ` · made ${new Date(v.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })}` : ''}</div></div>
+            <Link className="btn btn-default" href={`/watch?v=${v.id}`}>Watch</Link>
+          </div>
+        ))}
+        {mode === 'autovid' && queuedStickman > 0 && <p className="hint">{queuedStickman} stickman video{queuedStickman === 1 ? ' is' : 's are'} still queued and will post in their slots. New autovids fill the empty slots.</p>}
       </section>
 
       <section className="card stack">
@@ -148,7 +175,7 @@ export default async function Factory() {
           <div className="card-head"><h2>Made by the robot</h2><span className="chip">{made.length}</span></div>
           {made.slice(0, 18).map((v) => (
             <div key={v.id} className="setting-row">
-              <div><div className="strong">{v.title}</div><div className="muted small">{v.arcTag} · part {v.part} · {v.id} · posts {new Date(v.slotAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' })} {time(v.slotAt)}</div></div>
+              <div><div className="strong">{v.title}{v.format === 'autovid' && <> <span className="chip chip-autovid">Autovid</span></>}</div><div className="muted small">{v.format === 'autovid' ? 'Animated auto vid' : `${v.arcTag} · part ${v.part}`} · {v.id} · posts {new Date(v.slotAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' })} {time(v.slotAt)}</div></div>
               <Link className="btn btn-default" href={`/watch?v=${v.id}`}>Watch</Link>
             </div>
           ))}

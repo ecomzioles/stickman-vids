@@ -57,6 +57,7 @@ export async function postNow(vaultId: unknown): Promise<ActionResult> {
     const { data } = await loadAll();
     const v = data.vault.find((d) => d.id === vaultId)?.data as any;
     if (!v || !upcoming(data).some((x) => x.id === vaultId)) throw new ValidationError('That video is not waiting to post');
+    if (v.status === 'review') throw new ValidationError('That is a test video for review. It never posts.');
     if (!v.finalUrl) throw new ValidationError('That video is not uploaded yet, so it cannot post');
     const now = Date.now();
     // the website posts it itself: make it due right now and start the upload in this same click
@@ -86,6 +87,9 @@ export async function cancelRequest(id: unknown, vaultId?: unknown): Promise<Act
 export async function setHold(vaultId: unknown, hold: unknown): Promise<ActionResult> {
   return run(async () => {
     if (!isId(vaultId) || typeof hold !== 'boolean') throw new ValidationError('Invalid request');
+    // a test autovid has no slot: holding then releasing it would make it due at once, so it is left alone here
+    const { data } = await loadAll();
+    if ((data.vault.find((d) => d.id === vaultId)?.data as any)?.status === 'review') throw new ValidationError('This is a test video for review. It has no posting slot and never posts.');
     await writeDoc('vault', vaultId, { status: hold ? 'held' : 'scheduled' });
     return hold ? 'On hold. It will not post until you release it.' : 'Released. It posts in its slot.';
   });
@@ -434,5 +438,32 @@ export async function setBannedTheme(theme: unknown, add: unknown): Promise<Acti
     const next = add === true ? [...new Set([...list, t])].slice(0, 40) : list.filter((x) => x.toLowerCase() !== t.toLowerCase());
     await writeDoc('settings', 'main', { factory: { ...f, banned: next } });
     return add === true ? `The writer will never use "${t}".` : `"${t}" is allowed again.`;
+  });
+}
+
+/* ------------------------------------------------------------------ content: stickman or Animated auto vids */
+
+export async function setContentMode(mode: unknown): Promise<ActionResult> {
+  return run(async () => {
+    if (mode !== 'stickman' && mode !== 'autovid') throw new ValidationError('Pick Stickman or Animated auto vids');
+    const { data } = await loadAll();
+    const f = (data.settings.find((d) => d.id === 'main')?.data as any)?.factory ?? {};
+    await writeDoc('settings', 'main', { factory: { ...f, contentMode: mode } });
+    return mode === 'autovid'
+      ? 'Content set to Animated auto vids. From tonight the robot makes autovids instead of stickman stories. Stickman videos already queued still post unless you cancel them.'
+      : 'Content set to Stickman. The robot makes stickman horror stories as before.';
+  });
+}
+
+export async function makeTestAutovid(): Promise<ActionResult> {
+  return run(async () => {
+    const { githubToken, startGenerate } = await import('@/lib/github');
+    const token = await githubToken();
+    if (!token) throw new ValidationError('Add your GitHub key on the Generate page first.');
+    const { callRpc } = await import('@/lib/db');
+    const hasGemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }).catch(() => false);
+    if (!hasGemini) throw new ValidationError('Save your Gemini key on this page first.');
+    await startGenerate(token, { autovid_test: 'yes' }).catch((e) => { throw new ValidationError((e as Error).message); });
+    return 'Started. One test autovid is made on GitHub (roughly 30 to 60 minutes, about $15 to $30 of Veo). It appears on the Watch page marked For review and never posts.';
   });
 }

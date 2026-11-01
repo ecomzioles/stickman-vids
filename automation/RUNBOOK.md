@@ -337,3 +337,50 @@ repo: "stickman-vids", ref: "claude/friendly-franklin-x3rojl", sha: "<pushed com
   Spam/abuse/self-promo are never answered; sensitive comments go to Needs me. Status: `health/engage`.
 - Claude's slot run and YouTube morning run are DISABLED (the website posts). The hourly check may still run: it must not post or
   reply when `autopost.enabled` is true; it only reports problems from health/website, health/engage and health/factory.
+
+## Animated auto vids
+A second format, behind the switch `settings/main.factory.contentMode`: `"stickman"` (the default; also used when the field is
+missing or unknown) or `"autovid"`. While it is `"stickman"` the factory, the workflow and the website behave exactly as before.
+Style and episode format: `reference/animated-auto/CONTRACT.md` and `ref01/BREAKDOWN.md`.
+- **Pieces.** Engine: `python3 automation/autovid/make.py --id av-NNN [--direction "..."]` (Gemini writes `studio/autovids/<id>/episode.json`,
+  Gemini images + Veo 3 make `refs/` and `clips/`; needs `GEMINI_API_KEY`). Compositor: `cd studio && npx tsx scripts/autovid-render.ts
+  autovids/<id> --out autovids/<id>/out/<id>.mp4`. `automation/factory/run.py` only drives these two commands, then re-encodes the
+  mp4 to `studio/out/<id>/post.mp4` (under ~15 MB) + `poster.jpg` and uses the same `upload()` and vault write as the stickman videos.
+- **Nightly run with `contentMode: "autovid"`.** One standalone video per free slot (no two-parters, no polls), up to `perDay`, inside the
+  storage guard and the free-minutes budget (about 45 Actions minutes per autovid). Ids `av-NNN` continue from the highest in the vault.
+  Vault docs: `format: "autovid"`, `title`, `hook`, `cost: {usd, veoSeconds}`, `factory: true`, `factoryMeta.kind: "autovid"`, caption and
+  youtubeMeta built from the hook. A dashboard Generate request in this mode makes one autovid from the idea (as `--direction`) and posts it at once,
+  like a stickman Part 1. Optional settings: `factory.autovidDirection` (standing direction), `factory.autovidHandle` (passed as `AUTOVID_HANDLE`).
+- **Cost.** Veo is paid: an estimated **$15–30 per video** on the Gemini key's Google account. `factory.autovidMaxUsd` (default **25**) caps
+  each run; run.py hands the engine what is left of the cap (env `AUTOVID_MAX_USD`, plus `--max-usd` if `make.py --help` lists it) and does
+  not start another video once less than $15 is left, so by default one autovid a night. Spend is read from `episode.json` `cost.usd`.
+- **Test autovid (review only).** Dashboard → Daily videos → Content → *Make a test autovid* (dispatches `factory.yml` with
+  `autovid_test=yes`), or Actions → Daily videos → Run workflow with `autovid_test` = `yes`, or locally
+  `FACTORY_AUTOVID_TEST=1 GEMINI_API_KEY=... python3 automation/factory/run.py --autovid-test`. It works whatever the switch says.
+  It makes ONE autovid, uploads it and writes `vault/av-NNN` with `status: "review"`, `hold: true`, `test: true` and **no slotAt**, so neither
+  the website poster (posts only `scheduled`), the YouTube uploader (only `scheduled`/`published`) nor the check run touches it; the
+  dashboard's Post now / Hold buttons refuse it. It plays on the Watch page (Coming up, tagged Autovid · For review). The mp4 and
+  episode.json are also attached to the run as the artifact **`autovid-test`** (kept 14 days; when the gateway is unreachable that is the only copy).
+- **Dispatch branch.** The website dispatches `factory.yml` on `web/lib/github.ts` `BRANCH`. The `autovid_test` input must exist in the
+  workflow on that branch, otherwise GitHub answers 422 "Unexpected inputs".
+
+### Cutover (stickman → autovid)
+a. **Make test autovids** (above) until one is good. Watch them on the Watch page or download the `autovid-test` artifact.
+b. **The owner approves** one. Until then nothing changes: stickman keeps posting.
+c. **Flip the switch:** dashboard → Daily videos → Content → *Animated auto vids* (writes `factory.contentMode = "autovid"`; or
+   `select night.put('settings','main', '{"factory": {...the current factory object..., "contentMode": "autovid"}}'::jsonb, true);` — send the
+   whole factory object, the merge is shallow). From the next nightly run no new stickman stories are written; autovids fill the free slots.
+   Stickman videos already in the vault keep posting in their slots until (d).
+d. **Cancel the remaining queued stickman uploads** (only after (c), and only when the owner asks):
+   1. List them: `select id, data->>'title', data->>'slotAt', data->'platforms'->'youtube'->>'id' as yt from night.docs where collection='vault'
+      and data->>'status'='scheduled' and coalesce(data->>'format','') <> 'autovid' order by data->>'slotAt';`
+   2. Hold them all so the website never posts them (Instagram, TikTok, the YouTube upload and the YouTube go-public step all skip
+      `hold: true`/non-scheduled items): `select night.put('vault', id, '{"status":"held","hold":true,"heldFor":"autovid cutover"}'::jsonb, true)
+      from night.docs where collection='vault' and data->>'status'='scheduled' and coalesce(data->>'format','') <> 'autovid';`
+      (The dashboard's Hold button on each Upcoming video does the status part one by one, but it does not set `hold: true`, so a video
+      already uploaded to YouTube would still be made public at its slot; use the SQL.)
+   3. Videos that already have a YouTube id (`yt` in step 1) are scheduled on YouTube itself and YouTube publishes them at `publishAt`
+      regardless of the vault: in YouTube Studio → Content, set each of those to Private (removes the schedule) or delete it.
+   4. Undo for any one video: `select night.put('vault','<id>', '{"status":"scheduled","hold":false}'::jsonb, true);` (re-schedule it on YouTube if step 3 made it private).
+   5. Optional, later: free storage by deleting their files through the gateway `delete` action (paths `hf-u9Kq4mZ2vT7xR3pL/<id>/post.mp4`).
+   Never delete vault docs; held items keep their history.

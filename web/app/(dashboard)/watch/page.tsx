@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Player } from '@/components/Client';
-import { StatusChip, Thumb } from '@/components/Cards';
+import { FormatChip, StatusChip, Thumb } from '@/components/Cards';
 import { loadAll } from '@/lib/db';
 import { duration, episodeLabel, fmt, posted, upcoming, videoViews, type Video } from '@/lib/model';
 import { when } from '@/lib/time';
@@ -35,7 +35,7 @@ export default async function Watch({ searchParams }: { searchParams: Promise<{ 
             <div className="watch-info">
               <div className="eyebrow">{episodeLabel(current)}</div>
               <h2 className="title">{current.title}</h2>
-              <p className="muted">{tab === 'posted' ? `${fmt(videoViews(current))} views · posted ${when(current.postedAt, now)}` : current.slotAt ? `Posts ${when(current.slotAt, now)}` : 'Not scheduled'}{current.runtimeSec ? ` · ${duration(current.runtimeSec)}` : ''}</p>
+              <p className="muted">{tab === 'posted' ? `${fmt(videoViews(current))} views · posted ${when(current.postedAt, now)}` : current.slotAt ? `Posts ${when(current.slotAt, now)}` : current.status === 'review' ? 'Test video for review: it never posts on its own' : 'Not scheduled'}{current.runtimeSec ? ` · ${duration(current.runtimeSec)}` : ''}</p>
               {current.synopsis && <p className="watch-synopsis">{current.synopsis}</p>}
               <div className="actions">
                 {prev && <Link className="btn btn-default" href={href(prev)}>← Previous</Link>}
@@ -53,7 +53,7 @@ export default async function Watch({ searchParams }: { searchParams: Promise<{ 
                     <span className="pl-num tabular">{i + 1}</span>
                     <Thumb v={v} />
                     <span className="pl-text">
-                      <span className="pl-title">{v.title}</span>
+                      <span className="pl-title">{v.title} <FormatChip v={v} /></span>
                       <span className="pl-meta">{tab === 'posted' ? `${fmt(videoViews(v))} views` : v.slotAt ? when(v.slotAt, now) : 'No slot'}{v.runtimeSec ? ` · ${duration(v.runtimeSec)}` : ''}</span>
                       {tab === 'upcoming' && v.status !== 'scheduled' && <StatusChip status={v.status} />}
                     </span>

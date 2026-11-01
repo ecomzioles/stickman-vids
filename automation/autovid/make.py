@@ -20,7 +20,13 @@ import veo  # noqa: E402
 
 
 def load_config():
-    with open(os.path.join(HERE, 'config.json')) as f: return json.load(f)
+    with open(os.path.join(HERE, 'config.json')) as f: cfg = json.load(f)
+    # the factory can override the handle and the per-video cost cap from the dashboard settings
+    if os.environ.get('AUTOVID_HANDLE', '').strip(): cfg['handle'] = os.environ['AUTOVID_HANDLE'].strip()
+    try:
+        if os.environ.get('AUTOVID_MAX_USD'): cfg['maxUsdPerVideo'] = min(float(cfg.get('maxUsdPerVideo', 25)), float(os.environ['AUTOVID_MAX_USD']))
+    except ValueError: pass
+    return cfg
 
 
 def out_dir(ep_id):

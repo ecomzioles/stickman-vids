@@ -35,6 +35,10 @@ on:
         description: 'Big batch: split it over this many machines at once (1-10; each makes about 10 videos)'
         required: false
         default: ''
+      autovid_test:
+        description: 'Animated auto vids: type yes to make ONE test autovid for review (never scheduled or posted; artifact autovid-test)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -42,8 +46,8 @@ permissions:
   id-token: write
 
 concurrency:
-  # nightly runs queue one after another; a Generate request starts straight away in its own lane
-  group: ${{ github.event.inputs.prompt != '' && format('generate-{0}', github.run_id) || 'factory' }}
+  # nightly runs queue one after another; a Generate request or a test autovid starts straight away in its own lane
+  group: ${{ (github.event.inputs.prompt != '' || github.event.inputs.autovid_test == 'yes') && format('generate-{0}', github.run_id) || 'factory' }}
   cancel-in-progress: false
 
 jobs:
@@ -102,6 +106,8 @@ jobs:
       - name: Install
         run: |
           pip install -q -r automation/factory/requirements.txt
+          # the Animated auto vids engine's own Python packages (only once that engine ships a requirements file)
+          if [ -f automation/autovid/requirements.txt ]; then pip install -q -r automation/autovid/requirements.txt; fi
           cd studio && npm ci --no-audit --no-fund
 
       - name: Make videos
@@ -115,12 +121,30 @@ jobs:
           FACTORY_REQUEST: ${{ github.event.inputs.request }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.plan.outputs.n }}
+          IN_AUTOVID_TEST: ${{ github.event.inputs.autovid_test }}
         run: |
           ARGS=""
           if [[ "$IN_COUNT" =~ ^[0-9]{1,3}$ ]]; then ARGS="--count=$IN_COUNT --force"; fi
           if [ -n "$FACTORY_PROMPT" ]; then ARGS="--force"; fi
           if [[ "$IN_TEST" =~ ^[a-z0-9-]{3,20}$ ]]; then ARGS="--test=$IN_TEST"; fi
+          # a test autovid: one video for review, never scheduled (the GEMINI key comes from the gateway config)
+          if [ "$IN_AUTOVID_TEST" = "yes" ]; then
+            if [ "$SHARD" != "0" ]; then echo "autovid test runs on machine 0 only"; exit 0; fi
+            export FACTORY_AUTOVID_TEST=1; ARGS="--autovid-test"
+          fi
           python3 -u automation/factory/run.py $ARGS
+
+      - name: Keep the test autovid
+        if: always() && github.event.inputs.autovid_test == 'yes' && matrix.shard == 0
+        uses: actions/upload-artifact@v4
+        with:
+          name: autovid-test
+          path: |
+            studio/out/autovid-test/*.mp4
+            studio/out/autovid-test/*.json
+            studio/out/av-*.log
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Keep the logs
         if: always()
@@ -133,5 +157,7 @@ jobs:
             studio/out/v3-*/post.mp4
             studio/out/v3-*/contact.png
             studio/episodes/hf-*.json
+            studio/out/av-*.log
+            studio/autovids/av-*/episode.json
           retention-days: 7
           if-no-files-found: ignore

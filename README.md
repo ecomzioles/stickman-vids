@@ -151,6 +151,27 @@ The dashboard as a real Mac app: its own window and Dock icon, dark title bar, r
 
 <br>
 
+## 🎞️ Animated auto vids (new format, off until approved)
+
+A second format is wired in but **switched off**: 30–45 second Pixar-style 3D shorts with character dialogue, one-word
+captions and fast cuts (style study: [`reference/animated-auto/`](reference/animated-auto)). Gemini writes each episode,
+Gemini images + Veo 3 make the shots ([`automation/autovid/`](automation/autovid)) and Remotion assembles them
+([`studio/scripts/autovid-render.ts`](studio/scripts/autovid-render.ts)). Each one is a standalone video in its own posting slot
+(no two-parters), id `av-001`, `av-002`, ….
+
+- **The switch:** dashboard → Daily videos → **Content**: *Stickman* (default) or *Animated auto vids*. It is stored as
+  `settings/main.factory.contentMode`. While it says Stickman nothing about the stickman channel changes.
+- **Cost:** unlike the stickman videos this is not free. Veo is about **$15–30 per video (estimate)**, paid on the Gemini key's
+  Google account. Each nightly run is capped at `factory.autovidMaxUsd` (default **$25**), so by default a run makes one video.
+- **Test first:** *Make a test autovid* on the same card (or Actions → Daily videos → Run workflow with `autovid_test` = `yes`)
+  makes one video, puts it on the Watch page marked **For review** and attaches it to the run as the `autovid-test` artifact.
+  It is never scheduled or posted.
+- **Cutover:** (a) make test autovids, (b) the owner approves one, (c) set Content to Animated auto vids, which stops new
+  stickman videos from the next run, (d) cancel the stickman videos still queued. The exact steps are in
+  [`automation/RUNBOOK.md`](automation/RUNBOOK.md#animated-auto-vids).
+
+<br>
+
 ## 💸 What it costs
 
 | Part | Tool | Price |
@@ -162,6 +183,7 @@ The dashboard as a real Mac app: its own window and Dock icon, dark title bar, r
 | Database, video storage | Supabase free plan (~6 MB per video, deleted once posted) | **Free** |
 
 No paid text-to-speech anywhere. (The very first test episodes tried a paid voice; everything since is Kokoro.)
+The one paid exception is the Animated auto vids format above (Veo, an estimated $15–30 per video). It stays off until the owner switches it on.
 
 <br>
 

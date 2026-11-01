@@ -5,7 +5,7 @@ import scripts from '@/lib/scripts.json';
 import { StatusChip } from '@/components/Cards';
 import { cancelRequest, moveVideo, postNow, requestRewrite, setHold } from '@/app/actions';
 import { loadAll } from '@/lib/db';
-import { duration, episodeLabel, findVideo, nextCheckAt, requestFor, styleLabel, upcoming } from '@/lib/model';
+import { duration, episodeLabel, findVideo, isAutovid, nextCheckAt, requestFor, styleLabel, upcoming } from '@/lib/model';
 import { dateTime, time } from '@/lib/time';
 
 export default async function UpcomingVideo({ params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +33,12 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
             <div><dt>Look</dt><dd>{styleLabel(v.style)}</dd></div>
             <div><dt>YouTube</dt><dd>{v.platforms.youtube?.id ? <a href={v.platforms.youtube.url} target="_blank" rel="noreferrer">Uploaded, goes public at the slot</a> : 'Uploads in the 08:00 morning run'}</dd></div>
           </dl>
+          {v.status === 'review' ? (
+            <div className="actions">
+              {v.finalUrl && <a className="btn btn-quiet" href={v.finalUrl} target="_blank" rel="noreferrer" download>Download video</a>}
+              <Link className="btn btn-default" href="/factory">Content settings</Link>
+            </div>
+          ) : (
           <div className="actions">
             {req
               ? <ActionButton action={cancelRequest} args={[req.id, id]} tone="default">Cancel post now</ActionButton>
@@ -44,13 +50,14 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
             <ActionButton action={moveVideo} args={[id, 1]} disabled={i < 0 || i >= list.length - 1} title="Swap with the video after it">Move later</ActionButton>
             {v.finalUrl && <a className="btn btn-quiet" href={v.finalUrl} target="_blank" rel="noreferrer" download>Download video</a>}
           </div>
-          <p className="hint">Post now sends it to Instagram at the next hourly check, and to YouTube too when YouTube&apos;s daily upload limit allows. Hold stops it posting until you release it.</p>
+          )}
+          {v.status === 'review' ? <p className="hint">A test animated auto vid. It has no slot and is never posted. If you like it, switch Content to Animated auto vids on the Daily videos page.</p> : <p className="hint">Post now sends it to Instagram at the next hourly check, and to YouTube too when YouTube&apos;s daily upload limit allows. Hold stops it posting until you release it.</p>}
           {v.synopsis && <section><h2 className="h2">Story</h2><p>{v.synopsis}</p></section>}
           {v.rules.length > 0 && <section><h2 className="h2">Rules</h2><ol className="rules">{v.rules.map((r) => <li key={r.n}>{r.text}</li>)}</ol></section>}
           {v.teaser && <section><h2 className="h2">Ends with</h2><p className="muted">&ldquo;{v.teaser}&rdquo;</p></section>}
         </div>
       </div>
-      <section className="card stack">
+      {!isAutovid(v) && <section className="card stack">
         <div className="card-head"><h2>Script</h2><span className="muted">{script ? `${script.lines.length} shots` : ''}</span></div>
         {script ? (
           <ol className="script">
@@ -63,7 +70,7 @@ export default async function UpcomingVideo({ params }: { params: Promise<{ id: 
         ) : <p className="muted">The script appears here once the episode is written.</p>}
         <p className="hint">Orange lines set a rule, green lines pay one off. Not happy with it? Ask for a rewrite and the next check rewrites, re-voices and re-renders it before its slot.</p>
         <RewriteForm vaultId={id} action={requestRewrite} />
-      </section>
+      </section>}
     </div>
   );
 }

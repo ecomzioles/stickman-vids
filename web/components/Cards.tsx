@@ -9,8 +9,13 @@ export function Thumb({ v }: { v: Video }) {
 }
 
 export function StatusChip({ status }: { status: string }) {
-  const label: Record<string, string> = { scheduled: 'Scheduled', held: 'On hold', posted: 'Posted', published: 'Posted', posting: 'Posting', draft: 'Draft', failed: 'Failed', rendering: 'Rendering', needs_voice: 'Needs voice' };
+  const label: Record<string, string> = { scheduled: 'Scheduled', held: 'On hold', posted: 'Posted', published: 'Posted', posting: 'Posting', draft: 'Draft', failed: 'Failed', rendering: 'Rendering', needs_voice: 'Needs voice', review: 'For review' };
   return <span className={`chip chip-${status}`}>{label[status] ?? status}</span>;
+}
+
+/** a small tag for videos that are not stickman horror (today: Animated auto vids) */
+export function FormatChip({ v }: { v: Pick<Video, 'format'> }) {
+  return v.format === 'autovid' ? <span className="chip chip-autovid" title="Animated auto vid">Autovid</span> : null;
 }
 
 export function VideoRow({ v, now, href, queued }: { v: Video; now: number; href: string; queued?: boolean }) {
@@ -19,7 +24,7 @@ export function VideoRow({ v, now, href, queued }: { v: Video; now: number; href
     <Link href={href} className="row-link">
       <Thumb v={v} />
       <div className="row-main">
-        <div className="row-title">{v.title}</div>
+        <div className="row-title">{v.title} <FormatChip v={v} /></div>
         <div className="row-meta">{[episodeLabel(v), duration(v.runtimeSec)].filter(Boolean).join(' · ')}</div>
       </div>
       <div className="row-side">

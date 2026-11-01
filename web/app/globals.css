@@ -230,6 +230,8 @@ h2, .h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transf
 .cal-title { font-weight: 500; line-height: 1.35; }
 .chip-rendering { color: #9DB8E8; border-color: rgba(110, 155, 216, 0.45); }
 .chip-needs_voice { color: #E8C57E; border-color: rgba(217, 164, 65, 0.4); }
+.chip-review { color: #C7A6F0; border-color: rgba(160, 120, 220, 0.45); }
+.chip-autovid { color: #8FD0E0; border-color: rgba(90, 180, 205, 0.45); }
 @media (max-width: 860px) { .ap-grid { grid-template-columns: 1fr 1fr; } }
 
 /* generate, studio, insights */

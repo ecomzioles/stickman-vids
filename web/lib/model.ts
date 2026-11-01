@@ -27,6 +27,8 @@ export interface Video {
   slotAt?: number;
   postedAt?: number;
   status: string;
+  /** "autovid" for Animated auto vids; stickman horror episodes leave it unset or "horror" */
+  format?: string;
   rules: { n: number; text: string }[];
   teaser?: string;
   platforms: Partial<Record<PlatformKey, PlatformLink>>;
@@ -82,6 +84,7 @@ function toVideo(id: string, d: any, kind: 'vault' | 'post'): Video {
     slotAt: num(d?.slotAt) ?? undefined,
     postedAt: num(d?.publishedAt ?? d?.postedAt) ?? undefined,
     status: kind === 'post' ? 'posted' : d?.status ?? 'draft',
+    format: typeof d?.format === 'string' ? d.format : undefined,
     rules: Array.isArray(d?.rules) ? d.rules.map((r: any, i: number) => (typeof r === 'string' ? { n: i + 1, text: r } : { n: r.n ?? i + 1, text: r.text ?? '' })) : [],
     teaser: d?.teaser,
     platforms: { instagram: pl.instagram ? link(pl.instagram) : undefined, youtube: pl.youtube ? link(pl.youtube) : undefined },
@@ -159,7 +162,11 @@ export function autopilot(c: Collections): Autopilot {
 export const styleLabel = (s?: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 export const fmt = (n: number) => n.toLocaleString('en-GB');
 export function duration(sec?: number) { if (!sec) return ''; const m = Math.floor(sec / 60), s = Math.round(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
-export function episodeLabel(v: Video) { return [v.arc, v.night ? `Night ${v.night}` : null, v.part && v.arc ? `Part ${v.part}` : null].filter(Boolean).join(' · '); }
+export const isAutovid = (v: Pick<Video, 'format'>) => v.format === 'autovid';
+export function episodeLabel(v: Video) {
+  if (isAutovid(v)) return ['Animated auto vid', v.id, v.status === 'review' ? 'Test, not scheduled' : null].filter(Boolean).join(' · ');
+  return [v.arc, v.night ? `Night ${v.night}` : null, v.part && v.arc ? `Part ${v.part}` : null].filter(Boolean).join(' · ');
+}
 
 /* ---------------------------------------------------------------- studio health, guard, insights, generate */
 
