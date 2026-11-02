@@ -626,6 +626,10 @@ def make_autovid(aid, key, max_usd, direction='', handle=''):
     say(f'autovid {aid}: compositor')
     rel = f'autovids/{aid}/out/{aid}.mp4'
     rc, o = run(['npx', 'tsx', 'scripts/autovid-render.ts', f'autovids/{aid}', '--out', rel], 3600)
+    if rc != 0:   # the headless browser sometimes times out while starting; one retry clears it
+        say(f'autovid {aid}: render failed once ({useful_tail(o, 200)}); retrying with 2 threads')
+        time.sleep(20)
+        rc, o = run(['npx', 'tsx', 'scripts/autovid-render.ts', f'autovids/{aid}', '--out', rel, '--concurrency', '2'], 3600)
     open(os.path.join(STUDIO, 'out', f'{aid}.render.log'), 'w').write(o)
     mp4 = os.path.join(STUDIO, rel)
     if rc != 0 or not os.path.exists(mp4): raise RuntimeError(f'render failed (exit {rc}): {o[-300:]}', ep)
