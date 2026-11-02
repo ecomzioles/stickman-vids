@@ -100,7 +100,7 @@ export default async function Factory() {
 
       <section className="card stack">
         <div className="card-head"><h2>Weekly batch</h2><span className={`chip ${wkOn ? 'chip-scheduled' : 'chip-held'}`}>{wkOn ? `On · ${wkCount} a week` : 'Off'}</span></div>
-        <p className="muted small">Every Sunday morning six GitHub machines make a big batch of stickman videos at once and fill the next empty slots, up to 30 days ahead. The files are kept on GitHub (no storage limit); a small job every 4 hours moves each video due in the next 3 days into the posting storage, which is cleared again once it is posted.</p>
+        <p className="muted small">Every Sunday morning six GitHub machines make a big batch of stickman videos at once and fill the next empty slots, up to 30 days ahead. The files are kept on GitHub (no storage limit); a small job twice a day moves each video due in the next 3 days into the posting storage, which is cleared again once it is posted.</p>
         <div className="slots">
           {wkOn
             ? <ActionButton action={setWeekly} args={[false, wkCount]} tone="danger" confirm="Stop the weekly batch?">Turn off</ActionButton>
