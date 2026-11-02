@@ -16,7 +16,8 @@
   "textModel": "",
   "imageProviders": [
     "pollinations",
-    "gemini"
+    "gemini",
+    "local"
   ],
   "pollinationsGapSec": 15,
   "kokoroSpeed": 1.0

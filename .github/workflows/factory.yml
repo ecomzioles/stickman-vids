@@ -103,13 +103,20 @@ jobs:
           path: .tts
           key: kokoro-v1.0
 
+      - name: Image model cache
+        # SD-Turbo for the free autovid fallback (automation/autovid/local_sd.py); downloads once, then comes from the cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: sd-turbo-v1
+
       - name: Install
         run: |
           # kokoro-onnx + soundfile + numpy: the stickman narrator AND the free autovid voices (automation/autovid/voices.py);
           # both use KOKORO_DIR (.tts, cached above) for the model files
           pip install -q -r automation/factory/requirements.txt
           # the Animated auto vids engine's own Python packages (only once that engine ships a requirements file)
-          if [ -f automation/autovid/requirements.txt ]; then pip install -q -r automation/autovid/requirements.txt; fi
+          if [ -f automation/autovid/requirements.txt ]; then pip install -q -r automation/autovid/requirements.txt || echo "::warning::local image model not installed; autovid falls back to online images only"; fi
           cd studio && npm ci --no-audit --no-fund
 
       - name: Make videos

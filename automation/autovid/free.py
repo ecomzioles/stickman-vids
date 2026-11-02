@@ -21,7 +21,7 @@ MAX_PROMPT = 1500
 POLL_TIMEOUT = 120
 POLL_RETRIES = 3
 POLL_GAP = 2.0
-DEFAULT_PROVIDERS = ['pollinations', 'gemini']
+DEFAULT_PROVIDERS = ['pollinations', 'gemini', 'local']
 
 
 class ProviderDead(Exception):
@@ -125,18 +125,21 @@ class FreeGen:
     def __init__(self, ep, root, cfg=None, key='', sleep=time.sleep, normalize=to_png_1080x1920):
         self.ep, self.root, self.cfg, self.key = ep, root, cfg or {}, (key or '').strip()
         self.sleep, self.normalize = sleep, normalize
-        self.providers = [p for p in (self.cfg.get('imageProviders') or DEFAULT_PROVIDERS) if p in ('pollinations', 'gemini')]
+        self.providers = [p for p in (self.cfg.get('imageProviders') or DEFAULT_PROVIDERS) if p in ('pollinations', 'gemini', 'local')]
         self.gap = float(self.cfg.get('pollinationsGapSec', POLL_GAP))
         self.dead = set()
+        self.fails = {}          # consecutive failures per provider; 3 in a row switches it off for the run
         if not self.key: self.dead.add('gemini')
         self.poll_calls = 0
         self._gem = None
-        self.stats = {'pollinations': 0, 'gemini': 0}
+        self.stats = {'pollinations': 0, 'gemini': 0, 'local': 0}
 
     # ---------- pollinations
     def pollinations(self, prompt, seed):
         """GET the image; 3 retries with backoff on 429 / 5xx / timeouts / network errors, 2 s between calls."""
+        pkey = os.environ.get('POLLINATIONS_KEY', '').strip()
         url = pollinations_url(prompt, seed)
+        if pkey: url = url.replace(POLL, 'https://gen.pollinations.ai/image/') + '&key=' + urllib.parse.quote(pkey)
         last = None
         for i in range(POLL_RETRIES + 1):
             if self.poll_calls: self.sleep(self.gap)          # polite gap between calls (sequential)
@@ -191,14 +194,24 @@ class FreeGen:
         for p in self.providers:
             if p in self.dead: continue
             try:
-                data = self.pollinations(prompt, seed) if p == 'pollinations' else self.gemini(prompt, refs)
+                if p == 'pollinations': data = self.pollinations(prompt, seed)
+                elif p == 'gemini': data = self.gemini(prompt, refs)
+                else:
+                    import local_sd
+                    if not local_sd.available(): raise ProviderDead('local: torch/diffusers not installed')
+                    data = local_sd.generate(prompt, seed)
             except ProviderDead as e:
                 say(f'  {p} switched off for this run: {str(e)[:160]}')
                 self.dead.add(p); errors.append(f'{p}: {str(e)[:160]}'); continue
             except Exception as e:
                 say(f'  {p} failed for {os.path.basename(path)}: {str(e)[:160]}')
-                errors.append(f'{p}: {str(e)[:160]}'); continue
-            if p == 'pollinations' and self.normalize: data = self.normalize(data)
+                errors.append(f'{p}: {str(e)[:160]}')
+                self.fails[p] = self.fails.get(p, 0) + 1
+                if self.fails[p] >= 3 and p != 'local':
+                    say(f'  {p} failed 3 images in a row; switched off for this run'); self.dead.add(p)
+                continue
+            self.fails[p] = 0
+            if p in ('pollinations', 'local') and self.normalize: data = self.normalize(data)
             veo.save(path, data)
             self.stats[p] += 1
             return p

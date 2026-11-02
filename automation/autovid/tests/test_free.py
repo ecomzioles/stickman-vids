@@ -177,7 +177,7 @@ class ProviderTests(Base):
         self.assertEqual(len(parts), 4)                               # prompt + Brent + Kai + showroom
         self.assertEqual(self.ep['shots'][1]['still'], 'stills/shot-02.png')
         with open(os.path.join(self.dir, 'stills', 'shot-02.png'), 'rb') as f: self.assertEqual(f.read(), PNG)
-        self.assertEqual(g.stats, {'pollinations': 0, 'gemini': 1})
+        self.assertEqual(g.stats, {'pollinations': 0, 'gemini': 1, 'local': 0})
 
     def test_gemini_switched_off_after_429(self):
         net = FakeNet(poll_always=http_error(404), gem=[http_error(429, 'RESOURCE_EXHAUSTED')])
@@ -338,7 +338,7 @@ class MakeTests(unittest.TestCase):
     def test_config_defaults_free(self):
         cfg = make.load_config()
         self.assertEqual(cfg['backend'], 'free'); self.assertIs(cfg['watermark'], False)
-        self.assertEqual(cfg['imageProviders'], ['pollinations', 'gemini'])
+        self.assertEqual(cfg['imageProviders'], ['pollinations', 'gemini', 'local'])
         self.assertIn(cfg['hero']['kokoroVoice'], voices.KOKORO_VOICES)
         self.assertEqual(make.pick_backend(None, cfg), 'free')
         self.assertEqual(make.pick_backend('veo', cfg), 'veo')
@@ -401,3 +401,34 @@ class MakeTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FallbackTests(Base):
+    def test_dead_provider_switched_off_after_three_failures_and_local_used(self):
+        import local_sd
+        g = self.gen({'imageProviders': ['pollinations', 'local']})
+        g.pollinations = lambda prompt, seed: (_ for _ in ()).throw(RuntimeError('pollinations HTTP 402'))
+        with mock.patch.object(local_sd, 'available', return_value=True), \
+             mock.patch.object(local_sd, 'generate', return_value=PNG):
+            for i in range(5):
+                self.assertEqual(g.image(os.path.join(self.dir, f'x{i}.png'), 'p', 1), 'local')
+        self.assertIn('pollinations', g.dead)
+        self.assertEqual(g.stats['local'], 5)
+
+    def test_keyed_pollinations_uses_new_endpoint(self):
+        g = self.gen({'imageProviders': ['pollinations']})
+        seen = []
+        def fake(req, timeout=0):
+            seen.append(req.full_url)
+            return io.BytesIO(PNG)
+        with mock.patch.dict(os.environ, {'POLLINATIONS_KEY': 'pk_test'}), mock.patch('urllib.request.urlopen', fake):
+            g.pollinations('a cat', 7)
+        self.assertTrue(seen[0].startswith('https://gen.pollinations.ai/image/'))
+        self.assertIn('key=pk_test', seen[0])
+
+    def test_local_missing_counts_as_dead(self):
+        import local_sd
+        g = self.gen({'imageProviders': ['local']})
+        with mock.patch.object(local_sd, 'available', return_value=False):
+            with self.assertRaises(RuntimeError): g.image(os.path.join(self.dir, 'y.png'), 'p', 1)
+        self.assertIn('local', g.dead)
