@@ -397,7 +397,7 @@ d. **Cancel the remaining queued stickman uploads** (only after (c), and only wh
 - **Stager:** the repo is private, so the website cannot hand release files to Instagram. `factory.yml` runs `run.py --stage` twice a
   day (cron `23 5,17 * * *`): each scheduled video due within 3 days is downloaded from the release, uploaded to the Supabase bucket,
   its vault doc is pointed at the bucket copy, and the release copy is deleted. The website then posts and deletes it as before.
-- **Weekly batch:** cron `37 4 * * 0` (Sunday 04:37 UTC) runs `run.py --weekly` on 6 machines. It reads `settings/main.factory.weekly`
+- **Weekly batch:** cron `37 8 * * 0` (Sunday 08:37 UTC, after the free Gemini allowance resets) runs `run.py --weekly` on 6 machines. It reads `settings/main.factory.weekly`
   `{enabled, count}` (dashboard → Daily videos → Weekly batch; default on, 60) and makes that many stickman videos into free slots up
   to 30 days ahead. It is capped by the month's free GitHub minutes (3,000 for a private repo, about 31 min a video); a capped batch
   logs a warning and makes what fits.

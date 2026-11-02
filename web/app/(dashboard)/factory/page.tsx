@@ -62,7 +62,7 @@ export default async function Factory() {
   const wk = fac.weekly ?? {};
   const wkOn = wk.enabled !== false;
   const wkCount = Number(wk.count ?? 60);
-  const nextSunday = (() => { const d = new Date(now); const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 4, 37); let x = t + ((7 - d.getUTCDay()) % 7) * DAY; if (x <= now) x += 7 * DAY; return x; })();
+  const nextSunday = (() => { const d = new Date(now); const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 37); let x = t + ((7 - d.getUTCDay()) % 7) * DAY; if (x <= now) x += 7 * DAY; return x; })();
   const weeksLeft = Math.max(1, (daysInMonth - dayOfMonth + 1) / 7);
   const wkFits = usage ? Math.max(0, Math.floor((FREE_MIN - 150 - usage.used) / weeksLeft / perVideo)) : null;
   const wkWill = wkFits === null ? wkCount : Math.min(wkCount, wkFits - (wkFits % 2));
@@ -76,7 +76,7 @@ export default async function Factory() {
 
       <section className="card stack">
         <div className="card-head"><h2>Robot writer</h2><span className={`chip ${gemini && on ? 'chip-scheduled' : 'chip-held'}`}>{!gemini ? 'Needs a Gemini key' : on ? `On · up to ${perDay} a day` : 'Off'}</span></div>
-        <p className="muted">Every night at about 2 AM a GitHub server writes new two-part horror stories with Google Gemini, checks that every scene shows what the narrator says, voices them with Kokoro, animates them with sound on every action, tests them, then drops them into the empty slots below. Claude is not involved and it costs nothing.</p>
+        <p className="muted">Every morning at about 9 AM (UK) a GitHub server writes new two-part horror stories with Google Gemini, checks that every scene shows what the narrator says, voices them with Kokoro, animates them with sound on every action, tests them, then drops them into the empty slots below. Claude is not involved and it costs nothing.</p>
         {gemini ? (
           <div className="setting-row"><div className="muted small">Your Gemini key is stored in the database's private vault, never in the browser or the code.</div>
             <ActionButton action={forgetGeminiKey} args={[]} tone="quiet" confirm="Remove the Gemini key? New videos stop being made.">Remove key</ActionButton></div>
