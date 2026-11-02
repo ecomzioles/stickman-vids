@@ -593,6 +593,20 @@ def make_help():
     except Exception: return ''
 
 
+NOISE = re.compile(r'GetPciBusId|discovery\.cc|onnxruntime|DeprecationWarning|^\s*$|^\s*warnings\.warn')
+
+
+def useful_tail(text, n=600):
+    """The end of a tool's output without library noise (onnxruntime's GPU probe lines hid the real error)."""
+    lines = [l for l in text.splitlines() if not NOISE.search(l)]
+    hits = [l for l in lines if re.search(r'error|fail|traceback|exception|refused|denied|http \d{3}', l, re.I)]
+    pick = (hits[-4:] if hits else []) + lines[-4:]
+    seen, out = set(), []
+    for l in pick:
+        if l not in seen: seen.add(l); out.append(l.strip())
+    return ' | '.join(out)[-n:]
+
+
 def make_autovid(aid, key, max_usd, direction='', handle=''):
     """Engine + compositor for one episode. Returns (episode dict, mp4 path)."""
     env = {**os.environ, 'GEMINI_API_KEY': key, 'AUTOVID_MAX_USD': f'{max_usd:.2f}'}
@@ -608,7 +622,7 @@ def make_autovid(aid, key, max_usd, direction='', handle=''):
     ep_path = os.path.join(AUTOVIDS, aid, 'episode.json')
     ep = json.load(open(ep_path)) if os.path.exists(ep_path) else None
     if r.returncode != 0 or not ep:
-        raise RuntimeError(f'engine failed (exit {r.returncode}): {(r.stdout + r.stderr)[-300:]}', ep)
+        raise RuntimeError(f'engine failed (exit {r.returncode}): {useful_tail(r.stdout + chr(10) + r.stderr)}', ep)
     say(f'autovid {aid}: compositor')
     rel = f'autovids/{aid}/out/{aid}.mp4'
     rc, o = run(['npx', 'tsx', 'scripts/autovid-render.ts', f'autovids/{aid}', '--out', rel], 3600)
