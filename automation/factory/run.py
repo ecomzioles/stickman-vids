@@ -156,8 +156,16 @@ def gem_models(key, prefer=None):
         ok.append((-float(m.group(1)), 0 if m.group(2) == 'pro' else 1, 1 if m.group(3) else 0, n))
     ok.sort()
     out = [n for *_, n in ok]
+    # flash-lite models have a much bigger free daily allowance: they are the fallback once the others run out for the day
+    lite = sorted((n for n in names if re.match(r'^gemini-(\d+(?:\.\d+)?)-flash-lite(?:-preview[\w.-]*|-latest|-\d{3})?$', n)),
+                  key=lambda n: (-float(re.match(r'^gemini-(\d+(?:\.\d+)?)', n).group(1)), 'preview' in n))
+    out += [n for n in lite if n not in out]
     if prefer: out = [prefer] + [n for n in out if n != prefer]
     return out or ['gemini-2.5-flash']
+
+
+class QuotaGone(RuntimeError):
+    """Google's free daily allowance is used up for every model: stop writing until it resets (midnight Pacific)."""
 
 
 class Writer:
@@ -194,7 +202,7 @@ class Writer:
                     last = f'{m}: {e}'
                 say('gemini fallback:', last)
                 if getattr(self, 'good', None) == m: self.good = None
-            if all(m in self.dead for m in self.models): break
+            if all(m in self.dead for m in self.models): raise QuotaGone(f'every Gemini model is out of free requests for today ({last})')
             # a per-minute rate limit clears within a minute: wait it out instead of giving up
             time.sleep(65 if limited else 15 * (rnd + 1))
         raise RuntimeError(f'no Gemini model answered ({last})')
@@ -995,7 +1003,9 @@ def main():
         if round_: errors = []; stage('writing', status='running', retry=True)
         # write every story first, so each Part 2 can advertise the next story
         stories = []
+        quota_gone = False
         for i in range(stories_n):
+            if quota_gone: break
             def problems(story, _n=night + 2 * i):
                 try:
                     tmp = build_eps(story, (free[0], free[1], free[2] if len(free) > 2 else free[1] + datetime.timedelta(hours=3), 'what happens next'), 900 + _n % 50)
@@ -1015,8 +1025,15 @@ def main():
                     s['_meta'] = {**meta, 'grade': s['kit'].get('grade'), 'model': model}
                     for k, v in (('seeds', meta['seed']), ('structures', meta['structure']), ('hooks', meta['hook']), ('grades', s['kit'].get('grade'))): recent.setdefault(k, []).append(v)
                     stories.append(s); avoid.append(s['tag']); say(f'story {i + 1}: {s["tag"]} ({model})'); break
+                except QuotaGone as e:
+                    log(f'Gemini free requests used up for today after {len(stories)} stories; making those and stopping ({str(e)[:160]})', 'warn')
+                    quota_gone = True; break
                 except Exception as e:
                     log(f'story {i + 1} attempt {attempt + 1} failed: {e}', 'warn')
+        if not stories and quota_gone:
+            if custom: stage('failed', status='failed', error="Google's free Gemini requests are used up for today; try again after 8 AM UK")
+            else: health(True, [], ['Gemini free requests used up for today; the next run carries on'])
+            return 0
         if not stories:
             if custom and round_ == 0: log('story did not pass the checks; writing it again', 'warn'); continue
             stage('failed', status='failed', error='the story did not pass the checks; try a clearer idea')
