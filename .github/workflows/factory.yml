@@ -41,7 +41,7 @@ on:
         default: ''
 
 permissions:
-  contents: read
+  contents: write   # the factory uploads finished videos to the vault-media release
   actions: read
   id-token: write
 

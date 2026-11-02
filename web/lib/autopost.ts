@@ -24,9 +24,23 @@ const pacificDay = (t: number) => new Date(t).toLocaleDateString('en-CA', { time
 const londonHour = (t: number) => Number(new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }));
 
 async function deleteStorage(url: string): Promise<boolean> {
+  // files on the GitHub 'vault-media' release cost nothing to keep: count them as cleaned up
+  if (isGithubAsset(url)) return true;
   // storage is locked to the factory gateway (anonymous deletes are switched off)
   const m = /\/storage\/v1\/object\/public\/videos\/(.+)$/.exec(url); if (!m) return false;
   try { await factoryCall('delete', { paths: [decodeURIComponent(m[1])] }); return true; } catch { return false; }
+}
+
+const isGithubAsset = (url: string) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\//.test(url);
+
+/** Instagram's fetcher wants the file itself: a GitHub release link answers with a redirect to a short-lived signed
+ *  address, so hand Instagram that address (it fetches the video within seconds of the container call). */
+async function directUrl(url: string): Promise<string> {
+  if (!isGithubAsset(url)) return url;
+  try {
+    const r = await fetch(url, { method: 'HEAD', redirect: 'manual' });
+    return r.headers.get('location') || url;
+  } catch { return url; }
 }
 
 /** every post carries hashtags, even one made without a prepared caption */
@@ -95,7 +109,7 @@ async function runTick(now: number): Promise<TickResult> {
     try {
       if (!a.igContainer || now - (a.igContainerAt ?? 0) > 40 * MIN) {
         const r = await execute(key, 'INSTAGRAM_POST_IG_USER_MEDIA', ig.accountId, {
-          ig_user_id: ig.igUserId, media_type: 'REELS', video_url: v.data.finalUrl, caption: withTags(v.data.instagram?.caption ?? v.data.title ?? ''),
+          ig_user_id: ig.igUserId, media_type: 'REELS', video_url: await directUrl(v.data.finalUrl), caption: withTags(v.data.instagram?.caption ?? v.data.title ?? ''),
           share_to_feed: true, ...(v.data.instagram?.thumbOffsetMs ? { thumb_offset: v.data.instagram.thumbOffsetMs } : {}),
         });
         const cid = String(deep(r, 'id') ?? '');

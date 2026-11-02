@@ -22,6 +22,20 @@ import s9  # noqa: E402  (registers the horror scene kinds and gives two example
 FN = os.environ.get('FACTORY_URL', 'https://jlsiabmtwkjehvitfzjt.supabase.co/functions/v1/factory')
 PUBLIC = 'https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/public/videos/'
 PREFIX = 'hf-u9Kq4mZ2vT7xR3pL/'
+# Where new video files go. 'github' (default): assets on a GitHub release of this public repo, no size limit and free.
+# 'supabase': the old 1 GB bucket (full in Nov 2026). Videos already in the bucket keep their Supabase links.
+STORAGE = os.environ.get('FACTORY_STORAGE', 'github').strip() or 'github'
+GH_REPO = os.environ.get('GITHUB_REPOSITORY', 'ecomzioles/stickman-vids')
+MEDIA_TAG = 'vault-media'
+
+
+def media_urls(eid):
+    """(video url, poster url) for an episode's uploaded files."""
+    if STORAGE == 'github':
+        b = f'https://github.com/{GH_REPO}/releases/download/{MEDIA_TAG}/{eid}'
+        return b + '.mp4', b + '.jpg'
+    b = PUBLIC + PREFIX + eid
+    return b + '/post.mp4', b + '/poster.jpg'
 LON = ZoneInfo('Europe/London')
 DRY = '--dry' in sys.argv
 import guard
@@ -473,6 +487,7 @@ def produce(eid):
 
 
 def upload(eid):
+    if STORAGE == 'github': return upload_github(eid)
     files = {f'{PREFIX}{eid}/post.mp4': ('post.mp4', 'video/mp4'), f'{PREFIX}{eid}/poster.jpg': ('poster.jpg', 'image/jpeg')}
     urls = gw('sign', paths=list(files))['urls']
     for p, (f, ct) in files.items():
@@ -486,6 +501,28 @@ def upload(eid):
                 time.sleep(2 ** (i + 1))
 
 
+def upload_github(eid):
+    """post.mp4 -> <eid>.mp4 and poster.jpg -> <eid>.jpg on the 'vault-media' release (made once, never marked latest,
+    so the Mac app's 'latest' download link is untouched). Parallel machines may race to create it; that is fine."""
+    import shutil, tempfile
+    gh = ['gh', '-R', GH_REPO]
+    if subprocess.run(gh + ['release', 'view', MEDIA_TAG], capture_output=True).returncode != 0:
+        subprocess.run(gh + ['release', 'create', MEDIA_TAG, '--title', 'Video files (factory)', '--latest=false',
+                             '--notes', 'Video files the factory uploads for posting. Not an app release.'], capture_output=True)
+    d = tempfile.mkdtemp()
+    try:
+        files = []
+        for src, name in (('post.mp4', f'{eid}.mp4'), ('poster.jpg', f'{eid}.jpg')):
+            dst = os.path.join(d, name); shutil.copyfile(os.path.join(STUDIO, 'out', eid, src), dst); files.append(dst)
+        for i in range(4):
+            r = subprocess.run(gh + ['release', 'upload', MEDIA_TAG, *files, '--clobber'], capture_output=True, text=True, timeout=900)
+            if r.returncode == 0: return
+            if i == 3: raise RuntimeError(f'github upload: {(r.stderr or r.stdout)[-300:]}')
+            time.sleep(5 * 2 ** i)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def vault_doc(eid, story, part, slot, next_slot, is_last_known):
     st = os.path.join(STUDIO, 'out', eid)
     p = json.load(open(os.path.join(st, 'publish.json'))); ep = json.load(open(os.path.join(STUDIO, 'episodes', f'{eid}.json')))
@@ -495,11 +532,11 @@ def vault_doc(eid, story, part, slot, next_slot, is_last_known):
     y = p['youtube']
     desc = '\n'.join(l for l in y['description'].split('\n') if not l.startswith('Night ') and 'Follow so you' not in l and not l.startswith('New night every day'))
     desc = desc.replace('\n\n#', f"\n{line} Follow so you don't miss it.\n\n#", 1)
-    B = PUBLIC + PREFIX + eid
+    video, poster = media_urls(eid)
     return {'status': 'scheduled', 'slotAt': int(slot.timestamp() * 1000), 'part': part, 'night': ep['series']['night'], 'style': ep['series']['style'],
             'title': ep['hook']['screen'].rstrip('.'), 'arcTag': story['tag'], 'teaser': ep['teaser']['vo'], 'creature': False, 'format': 'horror',
             'episodeId': eid, 'factory': True, 'factoryMeta': story.get('_meta'), 'createdAt': int(time.time() * 1000),
-            'previewUrl': B + '/post.mp4', 'finalUrl': B + '/post.mp4', 'posterUrl': B + '/poster.jpg',
+            'previewUrl': video, 'finalUrl': video, 'posterUrl': poster,
             'instagram': {'caption': cap, 'share_to_feed': True, 'thumbOffsetMs': p['instagram'].get('thumb_offset')},
             'youtubeMeta': {'title': y['title'], 'description': desc, 'tags': y['tags'], 'categoryId': y['categoryId']},
             'seedComment': f"{ep['poll']['a']['label']} or {ep['poll']['b']['label']}? Pick one below. {line}"}
@@ -666,13 +703,13 @@ def autovid_vault_doc(aid, ep, status, slot=None, direction='', test=False):
     title = str(ep.get('title') or aid).strip()[:80]
     hook = str(ep.get('hook') or title).strip()[:150]
     tags = ' '.join(AUTOVID_TAGS)
-    B = PUBLIC + PREFIX + aid
+    video, poster = media_urls(aid)
     usd = autovid_cost(ep)
     doc = {'status': status, 'format': 'autovid', 'title': title, 'hook': hook, 'episodeId': aid, 'factory': True,
            'factoryMeta': {'kind': 'autovid', 'direction': direction[:300] or None, 'costUsd': usd},
            'cost': {'usd': usd, 'veoSeconds': ((ep.get('cost') or {}).get('veoSeconds'))},
            'runtimeSec': probe_seconds(os.path.join(STUDIO, 'out', aid, 'post.mp4')), 'createdAt': int(time.time() * 1000),
-           'previewUrl': B + '/post.mp4', 'finalUrl': B + '/post.mp4', 'posterUrl': B + '/poster.jpg',
+           'previewUrl': video, 'finalUrl': video, 'posterUrl': poster,
            'instagram': {'caption': f'{hook}\n\n{title}\n\n{tags} #reels #explore', 'share_to_feed': True, 'thumbOffsetMs': 2500},
            'youtubeMeta': {'title': (hook if len(hook) <= 88 else title[:88]) + ' #shorts', 'description': f'{hook}\n\n{title}. An original animated short.\n\n{tags} #shorts',
                            'tags': ['animation', 'animated story', 'storytime', '3d animation', 'shorts'], 'categoryId': '1'},
@@ -736,7 +773,7 @@ def autovid_main(conf, cfg, key, t0):
     backend = autovid_backend(cfg)
     os.environ['AUTOVID_BACKEND'] = backend      # make.py reads it
     free = free_slots(cfg, vault, now)
-    n = min(want, len(free), guard.allowed_new_videos(vault, want))
+    n = min(want, len(free), guard.allowed_new_videos(vault, want, cap=guard.cap_for(STORAGE)))
     if not custom and '--count=' not in ' '.join(sys.argv):
         allowed, used = budget_videos(want, AUTOVID_FREE_MINUTES if backend == 'free' else AUTOVID_MINUTES, even=False)
         if used is not None:
@@ -809,7 +846,7 @@ def main():
     cfg['aheadDays'] = guard.clamp_ahead(cfg['aheadDays'])
     free = free_slots(cfg, vault, now)
     stories_n = min(want // 2, len(free) // 2)
-    stories_n = min(stories_n, guard.allowed_new_videos(vault, stories_n * 2) // 2)
+    stories_n = min(stories_n, guard.allowed_new_videos(vault, stories_n * 2, cap=guard.cap_for(STORAGE)) // 2)
     if stories_n <= 0 and '--force' not in sys.argv: log('storage guard: queue is full (' + str(guard.queued_videos(vault)) + ' scheduled); not making more until it drains', 'warn')
     if not os.environ.get('FACTORY_PROMPT') and '--count=' not in ' '.join(sys.argv):
         allowed, used = budget_videos(want)
