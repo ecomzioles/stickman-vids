@@ -1,8 +1,7 @@
 // src/writer/model.ts -- how a story pass gets answered.
-//  - "anthropic": a direct Messages API call (used when ANTHROPIC_API_KEY is set).
-//  - "agent": a hand-off to the scheduled Claude run. The engine writes passNN.request.json and exits with
-//    E_STORY_PENDING (exit code 11); the agent writes passNN.json (critic and reader in FRESH sub-agents that see
-//    only their request) and re-runs the command. Answers already on disk are replayed, so re-runs are free.
+//  - "gemini": a direct Google Gemini call (used when GEMINI_API_KEY is set; the free key the factory also uses).
+//  - "agent": answer by hand. The engine writes passNN.request.json and exits with E_STORY_PENDING (exit code 11);
+//    save the JSON answer as passNN.json and re-run the command. Answers already on disk are replayed.
 //  - "stub": deterministic offline answers (tests, `npm run story:dry`).
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -57,25 +56,26 @@ export class AgentModel implements StoryModel {
   }
 }
 
-export class AnthropicModel implements StoryModel {
-  name = 'anthropic';
-  constructor(private key: string, private models: { main: string; reader: string } = { main: 'claude-opus-5-5', reader: 'claude-haiku-5-5' }) {}
+export class GeminiModel implements StoryModel {
+  name = 'gemini';
+  constructor(private key: string, private model = process.env.GEMINI_MODEL || 'gemini-2.5-flash') {}
   async answer(call: PassCall, dir: string): Promise<unknown> {
     mkdirSync(dir, { recursive: true });
     const ans = path.join(dir, `${call.stem}.json`);
     if (existsSync(ans)) return validated(call, parseJsonLoose(readFileSync(ans, 'utf8')), path.relative(process.cwd(), ans));
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const base = process.env.GEMINI_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com';
+    const res = await fetch(`${base}/v1beta/models/${this.model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': this.key, 'anthropic-version': '2023-06-01' },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': this.key },
       body: JSON.stringify({
-        model: call.pass === 'reader' ? this.models.reader : this.models.main, max_tokens: 16000,
-        system: call.system + '\n\nReply with ONE JSON object only.',
-        messages: [{ role: 'user', content: JSON.stringify(call.input) }],
+        systemInstruction: { parts: [{ text: call.system + '\n\nReply with ONE JSON object only.' }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify(call.input) }] }],
+        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 32768 },
       }),
     });
-    if (!res.ok) throw new StudioError('E_STORY_API', 'write', `the model API answered ${res.status}: ${(await res.text()).slice(0, 300)}`, 'Check ANTHROPIC_API_KEY and try again');
-    const body = await res.json() as { content: { type: string; text?: string }[] };
-    const text = body.content.filter(c => c.type === 'text').map(c => c.text).join('');
+    if (!res.ok) throw new StudioError('E_STORY_API', 'write', `the model API answered ${res.status}: ${(await res.text()).slice(0, 300)}`, 'Check GEMINI_API_KEY and try again');
+    const body = await res.json() as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+    const text = (body.candidates?.[0]?.content?.parts ?? []).filter(p => !p.thought).map(p => p.text ?? '').join('');
     const data = validated(call, parseJsonLoose(text), `the ${call.pass} answer`);
     writeFileSync(ans, JSON.stringify(data, null, 2));
     return data;
@@ -83,11 +83,11 @@ export class AnthropicModel implements StoryModel {
 }
 
 export function modelFor(name: string | undefined, stub?: StoryModel): StoryModel {
-  const n = name ?? (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'agent');
+  const n = name ?? (process.env.GEMINI_API_KEY ? 'gemini' : 'agent');
   if (n === 'stub') { if (!stub) throw new Error('stub model not provided'); return stub; }
-  if (n === 'anthropic') {
-    if (!process.env.ANTHROPIC_API_KEY) throw new StudioError('E_STORY_API', 'write', 'ANTHROPIC_API_KEY is not set', 'Set the key, or use --model agent (the scheduled Claude run answers each pass)');
-    return new AnthropicModel(process.env.ANTHROPIC_API_KEY);
+  if (n === 'gemini') {
+    if (!process.env.GEMINI_API_KEY) throw new StudioError('E_STORY_API', 'write', 'GEMINI_API_KEY is not set', 'Set the key (free at aistudio.google.com), or use --model agent to answer each pass by hand');
+    return new GeminiModel(process.env.GEMINI_API_KEY);
   }
   return new AgentModel();
 }

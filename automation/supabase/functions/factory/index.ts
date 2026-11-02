@@ -2,7 +2,7 @@
 // Callers prove who they are in one of two ways:
 //  - the daily GitHub Actions job: a GitHub OIDC token (no stored secret) for ecomzioles/stickman-vids on the default
 //    branch, from a scheduled or manual run;
-//  - the website and Claude: the x-factory-key header (night.secrets factory_key).
+//  - the website: the x-factory-key header (night.secrets factory_key).
 // Actions: config (settings, vault, open story ideas), sign (signed upload URLs), delete, put (vault/health/settings/requests/ideas docs), log.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';

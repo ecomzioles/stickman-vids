@@ -42,7 +42,7 @@ export function checks(light = false): Check[] {
     out.push({ name: 'forced aligner (pocketsphinx)', ok: py.status === 0, info: py.status === 0 ? `python3 pocketsphinx ${py.stdout.trim()}` : 'not installed', fix: 'Run `pip install pocketsphinx` (offline English model is bundled)' });
     const br = browserExecutable();
     out.push({ name: 'browser for Remotion', ok: true, info: br ?? 'Remotion will download Chrome Headless Shell on first render' });
-    out.push({ name: 'ANTHROPIC_API_KEY (optional, npm run write)', ok: true, optional: true, info: process.env.ANTHROPIC_API_KEY ? 'set' : 'not set (episodes are written by the automation agent or by hand)' });
+    out.push({ name: 'GEMINI_API_KEY (optional, npm run write)', ok: true, optional: true, info: process.env.GEMINI_API_KEY ? 'set' : 'not set (the nightly factory writes episodes with its own key)' });
   }
   return out;
 }

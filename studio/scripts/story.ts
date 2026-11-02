@@ -1,4 +1,4 @@
-// npm run story -- <name> [--continue] [--seed N] [--model agent|anthropic|stub] [--winner LABEL] [--grade LOOK]
+// npm run story -- <name> [--continue] [--seed N] [--model gemini|agent|stub] [--winner LABEL] [--grade LOOK]
 //                 [--direction "owner note"] [--ideas "a|b"] [--next "3:07 AM"]
 // Runs the V2 five-pass story engine. In agent mode it exits 11 when a pass needs an answer (see RUNBOOK).
 import path from 'node:path';
