@@ -73,7 +73,7 @@ def ask_text(key, models, system, contents, temp=0.9, json_out=True):
             'generationConfig': {'temperature': temp, 'maxOutputTokens': 32768}}
     if json_out: body['generationConfig']['responseMimeType'] = 'application/json'
     last, dead = None, set()
-    for rnd in range(4):
+    for rnd in range(6):          # about 7 minutes in all: Gemini overloads (503) often last a few minutes
         for m in models:
             if m in dead: continue
             try:
@@ -89,5 +89,5 @@ def ask_text(key, models, system, contents, temp=0.9, json_out=True):
                 last = f'{m}: {e}'
             say('gemini fallback:', last)
         if all(m in dead for m in models): break
-        time.sleep(15 * (rnd + 1))
+        if rnd < 5: time.sleep(30 * (rnd + 1))
     raise RuntimeError(f'no Gemini model answered ({last})')
