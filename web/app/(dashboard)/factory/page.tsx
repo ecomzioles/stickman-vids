@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ActionButton } from '@/components/Client';
 import { KeyForm } from '@/components/Connections';
 import { BanForm, DirectionForm, Unban } from '@/components/Factory';
-import { forgetGeminiKey, makeTestAutovid, saveFactoryDirection, saveGeminiKey, setBannedTheme, setContentMode, setFactory } from '@/app/actions';
+import { forgetGeminiKey, makeTestAutovid, saveFactoryDirection, saveGeminiKey, setBannedTheme, setContentMode, setFactory, setWeekly } from '@/app/actions';
 import { callRpc, loadAll } from '@/lib/db';
 import { time } from '@/lib/time';
 import { githubToken, monthMinutes } from '@/lib/github';
@@ -58,6 +58,16 @@ export default async function Factory() {
   const usage = tok ? await monthMinutes(tok).catch(() => null) : null;
   const dayOfMonth = new Date(now).getUTCDate();
   const daysInMonth = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth() + 1, 0)).getUTCDate();
+  // weekly batch: Sunday 04:37 UTC (see factory.yml), up to factory.weekly.count videos, files kept on GitHub
+  const wk = fac.weekly ?? {};
+  const wkOn = wk.enabled !== false;
+  const wkCount = Number(wk.count ?? 60);
+  const nextSunday = (() => { const d = new Date(now); const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 4, 37); let x = t + ((7 - d.getUTCDay()) % 7) * DAY; if (x <= now) x += 7 * DAY; return x; })();
+  const weeksLeft = Math.max(1, (daysInMonth - dayOfMonth + 1) / 7);
+  const wkFits = usage ? Math.max(0, Math.floor((FREE_MIN - 150 - usage.used) / weeksLeft / perVideo)) : null;
+  const wkWill = wkFits === null ? wkCount : Math.min(wkCount, wkFits - (wkFits % 2));
+  const wkLog = data.log.filter((d) => /weekly batch|staged \d/.test(String((d.data as any)?.msg ?? ''))).slice(0, 4);
+  const onGithub = vault.filter((v) => v.status === 'scheduled' && String(v.finalUrl ?? '').startsWith('https://github.com/')).length;
   const projected = usage ? Math.round(usage.used + (daysInMonth - dayOfMonth) * perDay * perVideo) : null;
 
   return (
@@ -86,6 +96,23 @@ export default async function Factory() {
         {health?.lastRun
           ? <p className="hint">Last run {new Date(health.lastRun).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })} {time(health.lastRun)} · {health.made?.length ? `made ${health.made.length} (${health.made.join(', ')})` : 'made nothing'}{health.minutes ? ` · took ${health.minutes} min` : ''}{health.errors?.length ? ` · problems: ${health.errors.join(' · ')}` : ''}</p>
           : <p className="hint">No run yet. The first one is tonight once the key is saved.</p>}
+      </section>
+
+      <section className="card stack">
+        <div className="card-head"><h2>Weekly batch</h2><span className={`chip ${wkOn ? 'chip-scheduled' : 'chip-held'}`}>{wkOn ? `On · ${wkCount} a week` : 'Off'}</span></div>
+        <p className="muted small">Every Sunday morning six GitHub machines make a big batch of stickman videos at once and fill the next empty slots, up to 30 days ahead. The files are kept on GitHub (no storage limit); a small job every 4 hours moves each video due in the next 3 days into the posting storage, which is cleared again once it is posted.</p>
+        <div className="slots">
+          {wkOn
+            ? <ActionButton action={setWeekly} args={[false, wkCount]} tone="danger" confirm="Stop the weekly batch?">Turn off</ActionButton>
+            : <ActionButton action={setWeekly} args={[true, wkCount]} tone="primary">Turn on</ActionButton>}
+          {[20, 40, 60, 80].map((n) => <ActionButton key={n} action={setWeekly} args={[wkOn, n]} tone={n === wkCount ? 'primary' : 'default'}>{n} a week</ActionButton>)}
+        </div>
+        <div className="row-between"><span>Next batch</span><b>{new Date(nextSunday).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' })} {time(nextSunday)}</b></div>
+        <div className="row-between"><span>Videos waiting on GitHub</span><b>{onGithub}</b></div>
+        {wkFits !== null && wkWill < wkCount && (
+          <p className="small"><b>Heads up:</b> this repository is private, so GitHub gives {FREE_MIN.toLocaleString('en-GB')} free render minutes a month. At about {perVideo} min a video, this week's batch can make about <b>{Math.max(0, wkWill)}</b> of {wkCount}; the rest is skipped instead of running out of minutes. Making the repository public (unlimited free minutes) or allowing paid minutes in GitHub billing lifts the limit.</p>
+        )}
+        {wkLog.map((d) => <div key={d.id} className="muted small">{String((d.data as any).msg).replace(/^factory: /, '')}</div>)}
       </section>
 
       <section className="card stack">

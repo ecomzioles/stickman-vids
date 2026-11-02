@@ -109,6 +109,17 @@ def budget_videos(want, per_video=31, even=True):
     return min(want, fit - fit % 2 if even else fit), used
 
 
+def weekly_budget(want, per_video=31):
+    """The weekly batch's share of the month's free minutes: what is left, spread over the weeks left."""
+    used = month_minutes()
+    if used is None: return want, None
+    now = datetime.datetime.now(datetime.timezone.utc)
+    days_left = (datetime.date(now.year + (now.month == 12), now.month % 12 + 1, 1) - now.date()).days
+    left = FREE_MINUTES - RESERVE_MINUTES - used
+    fit = max(0, int(left / max(1.0, days_left / 7) / per_video))
+    return min(want, fit - fit % 2), used
+
+
 def log(msg, level='info'):
     say(level.upper(), msg)
     if not DRY:
@@ -488,6 +499,10 @@ def produce(eid):
 
 def upload(eid):
     if STORAGE == 'github': return upload_github(eid)
+    upload_supabase(eid)
+
+
+def upload_supabase(eid):
     files = {f'{PREFIX}{eid}/post.mp4': ('post.mp4', 'video/mp4'), f'{PREFIX}{eid}/poster.jpg': ('poster.jpg', 'image/jpeg')}
     urls = gw('sign', paths=list(files))['urls']
     for p, (f, ct) in files.items():
@@ -521,6 +536,50 @@ def upload_github(eid):
             time.sleep(5 * 2 ** i)
     finally:
         shutil.rmtree(d, ignore_errors=True)
+
+
+WEEKLY_DEFAULT = 60   # videos in the weekly batch (even: every story has two parts)
+STAGE_DAYS = 3     # videos due within this many days are copied from GitHub into the bucket the website posts from
+
+
+def release_assets():
+    r = subprocess.run(['gh', '-R', GH_REPO, 'release', 'view', MEDIA_TAG, '--json', 'assets', '--jq', '.assets[].name'],
+                       capture_output=True, text=True, timeout=120)
+    return set(r.stdout.split()) if r.returncode == 0 else set()
+
+
+def stage_due():
+    """The release is private, so the website cannot hand its files to Instagram. Every few hours this copies each
+    scheduled video due within STAGE_DAYS from the release into the Supabase bucket, points the vault doc at the bucket
+    copy and removes the release copy (so the release only holds videos not yet staged). The website then posts and
+    deletes the bucket copy exactly as before, so the bucket only ever holds a few days of videos."""
+    import shutil
+    conf = gw('config')
+    have = release_assets()
+    now = int(time.time() * 1000)
+    due = sorted((v for v in conf.get('vault', []) if v.get('status') == 'scheduled' and f"{v['id']}.mp4" in have
+                  and int(v.get('slotAt') or 0) < now + STAGE_DAYS * 86_400_000), key=lambda v: v.get('slotAt') or 0)
+    say(f'stage: {len(have) // 2} videos on GitHub, {len(due)} due within {STAGE_DAYS} days')
+    done, errors = [], []
+    for v in due:
+        eid = v['id']; out = os.path.join(STUDIO, 'out', eid); os.makedirs(out, exist_ok=True)
+        try:
+            r = subprocess.run(['gh', '-R', GH_REPO, 'release', 'download', MEDIA_TAG, '-p', f'{eid}.mp4', '-p', f'{eid}.jpg',
+                                '-D', out, '--clobber'], capture_output=True, text=True, timeout=600)
+            if r.returncode != 0: raise RuntimeError(f'download: {(r.stderr or r.stdout)[-200:]}')
+            shutil.move(os.path.join(out, f'{eid}.mp4'), os.path.join(out, 'post.mp4'))
+            shutil.move(os.path.join(out, f'{eid}.jpg'), os.path.join(out, 'poster.jpg'))
+            upload_supabase(eid)
+            b = PUBLIC + PREFIX + eid
+            gw('put', docs=[{'collection': 'vault', 'id': eid, 'data': {'finalUrl': b + '/post.mp4', 'previewUrl': b + '/post.mp4', 'posterUrl': b + '/poster.jpg'}}])
+            for f in (f'{eid}.mp4', f'{eid}.jpg'):
+                subprocess.run(['gh', '-R', GH_REPO, 'release', 'delete-asset', MEDIA_TAG, f, '-y'], capture_output=True, timeout=120)
+            done.append(eid)
+        except Exception as e:
+            errors.append(f'{eid}: {str(e)[:200]}')
+            log(f'stage {eid} failed: {str(e)[:200]}', 'error')
+    if done: log(f'staged {len(done)} video(s) for posting: {", ".join(done)}')
+    return 0 if not errors else 1
 
 
 def vault_doc(eid, story, part, slot, next_slot, is_last_known):
@@ -829,8 +888,22 @@ def main():
     test = next((a.split('=')[1] for a in sys.argv if a.startswith('--test=')), None)
     if test: return render_test(test)
     if autovid_test_requested(): return autovid_test()
+    if '--stage' in sys.argv: return stage_due()
     conf = gw('config')
     cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
+    if '--weekly' in sys.argv:
+        # the weekly batch: settings factory.weekly {enabled, count}, edited on the dashboard
+        wk = cfg.get('weekly') or {}
+        if wk.get('enabled') is False: log('weekly batch is off on the dashboard; nothing to do'); return 0
+        n = max(2, min(120, int(wk.get('count') or WEEKLY_DEFAULT)))
+        n -= n % 2
+        allowed, used = weekly_budget(n)
+        if used is not None and allowed < n:
+            log(f'weekly batch: only {allowed} of {n} videos fit in this month\'s free GitHub minutes ({used} used)', 'warn')
+            n = allowed - allowed % 2
+            if n <= 0: health(True, [], ['weekly batch skipped: no free GitHub minutes left this month']); return 0
+        sys.argv += [f'--count={n}', '--force']
+        say(f'weekly batch: {n} videos')
     if not cfg.get('enabled', True) and '--force' not in sys.argv and not os.environ.get('FACTORY_PROMPT'):
         log('turned off on the dashboard; nothing to do'); return 0
     key = conf.get('gemini') or os.environ.get('GEMINI_API_KEY')

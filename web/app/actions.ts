@@ -418,6 +418,17 @@ export async function setFactory(on: unknown, perDay: unknown): Promise<ActionRe
   });
 }
 
+export async function setWeekly(on: unknown, count: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const n = Number(count);
+    if (![20, 40, 60, 80].includes(n)) throw new ValidationError('Pick 20, 40, 60 or 80 videos a week');
+    const { data } = await loadAll();
+    const f = (data.settings.find((d) => d.id === 'main')?.data as any)?.factory ?? {};
+    await writeDoc('settings', 'main', { factory: { ...f, weekly: { enabled: on === true, count: n } } });
+    return on === true ? `Weekly batch on: up to ${n} videos every Sunday morning, stored on GitHub.` : 'Weekly batch off.';
+  });
+}
+
 export async function saveFactoryDirection(t: unknown): Promise<ActionResult> {
   return run(async () => {
     const v = typeof t === 'string' ? t.trim().slice(0, 600) : '';
