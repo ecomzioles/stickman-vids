@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: '17 1 * * *'   # 01:17 UTC every day (02:17 UK summer time)
     - cron: '37 4 * * 0'   # weekly batch: Sunday 04:37 UTC, factory.weekly.count videos (default 60) over 6 machines
-    - cron: '23 */4 * * *' # stager: copies videos due within 3 days from the GitHub release into the posting bucket
+    - cron: '23 5,17 * * *' # stager (twice a day): copies videos due within 3 days from the GitHub release into the posting bucket
   workflow_dispatch:
     inputs:
       count:
@@ -50,12 +50,12 @@ permissions:
 concurrency:
   # nightly runs queue one after another; a Generate request or a test autovid starts straight away in its own lane
   # the stager has its own lane so it never waits behind a long batch
-  group: ${{ github.event.schedule == '23 */4 * * *' && 'stage' || ((github.event.inputs.prompt != '' || github.event.inputs.autovid_test == 'yes') && format('generate-{0}', github.run_id) || 'factory') }}
+  group: ${{ github.event.schedule == '23 5,17 * * *' && 'stage' || ((github.event.inputs.prompt != '' || github.event.inputs.autovid_test == 'yes') && format('generate-{0}', github.run_id) || 'factory') }}
   cancel-in-progress: false
 
 jobs:
   plan:
-    if: github.event.schedule != '23 */4 * * *'
+    if: github.event.schedule != '23 5,17 * * *'
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.p.outputs.shards }}
@@ -74,22 +74,21 @@ jobs:
 
   stage:
     # light job: no voice, no renderer, just download from the release and upload to the bucket
-    if: github.event.schedule == '23 */4 * * *'
+    if: github.event.schedule == '23 5,17 * * *'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Stage videos due soon
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -u automation/factory/run.py --stage
+        run: python3 -u automation/factory/run.py --stage || echo "::warning::stager problem (details in the dashboard log)"
 
   make:
     needs: plan
-    if: github.event.schedule != '23 */4 * * *'
+    if: github.event.schedule != '23 5,17 * * *'
+    continue-on-error: true   # a broken machine (npm, network) never turns the whole run red
     strategy:
       fail-fast: false
       matrix:
@@ -165,7 +164,8 @@ jobs:
             if [ "$SHARD" != "0" ]; then echo "autovid test runs on machine 0 only"; exit 0; fi
             export FACTORY_AUTOVID_TEST=1; ARGS="--autovid-test"
           fi
-          python3 -u automation/factory/run.py $ARGS
+          # problems are written to the dashboard log and health card; the run itself stays green so GitHub sends no failure emails
+          python3 -u automation/factory/run.py $ARGS || echo "::warning::some videos were not made (details in the dashboard log)"
 
       - name: Keep the test autovid
         if: always() && github.event.inputs.autovid_test == 'yes' && matrix.shard == 0

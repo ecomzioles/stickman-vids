@@ -538,6 +538,7 @@ def upload_github(eid):
         shutil.rmtree(d, ignore_errors=True)
 
 
+MACHINE_MINUTES = 240   # stop starting stories after this long (job limit 330 min, a story takes about 65)
 WEEKLY_DEFAULT = 60   # videos in the weekly batch (even: every story has two parts)
 STAGE_DAYS = 3     # videos due within this many days are copied from GitHub into the bucket the website posts from
 
@@ -579,7 +580,7 @@ def stage_due():
             errors.append(f'{eid}: {str(e)[:200]}')
             log(f'stage {eid} failed: {str(e)[:200]}', 'error')
     if done: log(f'staged {len(done)} video(s) for posting: {", ".join(done)}')
-    return 0 if not errors else 1
+    return 0   # problems are in the dashboard log; a red run only sends emails
 
 
 def vault_doc(eid, story, part, slot, next_slot, is_last_known):
@@ -827,6 +828,13 @@ def autovid_main(conf, cfg, key, t0):
             try: gw('put', docs=[{'collection': 'requests', 'id': req, 'data': {'stage': st, **extra}}])
             except Exception as e: say('stage write failed', e)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
+    if '--count=' in ' '.join(sys.argv) and '--weekly' not in sys.argv:
+        # a hand-started batch may use what is left of the month's free minutes, never more (no paid minutes, no failed runs)
+        used = month_minutes()
+        if used is not None:
+            fit = max(0, int((FREE_MINUTES - RESERVE_MINUTES - used) / 31)); fit -= fit % 2
+            if fit < want: log(f'batch: only {fit} of {want} videos fit in this month\'s free GitHub minutes ({used} used)', 'warn'); want = fit
+            if want <= 0: health(True, [], ['batch skipped: no free GitHub minutes left this month']); return 0
     if '--count=' in ' '.join(sys.argv): cfg['aheadDays'] = max(cfg['aheadDays'], -(-want // len(cfg['slotsLocal'])) + 2)
     cfg['aheadDays'] = guard.clamp_ahead(cfg['aheadDays'])
     backend = autovid_backend(cfg)
@@ -914,6 +922,13 @@ def main():
     vault = conf.get('vault', [])
     now = datetime.datetime.now(LON)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
+    if '--count=' in ' '.join(sys.argv) and '--weekly' not in sys.argv:
+        # a hand-started batch may use what is left of the month's free minutes, never more (no paid minutes, no failed runs)
+        used = month_minutes()
+        if used is not None:
+            fit = max(0, int((FREE_MINUTES - RESERVE_MINUTES - used) / 31)); fit -= fit % 2
+            if fit < want: log(f'batch: only {fit} of {want} videos fit in this month\'s free GitHub minutes ({used} used)', 'warn'); want = fit
+            if want <= 0: health(True, [], ['batch skipped: no free GitHub minutes left this month']); return 0
     # a big batch looks further ahead so every video gets its own posting slot
     if '--count=' in ' '.join(sys.argv): cfg['aheadDays'] = max(cfg['aheadDays'], -(-want // len(cfg['slotsLocal'])) + 2)
     cfg['aheadDays'] = guard.clamp_ahead(cfg['aheadDays'])
@@ -1011,6 +1026,9 @@ def main():
             stories[0]['kit']['grade'] = look
 
         for i, s in enumerate(stories):
+            # GitHub stops a job at 330 min (that counts as a failed run): only start a story (2 videos, ~65 min) if it fits
+            if not custom and time.time() - t0 > MACHINE_MINUTES * 60:
+                log(f'machine time nearly up after {len(made)} videos; the rest wait for the next run', 'warn'); break
             g = mine[i] if i < len(mine) else i
             a, b = free[2 * g], free[2 * g + 1]
             c = free[2 * g + 2] if 2 * g + 2 < len(free) else next_slot_after(cfg, b)
