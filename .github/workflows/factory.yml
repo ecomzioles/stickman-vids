@@ -37,6 +37,10 @@ on:
         description: 'Big batch: split it over this many machines at once (1-10; each makes about 10 videos)'
         required: false
         default: ''
+      stage:
+        description: 'Type yes to run only the stager now (copies videos due within 3 days from GitHub into the posting bucket)'
+        required: false
+        default: ''
       autovid_test:
         description: 'Animated auto vids: type yes to make ONE test autovid for review (never scheduled or posted; artifact autovid-test)'
         required: false
@@ -50,12 +54,12 @@ permissions:
 concurrency:
   # nightly runs queue one after another; a Generate request or a test autovid starts straight away in its own lane
   # the stager has its own lane so it never waits behind a long batch
-  group: ${{ github.event.schedule == '23 5,17 * * *' && 'stage' || ((github.event.inputs.prompt != '' || github.event.inputs.autovid_test == 'yes') && format('generate-{0}', github.run_id) || 'factory') }}
+  group: ${{ (github.event.schedule == '23 5,17 * * *' || github.event.inputs.stage == 'yes') && 'stage' || ((github.event.inputs.prompt != '' || github.event.inputs.autovid_test == 'yes') && format('generate-{0}', github.run_id) || 'factory') }}
   cancel-in-progress: false
 
 jobs:
   plan:
-    if: github.event.schedule != '23 5,17 * * *'
+    if: github.event.schedule != '23 5,17 * * *' && github.event.inputs.stage != 'yes'
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.p.outputs.shards }}
@@ -74,7 +78,7 @@ jobs:
 
   stage:
     # light job: no voice, no renderer, just download from the release and upload to the bucket
-    if: github.event.schedule == '23 5,17 * * *'
+    if: github.event.schedule == '23 5,17 * * *' || github.event.inputs.stage == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
@@ -87,7 +91,7 @@ jobs:
 
   make:
     needs: plan
-    if: github.event.schedule != '23 5,17 * * *'
+    if: github.event.schedule != '23 5,17 * * *' && github.event.inputs.stage != 'yes'
     continue-on-error: true   # a broken machine (npm, network) never turns the whole run red
     strategy:
       fail-fast: false
