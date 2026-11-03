@@ -1077,6 +1077,10 @@ def main():
     if custom: stage('done' if made else 'failed', status='done' if made else 'failed', vaultId=ids[0] if made and ids else None, error=errors[0][:200] if errors and not made else None, doneAt=int(time.time() * 1000))
     if not custom: health(not errors, made, errors, round((time.time() - t0) / 60))
     say('done', made, errors)
+    # a video made today may be due before the next scheduled stager run: hand those to the posting bucket now
+    if made and STORAGE == 'github' and not DRY:
+        try: stage_due()
+        except Exception as e: log(f'stage after run failed: {str(e)[:200]}', 'warn')
     return 0 if made else 1
 
 
