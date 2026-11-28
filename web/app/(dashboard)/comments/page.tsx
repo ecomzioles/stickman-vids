@@ -13,13 +13,14 @@ export default async function Comments({ searchParams }: { searchParams: Promise
   const all = comments(data);
   const auto = autoReplyOn(data);
   const isOpen = (c: (typeof all)[number]) => !c.reply?.text && !c.pendingReply;
-  const cs = all.filter((c) => f === 'open' ? isOpen(c) : f === 'replied' ? !!c.reply?.text : f === 'instagram' || f === 'youtube' ? c.platform === f : true);
-  const open = all.filter(isOpen).length;
+  const viewers = all.filter((c) => !c.self);
+  const cs = viewers.filter((c) => f === 'open' ? isOpen(c) : f === 'replied' ? !!c.reply?.text : f === 'instagram' || f === 'youtube' ? c.platform === f : true);
+  const open = viewers.filter(isOpen).length;
   return (
     <div className="stack-lg">
       <div className="page-head">
         <h1>Comments</h1>
-        <p className="muted">{open ? `${open} waiting for a reply.` : 'All caught up.'} {auto ? 'Auto-reply is on: every new comment is answered in the channel voice at each hourly check, day and night.' : 'Auto-reply is off: comments wait here for you.'}</p>
+        <p className="muted">{open ? `${open} viewer comments waiting.` : 'All caught up.'} {all.filter((c) => c.self).length} of our own comments are hidden. Replies run every 10 minutes and never answer @hush_floor.</p>
       </div>
       <section className="card row-between">
         <div><h2 className="h2">Auto-reply</h2><p className="muted small">{all.filter((c) => c.reply?.text).length} answered so far · {all.filter((c) => c.reply?.at && now - c.reply.at < 864e5).length} in the last 24 hours</p></div>

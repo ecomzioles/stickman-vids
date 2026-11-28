@@ -1,0 +1,22 @@
+[Unit]
+Description=Hushfloor continuous factory
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/hushfloor
+EnvironmentFile=-/etc/hushfloor/factory.env
+ExecStart=/usr/bin/python3 -u automation/factory/supervise.py
+Restart=always
+RestartSec=5
+# one render at a time; the box is shared
+Nice=10
+MemoryHigh=6G
+# no assistant, no GitHub runner
+Environment=FACTORY_ENGINE=viz
+Environment=FACTORY_STORAGE=local
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

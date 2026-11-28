@@ -24,7 +24,7 @@ export default async function SystemPage() {
   const engines = [
     { name: 'Posting', note: 'every 5 min', last: web.lastRun, okWithin: 20 * MIN, detail: web.did?.length ? web.did.join(' · ') : 'nothing was due', errors: web.errors ?? [] },
     { name: 'Replies & stats', note: 'every 10 min', last: eng.lastRun, okWithin: 30 * MIN, detail: eng.did?.length ? eng.did.join(' · ') : 'no new comments', errors: eng.errors ?? [] },
-    { name: 'Video maker', note: 'nightly, ~2 AM', last: fac.lastRun, okWithin: 26 * 60 * MIN, detail: fac.made?.length ? `made ${fac.made.length} · ${fac.minutes ?? '?'} min` : 'made nothing', errors: fac.ok === false ? fac.errors ?? ['failed'] : [] },
+    { name: 'Video maker', note: 'box service, continuous', last: fac.continuous?.heartbeat ?? fac.lastRun, okWithin: 10 * MIN, detail: fac.continuous?.status ? `${fac.continuous.status} · buffer ${fac.continuous.buffer ?? '—'}` : (fac.made?.length ? `made ${fac.made.length}` : 'idle until continuous production is on'), errors: fac.ok === false ? fac.errors ?? [] : (fac.continuous?.lastError ? [fac.continuous.lastError] : []) },
     { name: 'Self-check', note: 'hourly, free', last: al.ts, okWithin: 2 * 60 * MIN, detail: al.alerts?.length ? `${al.alerts.length} alert(s)` : 'all clear', errors: al.alerts ?? [] },
   ];
   return (

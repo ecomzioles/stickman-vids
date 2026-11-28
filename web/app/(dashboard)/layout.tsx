@@ -6,7 +6,7 @@ import { CommandPalette } from '@/components/CommandPalette';
 import { Countdown } from '@/components/Clock';
 import { logout } from '@/app/actions';
 import { loadAll } from '@/lib/db';
-import { comments, openRequests, settings, upcoming } from '@/lib/model';
+import { comments, openRequests, production, settings, upcoming } from '@/lib/model';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +16,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const queued = openRequests(data).length;
   const alerts = ((data.health.find((d) => d.id === 'alerts')?.data as any)?.alerts ?? []) as string[];
   const nextUp = upcoming(data).find((v) => v.status === 'scheduled' && (v.slotAt ?? 0) > fetchedAt);
-  const unanswered = comments(data).filter((c) => !c.reply && !c.pendingReply).length;
+  const unanswered = comments(data).filter((c) => !c.self && !c.reply && !c.pendingReply).length;
+  const prod = production(data, fetchedAt);
+  const queuedVideos = upcoming(data).filter((v) => v.status === 'scheduled').length;
   return (
     <div className="app">
       <header className="top">
@@ -33,6 +35,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <form action={logout}><button className="btn btn-quiet">Sign out</button></form>
         </div>
         <TopNav badges={{ '/upcoming': upcoming(data).length, '/comments': unanswered, '/activity': queued }} />
+        <div className="strip">
+          <span>Queue <b>{queuedVideos}</b></span>
+          <span>Factory <b>{prod.status}</b></span>
+          <span>Buffer <b>{prod.buffer ?? '—'}{prod.bufferTarget ? `/${prod.bufferTarget}` : ''}</b> · {prod.bufferDays}d</span>
+          <span>Last made <b>{prod.lastEpisode || '—'}</b></span>
+          {prod.lastError ? <span>Error <b>{prod.lastError}</b></span> : null}
+        </div>
       </header>
       {demo && <div className="banner">Demo data. Connect Supabase to see the live studio.</div>}
       {!demo && alerts.length > 0 && <div className="banner bad">Needs attention: {alerts.join(' · ')}</div>}

@@ -13,10 +13,10 @@ export default async function InsightsPage() {
     <div className="stack-lg">
       <div className="page-head">
         <h1>Insights</h1>
-        <p className="muted">Which stories and posting times work best, from the views on both platforms.</p>
+        <p className="muted">Views by series, and by UK hour, only where at least three videos were posted. Midnight batch stamps are left out.</p>
       </div>
       <section className="kpis">
-        <div className="kpi"><div className="kpi-label">Best posting time</div><div className="kpi-value small-value">{bestSlot ? bestSlot.slot : '—'}</div><div className="kpi-sub">{bestSlot ? `${fmt(bestSlot.avg)} views on average` : 'Needs more posts'}</div></div>
+        <div className="kpi"><div className="kpi-label">Best hour (UK)</div><div className="kpi-value small-value">{bestSlot ? bestSlot.slot : '—'}</div><div className="kpi-sub">{bestSlot ? `${fmt(bestSlot.avg)} views · ${bestSlot.videos} videos` : 'Need 3 posts in an hour'}</div></div>
         <div className="kpi"><div className="kpi-label">Best story</div><div className="kpi-value small-value">{ins.byArc[0]?.arc ?? '—'}</div><div className="kpi-sub">{ins.byArc[0] ? `${fmt(ins.byArc[0].views)} views` : ''}</div></div>
         <div className="kpi"><div className="kpi-label">Comments answered</div><div className="kpi-value">{fmt(ins.replies.total)}</div><div className="kpi-sub">{ins.replies.last24h} in the last day · {ins.replies.waiting} waiting</div></div>
       </section>

@@ -59,6 +59,12 @@ export default async function Connections() {
             <div className="card-head"><h2>{STEP[p]}</h2><span className={`chip ${chosen ? 'chip-scheduled' : 'chip-held'}`}>{chosen ? 'Ready' : 'Pick an account'}</span></div>
             {listError && <p className="muted small">Could not list accounts: {listError}</p>}
             {pending && mine.length === 0 && <p className="muted small">A sign-in was started but not finished. Press Connect again and complete it (allow every permission it asks for).</p>}
+            {p === 'tiktok' && <ol className="muted small" style={{ margin: '0 0 8px 18px', lineHeight: 1.55 }}>
+              <li>Press <b>Connect TikTok</b>. A Composio page opens.</li>
+              <li>Press <b>Continue</b>, then sign in to TikTok and press <b>Authorize</b>. Allow every permission it lists.</li>
+              <li>You land back here. Press <b>Use this account</b> on the TikTok row.</li>
+              <li>Turn website posting on if it is off. From then on the 5-minute timer posts each due video. No assistant is involved.</li>
+            </ol>}
             {mine.length === 0 && !listError && !pending && <p className="muted small">No {NAME[p]} account is connected to this Composio key yet. Press Connect, sign in and allow access, then come back here.</p>}
             {mine.map((a) => (
               <div key={a.id} className="setting-row">

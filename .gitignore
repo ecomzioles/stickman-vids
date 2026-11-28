@@ -1,4 +1,10 @@
 __pycache__/
+/hushfloor/
+voices-v1.0.bin
+*.onnx
+studio/public/viz-audio.wav
+studio/public/hf-*.wav
+
 
 # animated auto vids: generated media
 # Animated Auto Vids: generated media (episode.json stays committed)

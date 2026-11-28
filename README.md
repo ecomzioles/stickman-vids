@@ -212,6 +212,41 @@ The one paid exception is the Animated auto vids format above (Veo, an estimated
 - Comment replies skip spam and abuse, and never answer anything sensitive; those wait for a human.
 </details>
 
+## Running the factory on a box
+
+The GitHub Actions schedule is off. A Linux box (8 cores, ffmpeg, Chrome, Node 24, Python 3.13) makes the videos. The dashboard toggle **Continuous production** is the only switch. While it is on, `hushfloor-factory.service` keeps a buffer of slots filled, backs off on quota errors, and restarts on crash and on boot. Turn it off in the dashboard and the loop stops after the episode it is on.
+
+```bash
+bash automation/factory/setup-box.sh
+# fill /etc/hushfloor/factory.env: FACTORY_KEY, GEMINI_API_KEY, SUPABASE_URL
+sudo systemctl restart hushfloor-factory
+```
+
+| Env | What |
+|---|---|
+| `FACTORY_KEY` | `x-factory-key` for the Supabase factory function (sign, put, log) |
+| `GEMINI_API_KEY` | Used when the function does not hand the key to a box caller |
+| `SUPABASE_URL` | `https://jlsiabmtwkjehvitfzjt.supabase.co` |
+| `FACTORY_LIBRARY` | Masters kept locally. Default `/workspace/hushfloor/library` |
+| `FACTORY_REMASTER` | Remastered files. Default `/workspace/hushfloor/remastered` |
+| `KOKORO_DIR` | Kokoro weights. Default `/workspace/hushfloor/tts` |
+| `KOKORO_VOICE` | `am_michael`, speed `KOKORO_SPEED=0.92` (~160 wpm) |
+
+One batch: `npm run factory -- --count 2`. Remaster a library copy: `npm run remaster -- --episode hf-123` or `--all`. The navy end card in the last 6–8 seconds is cut before the story is transcribed. The TikTok queue file is `/workspace/hushfloor/tiktok-queue.json`.
+
+Finished masters stay on the box and are uploaded to Supabase only within three days of the slot. GitHub is not used for artifacts, LFS or caches. `workflow_dispatch` on Daily videos remains only as a manual fallback.
+
+### Connect TikTok (once)
+
+1. Dashboard → **Posting** (or Settings → **Connect TikTok**).
+2. If the Composio key is missing: platform.composio.dev → your project → Settings → API Keys → create an `ak_` key → paste it → **Save key**.
+3. On the TikTok card press **Connect TikTok**.
+4. On the Composio page press **Continue**, sign in to TikTok, press **Authorize**, and allow every permission.
+5. Back on the dashboard, press **Use this account**.
+6. Turn **website posting** on if it is off.
+
+After that the 5-minute timer posts each due video with Composio's TikTok toolkit (`TIKTOK_UPLOAD_VIDEO`). Until an account is chosen, `GET /api/tiktok` with header `x-autopost-key` still returns the next file URL and caption, and `POST /api/tiktok` marks it posted. Captions use the hook, a follow line, and rotating tags. They do not use #reels, #explore or #shorts.
+
 <details>
 <summary><b>Make videos by hand</b></summary>
 <br>

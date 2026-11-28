@@ -1,13 +1,12 @@
 import { ActionButton, SlotsForm } from '@/components/Client';
-import { requestTikTokLink, saveSlots, setPaused, setPlatform } from '@/app/actions';
+import { ConnectButton } from '@/components/Connections';
+import { connectPlatform, saveSlots, setPaused, setPlatform } from '@/app/actions';
 import { loadAll } from '@/lib/db';
-import { PLATFORM_LABEL, nextCheckAt, openRequests, settings } from '@/lib/model';
-import { time } from '@/lib/time';
+import { PLATFORM_LABEL, settings } from '@/lib/model';
 
 export default async function Settings() {
-  const { data, fetchedAt: now } = await loadAll();
+  const { data } = await loadAll();
   const s = settings(data);
-  const linkPending = openRequests(data).some((r) => r.type === 'connect_tiktok');
   return (
     <div className="stack-lg">
       <div className="page-head"><h1>Settings</h1></div>
@@ -28,16 +27,15 @@ export default async function Settings() {
         <div className="setting-row">
           <div>
             <div className="strong">TikTok</div>
-            <div className="muted small">{s.tiktok.status === 'connected' ? `Posting as ${s.tiktok.account ?? 'your account'}` : s.tiktok.status === 'link' ? 'Open the link and press Authorize in TikTok. It works for 10 minutes.' : linkPending ? `A sign-in link appears here at ${time(nextCheckAt(now))}.` : 'Not connected yet. Every video will also post to TikTok once it is.'}</div>
+            <div className="muted small">{s.tiktok.status === 'connected' ? `Posting as ${s.tiktok.account ?? 'your account'} through Composio. The site uploads each video at its slot.` : 'Not connected. Until you connect, a box poster can use the TikTok API. Connect once and the ledger posts by itself.'}</div>
           </div>
           {s.tiktok.status === 'connected' ? <span className="chip chip-scheduled">Connected</span>
-            : s.tiktok.status === 'link' ? <a className="btn btn-primary" href={s.tiktok.link} target="_blank" rel="noreferrer">Connect TikTok</a>
-            : <ActionButton action={requestTikTokLink} args={[]} tone="primary" disabled={linkPending}>{linkPending ? 'Link requested' : 'Get sign-in link'}</ActionButton>}
+            : <ConnectButton platform="tiktok" action={connectPlatform}>Connect TikTok</ConnectButton>}
         </div>
       </section>
       <section className="card stack">
         <div className="card-head"><h2>Platforms</h2></div>
-        {(['instagram', 'youtube'] as const).map((p) => (
+        {(['instagram', 'youtube', 'tiktok'] as const).map((p) => (
           <div key={p} className="setting-row">
             <div><div className="strong">{PLATFORM_LABEL[p]}</div><div className="muted small">{s.platforms[p] ? 'Posts every video' : 'Skipped'}</div></div>
             <ActionButton action={setPlatform} args={[p, !s.platforms[p]]} tone={s.platforms[p] ? 'default' : 'primary'}>{s.platforms[p] ? 'Turn off' : 'Turn on'}</ActionButton>

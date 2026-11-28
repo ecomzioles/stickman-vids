@@ -15,7 +15,7 @@ const ITEMS = [
   { href: '/insights', label: 'Insights' },
   { href: '/votes', label: 'Votes' },
   { href: '/system', label: 'System' },
-  { href: '/studio', label: 'Studio' },
+  { href: '/backlog', label: 'TikTok queue' },
   { href: '/ideas', label: 'Ideas' },
   { href: '/activity', label: 'Activity' },
   { href: '/connections', label: 'Posting' },
