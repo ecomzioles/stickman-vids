@@ -78,13 +78,14 @@ export default async function Factory() {
       <section className="card stack">
         <div className="card-head"><h2>Continuous production</h2><span className={`chip ${prod.status === 'running' ? 'chip-scheduled' : prod.status === 'backing-off' ? 'chip-held' : 'chip-failed'}`}>{prod.status}</span></div>
         <p className="muted small">The box service keeps making videos while this is on. It fills the buffer, waits, and retries after a quota error. Turn it off here and it stops. No assistant is in the loop.</p>
+        {prod.enabled && prod.status === 'waiting' && <p className="small bad-text">The switch is on, but the factory box has not checked in. On the Linux production machine, check <code>sudo systemctl status hushfloor-factory</code> and start it with <code>sudo systemctl restart hushfloor-factory</code>. See <code>automation/RUNBOOK.md</code> if the service is not installed.</p>}
         <div className="slots">
           {prod.enabled
             ? <ActionButton action={setContinuous} args={[false, prod.bufferDays]} tone="danger" confirm="Stop the box from making new videos?">Turn off</ActionButton>
             : <ActionButton action={setContinuous} args={[true, prod.bufferDays || 2]} tone="primary">Turn on</ActionButton>}
           {[1, 2, 3, 5].map((n) => <ActionButton key={n} action={setContinuous} args={[prod.enabled, n]} tone={n === prod.bufferDays ? 'primary' : 'default'}>{n} day buffer</ActionButton>)}
         </div>
-        <p className="hint">Buffer {prod.buffer ?? '—'}{prod.bufferTarget ? ` / ${prod.bufferTarget}` : ''} scheduled in the window · last episode {prod.lastEpisode || 'none'}{prod.lastError ? ` · ${prod.lastError}` : ''}</p>
+        <p className="hint">Buffer {prod.buffer ?? '—'}{prod.bufferTarget ? ` / ${prod.bufferTarget}` : ''} scheduled in the window · last episode {prod.lastEpisode || 'none'}{prod.lastError ? ` · ${prod.lastError}` : ''}{prod.heartbeat ? ` · heartbeat ${time(prod.heartbeat)}` : ' · no worker heartbeat yet'}</p>
       </section>
 
       <section className="card stack">

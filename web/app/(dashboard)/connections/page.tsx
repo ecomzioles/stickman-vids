@@ -4,12 +4,13 @@ import { chooseAccount, connectPlatform, forgetComposioKey, runPostingNow, saveC
 import { callRpc, loadAll } from '@/lib/db';
 import { composioKey, listAccounts, type Account } from '@/lib/composio';
 import { production } from '@/lib/model';
-import { time } from '@/lib/time';
+import { relative, time } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Connections() {
   const { data } = await loadAll();
+  const now = Date.now();
   const s = (data.settings.find((d) => d.id === 'main')?.data ?? {}) as any;
   const ap = s.autopost ?? {};
   const health = (data.health.find((d) => d.id === 'website')?.data ?? null) as any;
@@ -30,7 +31,9 @@ export default async function Connections() {
   });
   const prod = production(data, Date.now());
   const autopilotReady = key && gemini && postingReady && !s.paused;
-  const autopilotOn = ap.enabled && prod.enabled && !s.paused;
+  const postingFresh = typeof health?.lastRun === 'number' && now - health.lastRun < 20 * 60_000;
+  const autopilotConfigured = ap.enabled && prod.enabled && !s.paused;
+  const autopilotOn = autopilotConfigured && prod.status === 'running' && postingFresh;
   const NAME = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok' } as const;
   const STEP = { instagram: '2. Instagram', youtube: '3. YouTube', tiktok: '4. TikTok' } as const;
   return (
@@ -50,16 +53,22 @@ export default async function Connections() {
       </section>
 
       <section className="card stack">
-        <div className="card-head"><h2>Full autopilot</h2><span className={`chip ${autopilotOn ? 'chip-scheduled' : 'chip-held'}`}>{s.paused ? 'Paused' : autopilotOn ? `On · ${prod.status}` : 'Off'}</span></div>
+        <div className="card-head"><h2>Full autopilot</h2><span className={`chip ${autopilotOn ? 'chip-scheduled' : 'chip-held'}`}>{s.paused ? 'Paused' : autopilotOn ? 'Running' : autopilotConfigured ? 'Needs attention' : 'Off'}</span></div>
         <p className="muted small">Start continuous video production and automatic posting together. The queue stays five days ahead and replenishes as videos post; it is not unlimited throughput. Generation still depends on the production-box service, provider quotas and configured spend limits. You must authorize each social account yourself.</p>
         {autopilotOn
-          ? <p className="hint">Automatic posting and continuous production are enabled. Production status: {prod.status}{prod.lastError ? ` · ${prod.lastError}` : ''}</p>
+          ? <p className="hint">The factory has a fresh heartbeat and the posting worker checked in {relative(health.lastRun, now)}.</p>
+          : autopilotConfigured
+            ? <div className="stack-sm">
+              {prod.status !== 'running' && <p className="small bad-text">Video production is enabled but not running: {prod.status === 'waiting' ? 'no recent heartbeat from the factory box. Start or repair hushfloor-factory.service on the Linux production machine.' : prod.lastError || 'the factory is backing off.'} <a href="/system">Open System status</a>.</p>}
+              {!postingFresh && <p className="small bad-text">Posting is enabled but the website worker has not checked in within 20 minutes ({health?.lastRun ? `last check ${relative(health.lastRun, now)}` : 'no check recorded'}). Verify the Supabase hushfloor-autopost cron job is scheduled every five minutes and calls this deployment with its authorization header. <a href="/system">Open System status</a>.</p>}
+              {health?.errors?.length > 0 && <p className="small bad-text">Last posting errors: {health.errors.slice(0, 3).join(' · ')}</p>}
+            </div>
           : s.paused
             ? <a className="btn btn-default" href="/settings">Resume in Settings</a>
             : <ActionButton action={startAutopilot} args={[]} tone="primary" disabled={!autopilotReady}
             title={!key ? 'Save the Composio API key first' : !gemini ? 'Save the Gemini API key on Daily videos first' : !postingReady ? 'Connect and choose an active account first' : s.paused ? 'Resume posting in Settings first' : undefined}
             confirm="Enable automatic posting to your connected account(s) and keep the production queue filled? Public posts will go out at their scheduled slots.">Start full autopilot</ActionButton>}
-        {!autopilotReady && !autopilotOn && !s.paused && <p className="hint">To enable: save the Composio and Gemini keys, connect and select at least one active posting account, and resume posting if paused.</p>}
+        {!autopilotReady && !autopilotConfigured && !s.paused && <p className="hint">To enable: save the Composio and Gemini keys, connect and select at least one active posting account, and resume posting if paused.</p>}
       </section>
 
       <section className="card stack">

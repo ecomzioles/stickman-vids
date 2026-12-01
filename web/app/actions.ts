@@ -360,7 +360,9 @@ export async function setWebsitePosting(on: unknown): Promise<ActionResult> {
     const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
     if (on === true && !(ap.instagram?.accountId || ap.youtube?.accountId || ap.tiktok?.accountId)) throw new ValidationError('Pick at least one account first');
     await writeDoc('settings', 'main', { autopost: { ...ap, enabled: on === true } });
-    return on === true ? 'Website posting is on. The site now posts every video itself.' : 'Website posting is off.';
+    return on === true
+      ? 'Website autopost is enabled. It runs only when the Supabase five-minute cron job is configured and reaching this site.'
+      : 'Website posting is off.';
   });
 }
 
@@ -398,7 +400,7 @@ export async function startAutopilot(): Promise<ActionResult> {
       continuous,
       autopost: { ...ap, enabled: true },
     });
-    return 'Autopilot started: the factory will keep a five-day queue full and the website will post eligible videos at their slots. Platform quotas, configured spend limits, and the production-box service still apply.';
+    return 'Autopilot switches are enabled for a five-day queue and scheduled posting. The factory box service and Supabase posting cron must also be running; check System for their live heartbeats.';
   });
 }
 
