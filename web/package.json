@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "motion": "14.14.0",
     "next": "15.5.28",
     "react": "19.2.9",
     "react-dom": "19.2.9"

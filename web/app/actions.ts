@@ -364,6 +364,44 @@ export async function setWebsitePosting(on: unknown): Promise<ActionResult> {
   });
 }
 
+export async function startAutopilot(): Promise<ActionResult> {
+  return run(async () => {
+    const { data } = await loadAll();
+    const main = (data.settings.find((d) => d.id === 'main')?.data as any) ?? {};
+    if (main.paused) throw new ValidationError('Posting is paused. Resume it in Settings before starting autopilot.');
+
+    const { composioKey, listAccounts } = await import('@/lib/composio');
+    const key = await composioKey();
+    if (!key) throw new ValidationError('Save a Composio API key and connect a posting account first.');
+    const hasGemini = await (await import('@/lib/db')).callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' });
+    if (!hasGemini) throw new ValidationError('Save a Gemini API key on Daily videos before starting content production.');
+
+    const ap = main.autopost ?? {};
+    const platforms = main.platforms ?? {};
+    const destinations = [
+      { toolkit: 'instagram', account: ap.instagram, enabled: platforms.instagram !== false && !!ap.instagram?.igUserId },
+      { toolkit: 'youtube', account: ap.youtube, enabled: platforms.youtube !== false },
+      { toolkit: 'tiktok', account: ap.tiktok, enabled: platforms.tiktok !== false },
+    ].filter((x) => x.enabled && x.account?.accountId);
+    if (!destinations.length) throw new ValidationError('Connect and choose at least one posting account on this page first.');
+
+    const connected = await listAccounts(key, destinations.map((x) => x.toolkit));
+    const hasActiveDestination = destinations.some(({ toolkit, account }) =>
+      connected.some((candidate) => candidate.toolkit === toolkit && candidate.id === account.accountId && /active/i.test(candidate.status)),
+    );
+    if (!hasActiveDestination) throw new ValidationError('Your selected posting account is not active. Reconnect it on this page and try again.');
+
+    const factory = main.factory ?? {};
+    const continuous = { enabled: true, bufferDays: 5, updatedAt: Date.now() };
+    await writeDoc('settings', 'main', {
+      factory: { ...factory, enabled: true, continuous },
+      continuous,
+      autopost: { ...ap, enabled: true },
+    });
+    return 'Autopilot started: the factory will keep a five-day queue full and the website will post eligible videos at their slots. Platform quotas, configured spend limits, and the production-box service still apply.';
+  });
+}
+
 export async function runPostingNow(): Promise<ActionResult> {
   return run(async () => {
     const { runAutopost } = await import('@/lib/autopost');

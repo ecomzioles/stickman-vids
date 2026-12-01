@@ -1,8 +1,9 @@
 import { ActionButton } from '@/components/Client';
 import { KeyForm, ConnectButton, ChooseAccount } from '@/components/Connections';
-import { chooseAccount, connectPlatform, forgetComposioKey, runPostingNow, saveComposioKey, setWebsitePosting } from '@/app/actions';
-import { loadAll } from '@/lib/db';
+import { chooseAccount, connectPlatform, forgetComposioKey, runPostingNow, saveComposioKey, setWebsitePosting, startAutopilot } from '@/app/actions';
+import { callRpc, loadAll } from '@/lib/db';
 import { composioKey, listAccounts, type Account } from '@/lib/composio';
+import { production } from '@/lib/model';
 import { time } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
@@ -17,8 +18,19 @@ export default async function Connections() {
 
   let accounts: Account[] = [], listError = '';
   if (key) { try { accounts = await listAccounts(key, ['instagram', 'youtube', 'tiktok']); } catch (e) { listError = (e as Error).message; } }
+  let gemini = false;
+  try { gemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }); } catch { /* setup state stays unavailable */ }
   const recent = data.log.filter((d) => String((d.data as any)?.msg ?? '').startsWith('website:')).slice(0, 8);
   const ready = !!key && !!(ap.instagram?.accountId || ap.youtube?.accountId || ap.tiktok?.accountId);
+  const postingReady = (['instagram', 'youtube', 'tiktok'] as const).some((p) => {
+    const selected = ap[p];
+    return s.platforms?.[p] !== false && !!selected?.accountId &&
+      (p !== 'instagram' || !!selected.igUserId) &&
+      accounts.some((a) => a.toolkit === p && a.id === selected.accountId && /active/i.test(a.status));
+  });
+  const prod = production(data, Date.now());
+  const autopilotReady = key && gemini && postingReady && !s.paused;
+  const autopilotOn = ap.enabled && prod.enabled && !s.paused;
   const NAME = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok' } as const;
   const STEP = { instagram: '2. Instagram', youtube: '3. YouTube', tiktok: '4. TikTok' } as const;
   return (
@@ -35,6 +47,19 @@ export default async function Connections() {
         </div>
         {eng?.lastRun ? <p className="hint">Replies &amp; stats: last run {time(eng.lastRun)}{eng.did?.length ? ` · ${eng.did.join(' · ')}` : ' · no new comments'}{eng.lastStats ? ` · stats refreshed ${time(eng.lastStats)}` : ''}{eng.errors?.length ? ` · problems: ${eng.errors.join(' · ')}` : ''}</p> : null}
         {health?.lastRun ? <p className="hint">Last check {time(health.lastRun)}{health.did?.length ? ` · ${health.did.join(' · ')}` : ' · nothing was due'}{health.errors?.length ? ` · problems: ${health.errors.join(' · ')}` : ''}</p> : null}
+      </section>
+
+      <section className="card stack">
+        <div className="card-head"><h2>Full autopilot</h2><span className={`chip ${autopilotOn ? 'chip-scheduled' : 'chip-held'}`}>{s.paused ? 'Paused' : autopilotOn ? `On · ${prod.status}` : 'Off'}</span></div>
+        <p className="muted small">Start continuous video production and automatic posting together. The queue stays five days ahead and replenishes as videos post; it is not unlimited throughput. Generation still depends on the production-box service, provider quotas and configured spend limits. You must authorize each social account yourself.</p>
+        {autopilotOn
+          ? <p className="hint">Automatic posting and continuous production are enabled. Production status: {prod.status}{prod.lastError ? ` · ${prod.lastError}` : ''}</p>
+          : s.paused
+            ? <a className="btn btn-default" href="/settings">Resume in Settings</a>
+            : <ActionButton action={startAutopilot} args={[]} tone="primary" disabled={!autopilotReady}
+            title={!key ? 'Save the Composio API key first' : !gemini ? 'Save the Gemini API key on Daily videos first' : !postingReady ? 'Connect and choose an active account first' : s.paused ? 'Resume posting in Settings first' : undefined}
+            confirm="Enable automatic posting to your connected account(s) and keep the production queue filled? Public posts will go out at their scheduled slots.">Start full autopilot</ActionButton>}
+        {!autopilotReady && !autopilotOn && !s.paused && <p className="hint">To enable: save the Composio and Gemini keys, connect and select at least one active posting account, and resume posting if paused.</p>}
       </section>
 
       <section className="card stack">
