@@ -1,5 +1,6 @@
 // View model: turns the raw night.docs collections into what each page shows.
 import type { Collections } from './types';
+import { isOwnHandle, ownHandles } from './self';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Raw = Record<string, { id: string; data: any }[]>;
@@ -7,10 +8,10 @@ const raw = (c: Collections) => c as unknown as Raw;
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const sum = (xs: (number | null)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0);
 
-export type PlatformKey = 'instagram' | 'youtube';
-export const PLATFORM_LABEL: Record<PlatformKey, string> = { instagram: 'Instagram', youtube: 'YouTube' };
+export type PlatformKey = 'instagram' | 'youtube' | 'tiktok';
+export const PLATFORM_LABEL: Record<PlatformKey, string> = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok' };
 
-export interface PlatformLink { id?: string; url?: string; status?: string; views: number | null; likes: number | null; comments: number | null; publishAt?: string }
+export interface PlatformLink { id?: string; url?: string; status?: string; views: number | null; likes: number | null; comments: number | null; publishAt?: string; postedAt?: number }
 export interface Video {
   id: string;
   title: string;
@@ -37,7 +38,7 @@ export interface Video {
 export interface Request { id: string; type: string; status: string; vaultId?: string; createdAt?: number; doneAt?: number; note?: string; error?: string; result?: any; commentId?: string; platform?: string; text?: string }
 
 function link(p: any): PlatformLink {
-  return { id: p?.id, url: p?.url, status: p?.status, views: num(p?.views), likes: num(p?.likes), comments: num(p?.comments), publishAt: p?.publishAt };
+  return { id: p?.id, url: p?.url, status: p?.status, views: num(p?.views), likes: num(p?.likes), comments: num(p?.comments), publishAt: p?.publishAt, postedAt: num(p?.postedAt) ?? undefined };
 }
 
 function cleanTitle(t: unknown, fallback: string): string {
@@ -87,19 +88,23 @@ function toVideo(id: string, d: any, kind: 'vault' | 'post'): Video {
     format: typeof d?.format === 'string' ? d.format : undefined,
     rules: Array.isArray(d?.rules) ? d.rules.map((r: any, i: number) => (typeof r === 'string' ? { n: i + 1, text: r } : { n: r.n ?? i + 1, text: r.text ?? '' })) : [],
     teaser: d?.teaser,
-    platforms: { instagram: pl.instagram ? link(pl.instagram) : undefined, youtube: pl.youtube ? link(pl.youtube) : undefined },
+    platforms: {
+      instagram: pl.instagram ? link(pl.instagram) : undefined,
+      youtube: pl.youtube ? link(pl.youtube) : undefined,
+      tiktok: pl.tiktok ? link(pl.tiktok) : undefined,
+    },
   };
 }
 
-export function videoViews(v: Video): number { return sum([v.platforms.instagram?.views ?? null, v.platforms.youtube?.views ?? null]); }
+export function videoViews(v: Video): number { return sum([v.platforms.instagram?.views ?? null, v.platforms.youtube?.views ?? null, v.platforms.tiktok?.views ?? null]); }
 
 export interface Totals { views: number; likes: number; comments: number; byPlatform: Record<PlatformKey, { views: number; likes: number; comments: number }>; syncedAt: number | null; videos: number }
 export function totals(c: Collections): Totals {
   const ps = posted(c);
   const by = (k: PlatformKey) => ({ views: sum(ps.map(v => v.platforms[k]?.views ?? null)), likes: sum(ps.map(v => v.platforms[k]?.likes ?? null)), comments: sum(ps.map(v => v.platforms[k]?.comments ?? null)) });
-  const ig = by('instagram'), yt = by('youtube');
+  const ig = by('instagram'), yt = by('youtube'), tt = by('tiktok');
   const m = raw(c).metrics.map(d => num(d.data?.ts)).filter((x): x is number => x !== null).sort((a, b) => b - a)[0] ?? null;
-  return { views: ig.views + yt.views, likes: ig.likes + yt.likes, comments: ig.comments + yt.comments, byPlatform: { instagram: ig, youtube: yt }, syncedAt: m, videos: ps.length };
+  return { views: ig.views + yt.views + tt.views, likes: ig.likes + yt.likes + tt.likes, comments: ig.comments + yt.comments + tt.comments, byPlatform: { instagram: ig, youtube: yt, tiktok: tt }, syncedAt: m, videos: ps.length };
 }
 
 export function requests(c: Collections): Request[] {
@@ -108,14 +113,20 @@ export function requests(c: Collections): Request[] {
 export const openRequests = (c: Collections) => requests(c).filter(r => r.status === 'pending' || r.status === 'running');
 export const requestFor = (c: Collections, vaultId: string, type = 'post_now') => openRequests(c).find(r => r.type === type && r.vaultId === vaultId) ?? null;
 
-export interface Comment { id: string; platform: string; text: string; author?: string; ts?: number; episodeId?: string; status?: string; reply?: { text?: string; at?: number } | null; pendingReply?: string | null }
+export interface Comment { id: string; platform: string; text: string; author?: string; ts?: number; episodeId?: string; status?: string; self?: boolean; reply?: { text?: string; at?: number } | null; pendingReply?: string | null }
 export function comments(c: Collections): Comment[] {
   const pending = openRequests(c).filter(r => r.type === 'reply');
-  return raw(c).comments.map(d => ({
-    id: d.id, platform: d.data?.platform ?? '', text: d.data?.text ?? '', author: d.data?.author ?? d.data?.username, ts: num(d.data?.ts) ?? undefined,
-    episodeId: d.data?.episodeId, status: d.data?.status, reply: d.data?.reply ?? null,
-    pendingReply: pending.find(r => r.commentId === d.id)?.text ?? null,
-  })).sort((a, b) => (b.ts ?? 0) - (a.ts ?? 0));
+  const settingsDoc = raw(c).settings.find(d => d.id === 'main')?.data;
+  const handles = ownHandles(settingsDoc as any);
+  return raw(c).comments.map(d => {
+    const author = d.data?.author ?? d.data?.username;
+    const self = d.data?.selfComment === true || isOwnHandle(author, handles);
+    return {
+      id: d.id, platform: d.data?.platform ?? '', text: d.data?.text ?? '', author, ts: num(d.data?.ts) ?? undefined,
+      episodeId: d.data?.episodeId, status: d.data?.status, self, reply: d.data?.reply ?? null,
+      pendingReply: pending.find(r => r.commentId === d.id)?.text ?? null,
+    };
+  }).sort((a, b) => (b.ts ?? 0) - (a.ts ?? 0));
 }
 
 export interface LogLine { id: string; ts: number; level: string; msg: string }
@@ -126,10 +137,14 @@ export function logLines(c: Collections, n = 60): LogLine[] {
 export interface TikTokState { status: 'connected' | 'link' | 'not_connected'; link?: string; linkAt?: number; account?: string }
 export function settings(c: Collections): { paused: boolean; slots: string[]; platforms: Record<PlatformKey, boolean>; tiktok: TikTokState } {
   const s = raw(c).settings.find(d => d.id === 'main')?.data ?? {};
+  const apTt = s.autopost?.tiktok ?? {};
   const t = s.tiktok ?? {};
   const linkFresh = t.link && t.linkAt && Date.now() - t.linkAt < 10 * 60_000;
-  const tiktok: TikTokState = t.status === 'connected' ? { status: 'connected', account: t.account } : linkFresh ? { status: 'link', link: t.link, linkAt: t.linkAt } : { status: 'not_connected' };
-  return { paused: !!s.paused, slots: Array.isArray(s.slotsLocal) ? s.slotsLocal : ['13:15', '21:15'], platforms: { instagram: s.platforms?.instagram !== false, youtube: s.platforms?.youtube !== false }, tiktok };
+  const tiktok: TikTokState = apTt.accountId
+    ? { status: 'connected', account: apTt.label || t.account }
+    : t.status === 'connected' ? { status: 'connected', account: t.account }
+    : linkFresh ? { status: 'link', link: t.link, linkAt: t.linkAt } : { status: 'not_connected' };
+  return { paused: !!s.paused, slots: Array.isArray(s.slotsLocal) ? s.slotsLocal : ['13:15', '18:15', '21:15'], platforms: { instagram: s.platforms?.instagram !== false, youtube: s.platforms?.youtube !== false, tiktok: s.platforms?.tiktok !== false }, tiktok };
 }
 
 export interface Idea { id: string; text: string; createdAt?: number; status: string; usedBy?: string }
@@ -200,21 +215,61 @@ export interface Insights {
 }
 export function insights(c: Collections, now: number): Insights {
   const ps = posted(c);
+  const vaultArc = new Map(raw(c).vault.map(d => [d.id, (d.data?.arcTag ?? d.data?.series?.tag) as string | undefined]));
   const arcs = new Map<string, { views: number; videos: number }>();
-  for (const v of ps) { const k = v.arc || 'Standalone'; const a = arcs.get(k) ?? { views: 0, videos: 0 }; a.views += videoViews(v); a.videos++; arcs.set(k, a); }
+  for (const v of ps) {
+    const k = v.arc || vaultArc.get(v.id) || v.title;
+    if (!k) continue;
+    const a = arcs.get(k) ?? { views: 0, videos: 0 }; a.views += videoViews(v); a.videos++; arcs.set(k, a);
+  }
   const slots = new Map<string, { sum: number; n: number }>();
   for (const v of ps) {
-    if (!v.postedAt) continue;
-    const hh = new Date(v.postedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+    const when = v.slotAt || v.postedAt;
+    if (!when) continue;
+    const hh = new Date(when).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/London' });
     const k = hh.slice(0, 2) + ':00';
+    // 00:00 is the stamp left by early batch posts, not a real hour, unless a real sample exists.
+    if (k === '00:00') continue;
     const s = slots.get(k) ?? { sum: 0, n: 0 }; s.sum += videoViews(v); s.n++; slots.set(k, s);
   }
-  const cm = comments(c);
+  const cm = comments(c).filter(x => !x.self);
+  const bySlot = [...slots].filter(([, s]) => s.n >= 3).map(([slot, s]) => ({ slot, avg: Math.round(s.sum / s.n), videos: s.n })).sort((a, b) => a.slot.localeCompare(b.slot));
   return {
     byArc: [...arcs].map(([arc, a]) => ({ arc, ...a })).sort((a, b) => b.views - a.views),
-    bySlot: [...slots].map(([slot, s]) => ({ slot, avg: Math.round(s.sum / s.n), videos: s.n })).sort((a, b) => a.slot.localeCompare(b.slot)),
-    top: [...ps].sort((a, b) => videoViews(b) - videoViews(a)).slice(0, 5),
-    replies: { total: cm.filter(x => x.reply).length, last24h: cm.filter(x => x.reply?.at && now - x.reply.at < 864e5).length, waiting: cm.filter(x => !x.reply && x.status !== 'skipped' && x.status !== 'needs_me').length },
+    bySlot,
+    top: [...ps].sort((a, b) => videoViews(b) - videoViews(a)).slice(0, 8),
+    replies: { total: cm.filter(x => x.reply).length, last24h: cm.filter(x => x.reply?.at && now - x.reply.at < 864e5).length, waiting: cm.filter(x => !x.reply && x.status !== 'skipped' && x.status !== 'needs_me' && x.status !== 'spam').length },
+  };
+}
+
+export interface Production {
+  enabled: boolean;
+  bufferDays: number;
+  status: 'running' | 'stopped' | 'backing-off' | 'waiting';
+  buffer: number | null;
+  bufferTarget: number | null;
+  lastEpisode?: string | null;
+  lastError?: string;
+  heartbeat?: number;
+  lastRun?: number;
+}
+export function production(c: Collections, now: number): Production {
+  const s = raw(c).settings.find(d => d.id === 'main')?.data ?? {};
+  const fac = (s.factory ?? {}) as any;
+  const cont = fac.continuous ?? s.continuous ?? {};
+  const health = (raw(c).health.find(d => d.id === 'factory')?.data ?? {}) as any;
+  const beat = health.continuous ?? {};
+  const enabled = !!cont.enabled;
+  const fresh = typeof beat.heartbeat === 'number' && now - beat.heartbeat < 3 * 60_000;
+  const status: Production['status'] = !enabled ? 'stopped' : beat.status === 'backing-off' ? 'backing-off' : fresh && beat.running ? 'running' : 'waiting';
+  const queued = raw(c).vault.filter(d => d.data?.status === 'scheduled' && Number(d.data?.slotAt) > now).length;
+  return {
+    enabled, bufferDays: Number(cont.bufferDays ?? 2), status,
+    buffer: typeof beat.buffer === 'number' ? beat.buffer : queued,
+    bufferTarget: typeof beat.bufferTarget === 'number' ? beat.bufferTarget : null,
+    lastEpisode: beat.lastEpisode ?? (Array.isArray(health.made) ? health.made[health.made.length - 1] : null),
+    lastError: beat.lastError || (health.ok === false ? (health.errors ?? [])[0] : '') || '',
+    heartbeat: beat.heartbeat, lastRun: health.lastRun,
   };
 }
 

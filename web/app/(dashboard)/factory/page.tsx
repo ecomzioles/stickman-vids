@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ActionButton } from '@/components/Client';
 import { KeyForm } from '@/components/Connections';
 import { BanForm, DirectionForm, Unban } from '@/components/Factory';
-import { forgetGeminiKey, makeTestAutovid, saveFactoryDirection, saveGeminiKey, setBannedTheme, setContentMode, setFactory, setWeekly } from '@/app/actions';
+import { forgetGeminiKey, makeTestAutovid, saveFactoryDirection, saveGeminiKey, setBannedTheme, setContentMode, setContinuous, setFactory, setWeekly } from '@/app/actions';
+import { production } from '@/lib/model';
 import { callRpc, loadAll } from '@/lib/db';
 import { time } from '@/lib/time';
 import { githubToken, monthMinutes } from '@/lib/github';
@@ -10,7 +11,7 @@ import { githubToken, monthMinutes } from '@/lib/github';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Daily videos' };
 
-const SLOTS = ['09:15', '11:15', '13:15', '16:15', '18:15', '21:15'];
+  const SLOTS = ['13:15', '18:15', '21:15'];
 const DAY = 86_400_000;
 
 function londonSlot(dayOffset: number, hm: string, now: number): number {
@@ -29,7 +30,8 @@ export default async function Factory() {
   const fac = s.factory ?? {};
   const on = fac.enabled !== false;
   const perDay = Number(fac.perDay ?? 6);
-  const slots: string[] = Array.isArray(fac.slotsLocal) && fac.slotsLocal.length ? fac.slotsLocal : SLOTS;
+  const slots: string[] = Array.isArray(s.slotsLocal) && s.slotsLocal.length ? s.slotsLocal : SLOTS;
+  const prod = production(data, now);
   const health = (data.health.find((d) => d.id === 'factory')?.data ?? null) as any;
   let gemini = false; try { gemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }); } catch { /* demo */ }
   const vault = data.vault.map((d) => ({ id: d.id, ...(d.data as any) })).filter((v) => v.slotAt);
@@ -73,10 +75,21 @@ export default async function Factory() {
   return (
     <div className="stack-lg">
       <div className="page-head"><h1>Daily videos</h1></div>
+      <section className="card stack">
+        <div className="card-head"><h2>Continuous production</h2><span className={`chip ${prod.status === 'running' ? 'chip-scheduled' : prod.status === 'backing-off' ? 'chip-held' : 'chip-failed'}`}>{prod.status}</span></div>
+        <p className="muted small">The box service keeps making videos while this is on. It fills the buffer, waits, and retries after a quota error. Turn it off here and it stops. No assistant is in the loop.</p>
+        <div className="slots">
+          {prod.enabled
+            ? <ActionButton action={setContinuous} args={[false, prod.bufferDays]} tone="danger" confirm="Stop the box from making new videos?">Turn off</ActionButton>
+            : <ActionButton action={setContinuous} args={[true, prod.bufferDays || 2]} tone="primary">Turn on</ActionButton>}
+          {[1, 2, 3, 5].map((n) => <ActionButton key={n} action={setContinuous} args={[prod.enabled, n]} tone={n === prod.bufferDays ? 'primary' : 'default'}>{n} day buffer</ActionButton>)}
+        </div>
+        <p className="hint">Buffer {prod.buffer ?? '—'}{prod.bufferTarget ? ` / ${prod.bufferTarget}` : ''} scheduled in the window · last episode {prod.lastEpisode || 'none'}{prod.lastError ? ` · ${prod.lastError}` : ''}</p>
+      </section>
 
       <section className="card stack">
         <div className="card-head"><h2>Robot writer</h2><span className={`chip ${gemini && on ? 'chip-scheduled' : 'chip-held'}`}>{!gemini ? 'Needs a Gemini key' : on ? `On · up to ${perDay} a day` : 'Off'}</span></div>
-        <p className="muted">Every morning at about 9 AM (UK) a GitHub server writes new two-part horror stories with Google Gemini, checks that every scene shows what the narrator says, voices them with Kokoro, animates them with sound on every action, tests them, then drops them into the empty slots below. Claude is not involved and it costs nothing.</p>
+        <p className="muted">The box writes a two-part horror story with Gemini, voices it with Kokoro, renders the night 3D film, and queues it into the posting slots below. The website posts it. Nothing here calls an assistant.</p>
         {gemini ? (
           <div className="setting-row"><div className="muted small">Your Gemini key is stored in the database's private vault, never in the browser or the code.</div>
             <ActionButton action={forgetGeminiKey} args={[]} tone="quiet" confirm="Remove the Gemini key? New videos stop being made.">Remove key</ActionButton></div>

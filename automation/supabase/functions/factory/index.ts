@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
         const posted = docs.filter((d) => d.collection === 'posts').map((d) => d.id);
         // viewer and owner story ideas waiting to be made (newest and most liked first)
         const ideas = docs.filter((d) => d.collection === 'ideas' && (d.data?.status ?? 'new') === 'new').map((d) => ({ id: d.id, text: String(d.data.text ?? '').slice(0, 400), source: d.data.source ?? 'owner', likes: Number(d.data.likes ?? 0), createdAt: Number(d.data.createdAt ?? 0) }));
-        return json({ caller, factory: settings.factory ?? {}, vault, posted, ideas, gemini: caller === 'github' ? await rpc<string | null>('night_factory_secret', { p_key: 'gemini_api_key' }) : undefined });
+        const gemini = caller === 'github' || caller === 'key' ? await rpc<string | null>('night_factory_secret', { p_key: 'gemini_api_key' }) : undefined;
+        return json({ caller, factory: settings.factory ?? {}, slotsLocal: settings.slotsLocal ?? null, continuous: settings.continuous ?? settings.factory?.continuous ?? { enabled: false, bufferDays: 2 }, vault, posted, ideas, gemini });
       }
       case 'sign': {
         const paths: unknown[] = Array.isArray(body.paths) ? body.paths.slice(0, 20) : [];

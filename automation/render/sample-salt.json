@@ -1,0 +1,21 @@
+{
+  "id": "hf-sample",
+  "title": "THE SALT WELL",
+  "series": "THE SALT WELL",
+  "place": "CROW'S CREEK",
+  "part": 1,
+  "lines": [
+    {"text": "He is filling his own cellar with water.", "focus": "hook", "sfx": "hose"},
+    {"text": "The river is still a mile off.", "focus": "street", "sfx": "splash"},
+    {"text": "And the whole street is stacking sandbags the other way.", "focus": "street", "sfx": "thud"},
+    {"text": "His neighbour leans on the fence.", "focus": "sceptic"},
+    {"text": "The flood is not till tomorrow, pal. You are drowning your own house.", "focus": "sceptic", "sfx": "thud"},
+    {"text": "He does not stop. Salt in the water. Iron nails along the sill.", "focus": "hook", "sfx": "hose"},
+    {"text": "You can hear the well in the yard start to pull.", "focus": "street", "sfx": "bell"},
+    {"text": "The cellar is a lung. Fill it first, and the river has nowhere to shove.", "focus": "cutaway", "sfx": "splash"},
+    {"text": "Sandbags do nothing once the ground is already full.", "focus": "cutaway"},
+    {"text": "The neighbour's wall is an empty can. Pressure folds it.", "focus": "cutaway", "sfx": "crack"},
+    {"text": "By the time the water hits the road, one house is still standing.", "focus": "payoff", "sfx": "boom"},
+    {"text": "The other one cracks from the foundation up. And the crack is coming for", "focus": "payoff", "sfx": "crack"}
+  ]
+}

@@ -1,7 +1,7 @@
 /* HUSHFLOOR studio — one dark theme, one accent, thin rules, real numbers. */
 :root {
-  --bg: #0D0D0F; --surface: #141417; --surface-2: #1A1A1E; --line: #26262C; --line-2: #33333A;
-  --text: #ECECEF; --muted: #8C8C96; --faint: #5C5C66;
+  --bg: #070B1A; --surface: #10162A; --surface-2: #172036; --line: #243049; --line-2: #31415C;
+  --text: #F4F1EA; --muted: #B7B1A4; --faint: #7E8796;
   --accent: #E9A23B; --accent-ink: #1A1206;
   --ig: #D9577A; --yt: #E5484D; --ok: #46A879; --warn: #D9A441; --bad: #E5484D; --info: #6E9BD8;
   --r: 10px; --font: var(--font-hanken), ui-sans-serif, system-ui, sans-serif; --mono: var(--font-plex), ui-monospace, monospace;
@@ -23,7 +23,12 @@ h2, .h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transf
 
 /* shell */
 .app { min-height: 100vh; }
-.top { position: sticky; top: 0; z-index: 10; background: rgba(13, 13, 15, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 10; background: #070B1A; border-bottom: 1px solid var(--line); }
+.strip { display: flex; gap: 18px; flex-wrap: wrap; padding: 8px 28px 10px; max-width: 1280px; margin: 0 auto; font: 12px/1.4 var(--mono); color: var(--muted); }
+.strip b { color: var(--text); font-weight: 500; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.grid th, table.grid td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font: 600 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .top-row { max-width: 1160px; margin: 0 auto; padding: 16px 28px 8px; display: flex; align-items: center; gap: 16px; }
 .brand { font-weight: 700; letter-spacing: 0.22em; font-size: 14px; }
 .spacer { flex: 1; }

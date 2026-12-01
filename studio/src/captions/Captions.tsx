@@ -41,7 +41,7 @@ function captionSize(text: string): number {
 export const Captions: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const frame = useCurrentFrame();
   const chunk = tl.chunks.find(c => frame >= c.fromFrame && frame < c.toFrame);
-  if (!chunk || captionHiddenByHook(tl, frame)) return null;
+  if (!chunk || captionHiddenByHook(tl, frame) || frame >= tl.poll.from) return null;
   const { kit } = resolveStyle(tl);
   const accent = kit.captionAccent === 'paper' ? C.lime : CAPTION_ACCENT_HEX[kit.captionAccent];
   const active = activeToken(chunk, frame);

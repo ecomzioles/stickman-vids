@@ -2,11 +2,9 @@
 # No Claude and no stored secrets: the job logs in to the Supabase "factory" gateway with GitHub's own OIDC token.
 name: Daily videos
 
+# Schedule is off. The box service (automation/factory/supervise.py) makes the videos.
+# workflow_dispatch is only a manual fallback if the box is down. It does not upload artifacts.
 on:
-  schedule:
-    - cron: '17 9 * * *'   # 09:17 UTC every day, just after Google's free Gemini allowance resets (midnight Pacific)
-    - cron: '37 8 * * 0'   # weekly batch: Sunday 08:37 UTC, factory.weekly.count videos (default 60) over 6 machines
-    - cron: '23 5,17 * * *' # stager (twice a day): copies videos due within 3 days from the GitHub release into the posting bucket
   workflow_dispatch:
     inputs:
       count:
@@ -171,30 +169,6 @@ jobs:
           # problems are written to the dashboard log and health card; the run itself stays green so GitHub sends no failure emails
           python3 -u automation/factory/run.py $ARGS || echo "::warning::some videos were not made (details in the dashboard log)"
 
-      - name: Keep the test autovid
-        if: always() && github.event.inputs.autovid_test == 'yes' && matrix.shard == 0
-        uses: actions/upload-artifact@v4
-        with:
-          name: autovid-test
-          path: |
-            studio/out/autovid-test/*.mp4
-            studio/out/autovid-test/*.json
-            studio/out/av-*.log
-          retention-days: 14
-          if-no-files-found: ignore
-
-      - name: Keep the logs
+      - name: Done
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: factory-logs-${{ matrix.shard }}
-          path: |
-            studio/out/*.log
-            studio/out/*/contact.png
-            studio/out/v3-*/post.mp4
-            studio/out/v3-*/contact.png
-            studio/episodes/hf-*.json
-            studio/out/av-*.log
-            studio/autovids/av-*/episode.json
-          retention-days: 7
-          if-no-files-found: ignore
+        run: echo "Fallback run finished. Masters stay on the box, not in GitHub artifacts."

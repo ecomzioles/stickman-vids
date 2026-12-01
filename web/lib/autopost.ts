@@ -33,6 +33,17 @@ async function deleteStorage(url: string): Promise<boolean> {
 
 const isGithubAsset = (url: string) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\//.test(url);
 
+/** 404 means the master has not been staged yet. That is a wait, not a failed upload. */
+async function fileReady(url: string): Promise<'ready' | 'missing' | 'unknown'> {
+  try {
+    const r = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(12_000) });
+    if (r.status === 404 || r.status === 403) return 'missing';
+    if (r.ok) return 'ready';
+    return 'unknown';
+  } catch { return 'unknown'; }
+}
+const notStagedYet = (msg: string) => /404|not found|could not download|no such/i.test(msg);
+
 /** Instagram's fetcher wants the file itself: a GitHub release link answers with a redirect to a short-lived signed
  *  address, so hand Instagram that address (it fetches the video within seconds of the container call). */
 async function directUrl(url: string): Promise<string> {
@@ -182,6 +193,11 @@ async function runTick(now: number): Promise<TickResult> {
       const next = vault.find((v) => ['scheduled', 'published'].includes(v.data.status) && !v.data.hold && (v.data.autopost?.ytErrors ?? 0) < 3 && v.data.finalUrl && !v.data.platforms?.youtube?.id && num(v.data.slotAt) < now + 12 * 86_400_000
         && !(v.data.autopost?.ytLockAt && now - v.data.autopost.ytLockAt < 15 * MIN));
       if (next) {
+        const ready = await fileReady(String(next.data.finalUrl));
+        if (ready === 'missing') {
+          await save(next, { autopost: { ytLockAt: 0, lastError: 'youtube upload: file is not in storage yet' } });
+          did.push(`${next.id} YouTube waiting until the file is in storage`);
+        } else {
         const a = next.data.autopost ?? {}, meta = next.data.youtubeMeta ?? {};
         await save(next, { autopost: { ytLockAt: now } });
         try {
@@ -209,7 +225,11 @@ async function runTick(now: number): Promise<TickResult> {
             await put('settings', 'main', { autopost: { ...ap, ytBlockedDay: today } });
             await save(next, { autopost: { ytLockAt: 0 } });
             did.push('YouTube daily limit reached; uploads resume tomorrow'); await log('YouTube daily limit reached; uploads resume tomorrow');
+          } else if (notStagedYet(e instanceof Error ? e.message : String(e))) {
+            await save(next, { autopost: { ytLockAt: 0, lastError: 'youtube upload: file is not in storage yet' } });
+            did.push(`${next.id} YouTube file was not ready; not counting it as a failure`);
           } else await fail(next, 'youtube upload', e);
+        }
         }
       }
     }
@@ -228,8 +248,8 @@ async function runTick(now: number): Promise<TickResult> {
           const code = String(deep(st, 'status') ?? '');
           if (/PUBLISH_COMPLETE|SEND_TO_USER_INBOX/.test(code)) {
             const postId = deep(st, 'publicaly_available_post_id') ?? deep(st, 'post_id');
-            const done = { ...rec, done: true, status: code === 'PUBLISH_COMPLETE' ? 'published' : 'inbox', postId: postId ? String(postId) : undefined, postedAt: now };
-            await save(v, { platforms: { tiktok: done } });
+            const done = { ...rec, id: postId ? String(postId) : rec?.id, done: true, status: code === 'PUBLISH_COMPLETE' ? 'published' : 'inbox', postId: postId ? String(postId) : undefined, postedAt: now, url: postId ? `https://www.tiktok.com/@hush_floor/video/${postId}` : rec?.url };
+            await save(v, { platforms: { tiktok: done }, autopost: { ttDone: true, ttPostedAt: now } });
             await savePost(v.id, { platforms: { tiktok: done } }).catch(() => undefined);
             did.push(`${v.id} live on TikTok (${done.status})`); await log(`${v.id} live on TikTok (${done.status}, ${tt.privacy})`);
           } else if (/FAILED/.test(code)) {
@@ -239,8 +259,10 @@ async function runTick(now: number): Promise<TickResult> {
           continue;
         }
         if (!v.data.finalUrl) continue;
+        const ready = await fileReady(String(v.data.finalUrl));
+        if (ready === 'missing') { did.push(`${v.id} TikTok waiting until the file is in storage`); continue; }
         const s3key = await stageFile(key, v.data.finalUrl, `${v.id}.mp4`, 'video/mp4', 'tiktok', 'TIKTOK_UPLOAD_VIDEO');
-        const caption = String(v.data.tiktok?.caption ?? v.data.instagram?.caption ?? v.data.title ?? '').replace(/#reels\b/, '#fyp').slice(0, 2200);
+        const caption = String(v.data.tiktok?.caption ?? v.data.instagram?.caption ?? v.data.title ?? '').replace(/#reels\b|#explore\b|#shorts\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 2200);
         const r = await execute(key, 'TIKTOK_UPLOAD_VIDEO', tt.accountId, {
           file_to_upload: { name: `${v.id}.mp4`, mimetype: 'video/mp4', s3key }, caption, publish: true, privacy_level: tt.privacy ?? 'SELF_ONLY',
           ...(v.data.instagram?.thumbOffsetMs ? { video_cover_timestamp_ms: v.data.instagram.thumbOffsetMs } : {}),
