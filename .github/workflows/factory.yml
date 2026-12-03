@@ -172,3 +172,15 @@ jobs:
       - name: Done
         if: always()
         run: echo "Fallback run finished. Masters stay on the box, not in GitHub artifacts."
+
+      - name: Keep render QA diagnostics
+        if: always() && github.event.inputs.test != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-qa-${{ github.run_id }}
+          path: |
+            studio/out/*/qa.json
+            studio/out/*/timeline.json
+            studio/out/*/qa_frames/*.png
+          if-no-files-found: warn
+          retention-days: 7

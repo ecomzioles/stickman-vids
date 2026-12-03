@@ -163,7 +163,7 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   const band = { x0: 0, x1: W, y0: Y.caption * H - 0.05 * H, y1: Y.caption * H + 0.05 * H };
   const sty = resolveStyle(tl);
   const fills = [hex('#FFFFFF'), hex('#F4F1EA'), hex(sty.accent), ...Object.values(CAPTION_ACCENT_HEX).map(hex), ...Object.values(sty.look.accent).map(hex), hex(ACCENT.lime), hex(ACCENT.blue), hex(ACCENT.orange)];
-  let capMiss: { frame: number; sceneId: string; text: string; pixels: number }[] = [], capOut: number[] = [], capChecked = 0;
+  let capMiss: { frame: number; fromFrame: number; toFrame: number; sceneId: string; text: string; pixels: number }[] = [], capOut: number[] = [], capChecked = 0;
   const sceneIds = new Set(tl.scenes.map(s => s.id));
   tl.chunks.forEach((c, i) => {
     if (!sceneIds.has(c.sceneId)) return;
@@ -171,11 +171,14 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
     const im = img(capSamples[i]); if (!im) return;
     capChecked++;
     const r = captionPixels(im, band, fills);
-    if (r.n < 400) capMiss.push({ frame: capSamples[i], sceneId: c.sceneId, text: c.tokens.map(t => t.text).join(' '), pixels: r.n });
+    if (r.n < 400) capMiss.push({
+      frame: capSamples[i], fromFrame: c.fromFrame, toFrame: c.toFrame,
+      sceneId: c.sceneId, text: c.tokens.map(t => t.text).join(' '), pixels: r.n,
+    });
     else if (r.minX < 0.04 * W || r.maxX > 0.96 * W) capOut.push(capSamples[i]);
   });
   g('D3', 'caption present', capMiss.length === 0,
-    capMiss.length ? capMiss.slice(0, 8).map(m => `${m.sceneId} "${m.text}" @${m.frame} (${m.pixels}px)`).join('; ') : `${capChecked} chunks checked`,
+    capMiss.length ? capMiss.slice(0, 8).map(m => `${m.sceneId} "${m.text}" @${m.frame} [${m.fromFrame}-${m.toFrame}) (${m.pixels}px)`).join('; ') : `${capChecked} chunks checked`,
     '>= 400 caption px', 'Fonts or caption layer failed; run doctor:deep');
   const imA = img(afterLast);
   // the teaser end card draws its own text in the band, so only frames before it count
