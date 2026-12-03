@@ -17,6 +17,10 @@ import { captionHiddenByHook } from '../ui/hook.ts';
 
 export interface Gate { id: string; name: string; status: 'pass' | 'warn' | 'error' | 'skip'; value: string; threshold: string; remedy?: string }
 
+export function captionSampleFrame(fromFrame: number, toFrame: number): number {
+  return Math.floor((fromFrame + toFrame) / 2);
+}
+
 function moovFirst(file: string): boolean {
   const fd = openSync(file, 'r'); const buf = Buffer.alloc(8); let off = 0; const size = statSync(file).size;
   try {
@@ -141,7 +145,7 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
 
   // frames to sample
   const need: number[] = [];
-  const capSamples = tl.chunks.map(c => Math.round((c.fromFrame + c.toFrame) / 2));
+  const capSamples = tl.chunks.map(c => captionSampleFrame(c.fromFrame, c.toFrame));
   need.push(...capSamples);
   const afterLast = Math.min(tl.totalFrames - 2, (tl.chunks[tl.chunks.length - 1]?.toFrame ?? 0) + 6);
   need.push(afterLast);
