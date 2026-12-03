@@ -17,6 +17,10 @@ import { captionHiddenByHook } from '../ui/hook.ts';
 
 export interface Gate { id: string; name: string; status: 'pass' | 'warn' | 'error' | 'skip'; value: string; threshold: string; remedy?: string }
 
+export function captionSampleFrame(fromFrame: number, toFrame: number): number {
+  return Math.floor((fromFrame + toFrame) / 2);
+}
+
 function moovFirst(file: string): boolean {
   const fd = openSync(file, 'r'); const buf = Buffer.alloc(8); let off = 0; const size = statSync(file).size;
   try {
@@ -141,7 +145,7 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
 
   // frames to sample
   const need: number[] = [];
-  const capSamples = tl.chunks.map(c => Math.round((c.fromFrame + c.toFrame) / 2));
+  const capSamples = tl.chunks.map(c => captionSampleFrame(c.fromFrame, c.toFrame));
   need.push(...capSamples);
   const afterLast = Math.min(tl.totalFrames - 2, (tl.chunks[tl.chunks.length - 1]?.toFrame ?? 0) + 6);
   need.push(afterLast);
@@ -159,15 +163,23 @@ export async function runQa(outDir: string, o: { placeholder?: boolean } = {}): 
   const band = { x0: 0, x1: W, y0: Y.caption * H - 0.05 * H, y1: Y.caption * H + 0.05 * H };
   const sty = resolveStyle(tl);
   const fills = [hex('#FFFFFF'), hex('#F4F1EA'), hex(sty.accent), ...Object.values(CAPTION_ACCENT_HEX).map(hex), ...Object.values(sty.look.accent).map(hex), hex(ACCENT.lime), hex(ACCENT.blue), hex(ACCENT.orange)];
-  let capMiss: number[] = [], capOut: number[] = [];
+  let capMiss: { frame: number; fromFrame: number; toFrame: number; sceneId: string; text: string; pixels: number }[] = [], capOut: number[] = [], capChecked = 0;
+  const sceneIds = new Set(tl.scenes.map(s => s.id));
   tl.chunks.forEach((c, i) => {
+    if (!sceneIds.has(c.sceneId)) return;
     if (captionHiddenByHook(tl, capSamples[i])) return; // the hook card carries the first line
     const im = img(capSamples[i]); if (!im) return;
+    capChecked++;
     const r = captionPixels(im, band, fills);
-    if (r.n < 400) capMiss.push(capSamples[i]);
+    if (r.n < 400) capMiss.push({
+      frame: capSamples[i], fromFrame: c.fromFrame, toFrame: c.toFrame,
+      sceneId: c.sceneId, text: c.tokens.map(t => t.text).join(' '), pixels: r.n,
+    });
     else if (r.minX < 0.04 * W || r.maxX > 0.96 * W) capOut.push(capSamples[i]);
   });
-  g('D3', 'caption present', capMiss.length === 0, capMiss.length ? `missing at frames ${capMiss.slice(0, 8).join(', ')}` : `${tl.chunks.length} chunks checked`, '>= 400 caption px', 'Fonts or caption layer failed; run doctor:deep');
+  g('D3', 'caption present', capMiss.length === 0,
+    capMiss.length ? capMiss.slice(0, 8).map(m => `${m.sceneId} "${m.text}" @${m.frame} [${m.fromFrame}-${m.toFrame}) (${m.pixels}px)`).join('; ') : `${capChecked} chunks checked`,
+    '>= 400 caption px', 'Fonts or caption layer failed; run doctor:deep');
   const imA = img(afterLast);
   // the teaser end card draws its own text in the band, so only frames before it count
   const absent = imA && afterLast < tl.teaser.from ? captionPixels(imA, band, fills).n : 0;
