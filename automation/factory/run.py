@@ -24,7 +24,19 @@ PUBLIC = 'https://jlsiabmtwkjehvitfzjt.supabase.co/storage/v1/object/public/vide
 PREFIX = 'hf-u9Kq4mZ2vT7xR3pL/'
 # Where new video files go. 'github' (default): assets on a GitHub release of this public repo, no size limit and free.
 # 'supabase': the old 1 GB bucket (full in Nov 2026). Videos already in the bucket keep their Supabase links.
-STORAGE = os.environ.get('FACTORY_STORAGE', 'github').strip() or 'github'
+# 'local' on the box: masters stay in FACTORY_LIBRARY and move to Supabase only
+# shortly before the slot. GitHub Actions (ephemeral) uploads straight to Supabase.
+def storage_mode():
+    s = os.environ.get('FACTORY_STORAGE', '').strip()
+    if s:
+        return s
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        return 'supabase'
+    return 'local'
+
+
+STORAGE = storage_mode()
+LIBRARY = os.environ.get('FACTORY_LIBRARY', '/workspace/hushfloor/library')
 GH_REPO = os.environ.get('GITHUB_REPOSITORY', 'ecomzioles/stickman-vids')
 MEDIA_TAG = 'vault-media'
 
@@ -39,7 +51,20 @@ def media_urls(eid):
 LON = ZoneInfo('Europe/London')
 DRY = '--dry' in sys.argv
 import guard
-DEFAULTS = {'enabled': True, 'perDay': 6, 'slotsLocal': ['09:15', '11:15', '13:15', '16:15', '18:15', '21:15'], 'aheadDays': 3}
+# Same clock as posting (settings.slotsLocal). The old 09:15/11:15/16:15 factory
+# list disagreed with the calendar and is not used unless settings say so.
+DEFAULTS = {'enabled': True, 'perDay': 6, 'slotsLocal': ['13:15', '18:15', '21:15'], 'aheadDays': 3}
+
+
+def load_cfg(conf):
+    """Posting slots win. factory.slotsLocal (the old 6-a-day list) is ignored."""
+    fac = {k: v for k, v in (conf.get('factory') or {}).items() if v is not None and k != 'slotsLocal'}
+    cfg = {**DEFAULTS, **fac}
+    posted = conf.get('slotsLocal')
+    cfg['slotsLocal'] = posted if isinstance(posted, list) and posted else list(DEFAULTS['slotsLocal'])
+    if os.environ.get('FACTORY_BUFFER_DAYS', '').isdigit():
+        cfg['aheadDays'] = max(int(cfg.get('aheadDays') or 3), int(os.environ['FACTORY_BUFFER_DAYS']))
+    return cfg
 
 
 def say(*a):
@@ -197,6 +222,13 @@ class Writer:
                     msg = e.read().decode()[:300]; last = f'{m}: HTTP {e.code} {msg[:120]}'
                     if e.code in (400, 401, 403, 404) or (e.code == 429 and ('limit: 0' in msg or 'PerDay' in msg)):
                         self.dead.add(m)
+                    elif e.code in (500, 502, 503, 504):
+                        ntry = getattr(self, 'busy', {}).get(m, 0)
+                        self.busy = getattr(self, 'busy', {})
+                        self.busy[m] = ntry + 1
+                        if ntry < 2:
+                            time.sleep(5 * (ntry + 1))
+                            continue
                     elif e.code == 429: limited = True
                 except Exception as e:
                     last = f'{m}: {e}'
@@ -263,7 +295,8 @@ WHAT MAKES IT GOOD
 - Original: never reuse a premise from the AVOID list you are given.
 
 HARD RULES (a validator rejects the story otherwise)
-- Each part: 14 to 18 scenes. Spoken words per part (all scene vo + poll vo) 230 to 340. Each scene vo is 8-30 words.
+- Each part: 8 to 12 scenes. Spoken words per part (all scene vo + poll vo) 90 to 150, so the film lands around 40 to 60 seconds. Each scene vo is 6 to 18 words.
+- Never write a posting time. No "tonight at 18:15", no "6:15 PM", no "new story tomorrow". Part 1's teaser is "Follow for part two" plus what the viewer will find out. The same protagonist clothes and hair in both parts (kit.character).
 - Part 1 scene 1: the first sentence is the hook, at most 9 words, stating the impossible fact (e.g. "Bed four has been
   empty for eleven years."); it must not start with Imagine/Hey/Hi/Hello/Welcome/You wake up/Let me/This is a story/
   Today/Have you ever/So/Okay/Picture this/Once upon. Scene 1 needs a second sentence that deepens the question.
@@ -404,16 +437,12 @@ WORDS_M = {0: "o'clock", 15: 'fifteen', 30: 'thirty', 45: 'forty five'}
 
 
 def spoken_when(a, b):
-    hh = b.hour % 12 or 12
-    mm = WORDS_M.get(b.minute, str(b.minute))
-    t = f"at {lib.NUMW[hh]}" + ('' if b.minute == 0 else f" {mm}")
-    if a.date() == b.date(): return ('Tonight ' if b.hour >= 17 else 'Today ') + t
-    return 'Tomorrow ' + t
+    # Never bake a slot time. The card says follow; the clock on the video would be wrong on TikTok.
+    return 'On my profile, you find out'
 
 
 def text_when(a, b):
-    if a.date() == b.date(): return ('tonight' if b.hour >= 17 else 'today') + f" at {b:%H:%M}"
-    return f"tomorrow at {b:%H:%M}"
+    return 'on my profile'
 
 
 POSE_TO = ['lookUp', 'coverMouth', 'hunch', 'reachForward', 'crouchHide', 'coverFace']
@@ -456,7 +485,9 @@ def build_eps(story, plan, night0):
         hh = nslot.hour % 12 or 12
         ser = {'tag': story['tag'][:28], 'night': night, 'unit': story['unit'][:16], 'nextTime': f"{hh}:{nslot.minute:02d} {'PM' if nslot.hour >= 12 else 'AM'}",
                'part': i + 1, 'arc': 'continues' if i == 0 else 'complete', 'format': 'horror', 'style': story['kit']['grade'], 'kit': story['kit']}
-        teaser = f"{spoken_when(a, b)}, you find out {story['reveal'].rstrip('.')}." if i == 0 else f"{spoken_when(b, c)}, you find out {nxt.rstrip('.')}."
+        reveal = str(story.get('reveal') or 'what happens next').rstrip('.')
+        nxt_s = str(nxt).rstrip('.')
+        teaser = f"Follow for part two. You find out {reveal}." if i == 0 else f"The next story is on my profile. You find out {nxt_s}."
         pl = part['poll']
         pl['a']['color'], pl['b']['color'] = 'blue', 'orange'
         lib.build(eid, ser, part.get('pattern', 'wrongDetail'), [clean_scene(dict(sc), k) for k, sc in enumerate(part['scenes'])], pl, teaser)
@@ -479,7 +510,19 @@ def run(cmd, timeout, env=None):
 
 
 def produce(eid):
-    """voice + render + QA + post file. Returns None when publishable, else the reason."""
+    """voice + render + post file. Returns None when publishable, else the reason.
+    FACTORY_ENGINE=viz (the box default) is the 3D night film. remotion keeps the old path."""
+    engine = os.environ.get('FACTORY_ENGINE', 'viz' if os.environ.get('GITHUB_ACTIONS') != 'true' else 'remotion')
+    if engine == 'viz':
+        try:
+            import vizjob
+            ep_path = os.path.join(STUDIO, 'episodes', f'{eid}.json')
+            out_mp4 = os.path.join(LIBRARY, f'{eid}.mp4')
+            os.makedirs(LIBRARY, exist_ok=True)
+            vizjob.render_episode(eid, ep_path, out_mp4)
+            return None
+        except Exception as e:
+            return 'viz render failed: ' + str(e)[:400]
     out = os.path.join(STUDIO, 'out', eid)
     rc, o = run(['npx', 'tsx', 'scripts/build.ts', f'episodes/{eid}.json'], 900)   # stops at the voice step (exit 10)
     rc, o = run(['python3', '-u', os.path.join(ROOT, 'automation/voice/kokoro_voice.py'), eid], 900)
@@ -505,9 +548,24 @@ def produce(eid):
     return None
 
 
-def upload(eid):
-    if STORAGE == 'github': return upload_github(eid)
-    upload_supabase(eid)
+def upload(eid, slot=None):
+    """Keep the master locally. Push to Supabase only inside the staging window, or immediately on an ephemeral runner."""
+    src = os.path.join(STUDIO, 'out', eid, 'post.mp4')
+    if os.path.exists(src):
+        os.makedirs(LIBRARY, exist_ok=True)
+        import shutil
+        shutil.copy2(src, os.path.join(LIBRARY, f'{eid}.mp4'))
+        poster = os.path.join(STUDIO, 'out', eid, 'poster.jpg')
+        if os.path.exists(poster):
+            shutil.copy2(poster, os.path.join(LIBRARY, f'{eid}.jpg'))
+    if STORAGE == 'github':
+        upload_github(eid)
+        return True
+    due = slot is None or (slot - datetime.datetime.now(LON)) <= datetime.timedelta(days=3)
+    if STORAGE == 'supabase' or due:
+        upload_supabase(eid)
+        return True
+    return False
 
 
 def upload_supabase(eid):
@@ -591,7 +649,7 @@ def stage_due():
     return 0   # problems are in the dashboard log; a red run only sends emails
 
 
-def vault_doc(eid, story, part, slot, next_slot, is_last_known):
+def vault_doc(eid, story, part, slot, next_slot, is_last_known, staged=True):
     st = os.path.join(STUDIO, 'out', eid)
     p = json.load(open(os.path.join(st, 'publish.json'))); ep = json.load(open(os.path.join(STUDIO, 'episodes', f'{eid}.json')))
     when = text_when(slot, next_slot)
@@ -600,12 +658,17 @@ def vault_doc(eid, story, part, slot, next_slot, is_last_known):
     y = p['youtube']
     desc = '\n'.join(l for l in y['description'].split('\n') if not l.startswith('Night ') and 'Follow so you' not in l and not l.startswith('New night every day'))
     desc = desc.replace('\n\n#', f"\n{line} Follow so you don't miss it.\n\n#", 1)
-    video, poster = media_urls(eid)
+    video, poster = media_urls(eid) if staged else (None, None)
+    tt = (p.get('tiktok') or {}).get('caption') or p['instagram']['caption']
     return {'status': 'scheduled', 'slotAt': int(slot.timestamp() * 1000), 'part': part, 'night': ep['series']['night'], 'style': ep['series']['style'],
             'title': ep['hook']['screen'].rstrip('.'), 'arcTag': story['tag'], 'teaser': ep['teaser']['vo'], 'creature': False, 'format': 'horror',
             'episodeId': eid, 'factory': True, 'factoryMeta': story.get('_meta'), 'createdAt': int(time.time() * 1000),
             'previewUrl': video, 'finalUrl': video, 'posterUrl': poster,
             'instagram': {'caption': cap, 'share_to_feed': True, 'thumbOffsetMs': p['instagram'].get('thumb_offset')},
+            'tiktok': {'caption': tt},
+            'platforms': {'tiktok': {'status': 'queued'}},
+            'autopost': {'ttDone': False},
+            **({} if staged else {'localFile': os.path.join(LIBRARY, f'{eid}.mp4'), 'staged': False, 'finalUrl': None}),
             'youtubeMeta': {'title': y['title'], 'description': desc, 'tags': y['tags'], 'categoryId': y['categoryId']},
             'seedComment': f"{ep['poll']['a']['label']} or {ep['poll']['b']['label']}? Pick one below. {line}"}
 
@@ -794,7 +857,7 @@ def autovid_test():
     t0 = time.time()
     try: conf = gw('config')
     except Exception as e: say('gateway not reachable, the test is kept locally only:', e); conf = {}
-    cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
+    cfg = load_cfg(conf)
     key = conf.get('gemini') or os.environ.get('GEMINI_API_KEY')
     if not key: say('AUTOVID TEST: no Gemini key'); return 1
     aid = os.environ.get('AUTOVID_ID') or f'av-{next_autovid_number(conf.get("vault", [])):03d}'
@@ -836,7 +899,7 @@ def autovid_main(conf, cfg, key, t0):
             try: gw('put', docs=[{'collection': 'requests', 'id': req, 'data': {'stage': st, **extra}}])
             except Exception as e: say('stage write failed', e)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
-    if '--count=' in ' '.join(sys.argv) and '--weekly' not in sys.argv:
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and '--count=' in ' '.join(sys.argv) and '--weekly' not in sys.argv:
         # a hand-started batch may use what is left of the month's free minutes, never more (no paid minutes, no failed runs)
         used = month_minutes()
         if used is not None:
@@ -906,7 +969,7 @@ def main():
     if autovid_test_requested(): return autovid_test()
     if '--stage' in sys.argv: return stage_due()
     conf = gw('config')
-    cfg = {**DEFAULTS, **{k: v for k, v in (conf.get('factory') or {}).items() if v is not None}}
+    cfg = load_cfg(conf)
     if '--weekly' in sys.argv:
         # the weekly batch: settings factory.weekly {enabled, count}, edited on the dashboard
         wk = cfg.get('weekly') or {}
@@ -930,7 +993,7 @@ def main():
     vault = conf.get('vault', [])
     now = datetime.datetime.now(LON)
     want = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--count=')), cfg['perDay']))
-    if '--count=' in ' '.join(sys.argv) and '--weekly' not in sys.argv:
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and '--count=' in ' '.join(sys.argv) and '--weekly' not in sys.argv:
         # a hand-started batch may use what is left of the month's free minutes, never more (no paid minutes, no failed runs)
         used = month_minutes()
         if used is not None:
@@ -1060,8 +1123,8 @@ def main():
                     if custom: stage('rendering' if j == 0 else 'part2', vaultId=ids[0])
                     why = produce(eid)
                     if why: raise RuntimeError(why)
-                    upload(eid)
-                    doc = vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known)
+                    staged = upload(eid, slot)
+                    doc = vault_doc(eid, s, j + 1, slot, b if j == 0 else c, known, staged=bool(staged))
                     if custom and j == 0:
                         ms = int(time.time() * 1000)
                         doc.update(slotAt=ms - 1000, postNowAt=ms, requestId=req)   # the website's fast lane posts it within ~2 minutes
@@ -1086,7 +1149,7 @@ def main():
 
 def health(ok, made, errors, minutes=0):
     if DRY: return
-    try: gw('put', docs=[{'collection': 'health', 'id': 'factory', 'merge': False, 'data': {'lastRun': int(time.time() * 1000), 'ok': ok, 'made': made, 'errors': errors[:10], 'minutes': minutes}}])
+    try: gw('put', docs=[{'collection': 'health', 'id': 'factory', 'merge': True, 'data': {'lastRun': int(time.time() * 1000), 'ok': ok, 'made': made, 'errors': errors[:10], 'minutes': minutes, 'lastEpisode': made[-1] if made else None}}])
     except Exception as e: say('health write failed', e)
 
 

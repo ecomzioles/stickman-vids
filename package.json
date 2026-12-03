@@ -1,0 +1,10 @@
+{
+  "name": "night-ledger",
+  "private": true,
+  "scripts": {
+    "factory": "python3 automation/factory/run.py",
+    "remaster": "python3 automation/factory/remaster.py",
+    "factory:supervise": "python3 automation/factory/supervise.py",
+    "factory:setup": "bash automation/factory/setup-box.sh"
+  }
+}

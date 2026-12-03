@@ -204,10 +204,10 @@ export const TeaserCard: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const brand = item(26);
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
-      <div style={{ position: 'absolute', inset: 0, background: BRAND.navy, opacity: dim }} />
+      <div style={{ position: 'absolute', inset: 0, background: BRAND.navy, opacity: dim * 0.45 }} />
       <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.335 * H, textAlign: 'center', fontFamily: FACE.display, fontSize: TYPE.xxl, letterSpacing: '0.01em', color: '#FFFFFF', whiteSpace: 'nowrap', ...item(0) }}>{String(tl.series.title || tl.teaser.tag).toUpperCase()}{done ? ' · THE END' : ''}</div>
       <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.44 * H, transform: `translateY(-50%) ${item(6).transform}`, opacity: item(6).opacity, textAlign: 'center', fontFamily: FACE.display, fontSize: TYPE.mega, letterSpacing: `${track}em`, lineHeight: 1, color: RED, whiteSpace: 'nowrap', textShadow: `0 0 24px rgba(255,59,48,${0.7 * breathe}), 0 0 70px rgba(255,59,48,${0.35 * breathe})` }}>{head}</div>
-      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.515 * H, textAlign: 'center', fontFamily: FACE.ui, fontWeight: 500, fontSize: TYPE.s, letterSpacing: '0.2em', color: '#D9DCE8', ...item(12) }}>{done ? 'A NEW STORY STARTS TOMORROW' : tl.teaser.nextTime}</div>
+      <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.515 * H, textAlign: 'center', fontFamily: FACE.ui, fontWeight: 500, fontSize: TYPE.s, letterSpacing: '0.2em', color: '#D9DCE8', ...item(12) }}>{done ? 'NEXT STORY ON MY PROFILE' : 'ON MY PROFILE'}</div>
       <div style={{ position: 'absolute', left: COLUMN.x0, width: COLUMN.w, top: 0.555 * H, display: 'flex', justifyContent: 'center', ...item(18) }}>
         <div style={{ border: `5px solid ${RED}`, borderRadius: 999, padding: '14px 40px 12px', fontFamily: "'Montserrat', sans-serif", fontWeight: 900, fontSize: TYPE.m - 4, letterSpacing: '0.04em', color: '#FFFFFF', background: 'rgba(0,0,0,0.4)' }}>{done ? 'FOLLOW FOR THE NEXT ONE' : `FOLLOW FOR ${head}`}</div>
       </div>

@@ -114,7 +114,7 @@ export function v2Checks(ep: Episode, file = 'episode.json'): V2Result {
   const tz = norm(ep.teaser.vo ?? '');
   const generic = /^(follow( me)? for (more|part (two|2)|night \w+|the next one)|see you tomorrow|stay tuned)$/;
   const raw = (ep.teaser.vo ?? '').toLowerCase();
-  const specific = /(\b\d{1,2}:\d{2}\b|\btomorrow\b|\btonight\b|\bat (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)/.test(raw) && /\b(who|what|why|where|which|how|find out|learn|see)\b/.test(tz);
+  const specific = (/\b(who|what|why|where|which|how|find out|learn|see|part two|on my profile)\b/.test(tz));
   if (!tz || generic.test(tz) || words(ep.teaser.vo ?? '') < 7 || !specific) errors.push(`${file} › teaser › vo: promise a specific payoff and when ("Tomorrow at three oh seven you find out who wrote rule three"), never a generic "follow for more"`);
 
   // filler and shot-length

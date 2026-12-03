@@ -1,11 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk, IBM_Plex_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './theme.css';
 import './instrument.css';
 
-const hanken = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-hanken', display: 'swap' });
-const plex = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-plex', display: 'swap' });
+const hanken = localFont({
+  src: [
+    { path: '../public/fonts/inter-latin-400-normal.woff2', weight: '400' },
+    { path: '../public/fonts/inter-latin-500-normal.woff2', weight: '500' },
+    { path: '../public/fonts/inter-latin-600-normal.woff2', weight: '600' },
+    { path: '../public/fonts/inter-latin-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-hanken',
+  display: 'swap',
+});
+const plex = localFont({
+  src: [
+    { path: '../public/fonts/ibm-plex-mono-latin-500-normal.woff2', weight: '500' },
+    { path: '../public/fonts/ibm-plex-mono-latin-600-normal.woff2', weight: '600' },
+  ],
+  variable: '--font-plex',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: { default: 'HUSHFLOOR', template: '%s · HUSHFLOOR' },

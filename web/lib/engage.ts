@@ -4,6 +4,7 @@
 // "Needs me" on the Comments page. Limits: settings.replyLimits (per hour / per day) and at most 2 replies per person per video.
 import { callRpc } from './db';
 import { composioKey, execute as exec, proxy } from './composio';
+import { isOwnHandle, normHandle, ownHandles, ownYoutubeChannels, ownYoutubeNames } from './self';
 
 const HOUR = 3_600_000;
 const put = (collection: string, id: string, data: Record<string, unknown>, merge = true) => callRpc('night_bot_write', { p_collection: collection, p_id: id, p_data: data, p_merge: merge });
@@ -21,20 +22,52 @@ export async function runEngage(now = Date.now(), opts: { forceStats?: boolean }
   try { return await tick(now, opts); } finally { await callRpc('night_bot_unlock', { p_name: 'engage' }).catch(() => undefined); }
 }
 
+const REPLY_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    items: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          label: { type: 'STRING' },
+          vote: { type: 'STRING', nullable: true },
+          reply: { type: 'STRING', nullable: true },
+          idea: { type: 'STRING', nullable: true },
+        },
+        required: ['id', 'label'],
+      },
+    },
+  },
+  required: ['items'],
+};
+
 async function gemini(key: string, prompt: string): Promise<any> {
-  // newest flash model first; any busy, over-quota or missing model falls through to the next
-  const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash'];
+  // A 503 or a bad JSON answer retries, then falls through to the next model, including flash-lite.
+  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-3.5-flash', 'gemini-3.7-flash'];
   let last = '';
+  const base = process.env.GEMINI_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com';
   for (const m of models) {
-    const res = await fetch(`${process.env.GEMINI_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com'}/v1beta/models/${m}:generateContent`, {
-      method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(30_000),
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.8, responseMimeType: 'application/json', maxOutputTokens: 4096 } }),
-    }).catch((e) => { last = String(e); return null; });
-    if (!res) continue;
-    if (!res.ok) { last = `${m} HTTP ${res.status}`; continue; }
-    const j = await res.json();
-    const text = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? '').join('');
-    try { return JSON.parse(text.replace(/^```(?:json)?\s*|```\s*$/g, '')); } catch { last = `${m} gave no JSON`; }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch(`${base}/v1beta/models/${m}:generateContent`, {
+        method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(30_000),
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.4, responseMimeType: 'application/json', responseSchema: REPLY_SCHEMA, maxOutputTokens: 4096 },
+        }),
+      }).catch((e) => { last = String(e); return null; });
+      if (!res) break;
+      if (res.status === 503 || res.status === 429 || res.status >= 500) {
+        last = `${m} HTTP ${res.status}`;
+        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+        continue;
+      }
+      if (!res.ok) { last = `${m} HTTP ${res.status}`; break; }
+      const j = await res.json();
+      const text = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? '').join('');
+      try { return JSON.parse(text.replace(/^```(?:json)?\s*|```\s*$/g, '')); } catch { last = `${m} gave no JSON`; break; }
+    }
   }
   throw new Error(`Gemini did not answer (${last})`);
 }
@@ -112,10 +145,18 @@ async function tick(now: number, opts: { forceStats?: boolean }): Promise<Engage
   const sentLog: number[] = (state.sent ?? []).filter((t: number) => now - t < 24 * HOUR);
   const room = () => Math.min(perHour - sentLog.filter((t) => now - t < HOUR).length, perDay - sentLog.length);
 
-  // our own names, so we never answer ourselves
-  let igName: string | undefined = state.igName;
-  if (ig && !igName) { try { igName = (await proxy(key, ig, 'GET', 'https://graph.instagram.com/v21.0/me?fields=username'))?.username; patch.igName = igName; } catch { /* try again next run */ } }
+  // Every handle this channel has used is us. hush_floor is always included, even when a
+  // stale health.engage.igName still says mmbrainrot. settings.ownHandles adds more.
+  const handles = ownHandles(settings, [state.igName]);
+  if (ig) {
+    try {
+      const live = (await proxy(key, ig, 'GET', 'https://graph.instagram.com/v21.0/me?fields=username'))?.username;
+      if (live) { handles.add(normHandle(live)); patch.igName = live; }
+    } catch { /* keep the configured handles */ }
+  }
   const ytChannel = settings.accounts?.youtube?.channelId ?? String(ap.youtube?.label ?? '').match(/UC[\w-]{20,}/)?.[0];
+  const ytIds = ownYoutubeChannels(settings, ytChannel ? [ytChannel] : []);
+  const ytNames = ownYoutubeNames(settings, [state.ytName]);
 
   type C = { id: string; platform: 'instagram' | 'youtube'; postId: string; author: string; authorId?: string; text: string; ts: number; likes: number; parent: string };
   const fresh: C[] = [];
@@ -125,7 +166,7 @@ async function tick(now: number, opts: { forceStats?: boolean }): Promise<Engage
       try {
         const r = await execute('INSTAGRAM_GET_IG_MEDIA_COMMENTS', ig, { ig_media_id: igId, fields: 'id,text,username,timestamp,like_count', limit: 50 });
         for (const c of r?.data ?? []) {
-          if (known.has(`instagram_${c.id}`) || !c.text || (igName && c.username === igName)) continue;
+          if (known.has(`instagram_${c.id}`) || !c.text || isOwnHandle(c.username, handles)) continue;
           fresh.push({ id: c.id, platform: 'instagram', postId: p.id, author: c.username ?? 'someone', text: String(c.text).slice(0, 500), ts: Date.parse(c.timestamp) || now, likes: c.like_count ?? 0, parent: c.id });
         }
       } catch (e) { errors.push(`${p.id} instagram comments: ${(e as Error).message}`.slice(0, 160)); }
@@ -135,7 +176,7 @@ async function tick(now: number, opts: { forceStats?: boolean }): Promise<Engage
         const r = await execute('YOUTUBE_LIST_COMMENT_THREADS2', yt, { part: 'snippet', videoId: ytId, maxResults: 50 });
         for (const t of r?.items ?? []) {
           const s = t.snippet?.topLevelComment?.snippet ?? {};
-          if (known.has(`youtube_${t.id}`) || !s.textOriginal || (ytChannel && s.authorChannelId?.value === ytChannel)) continue;
+          if (known.has(`youtube_${t.id}`) || !s.textOriginal || ytIds.has(s.authorChannelId?.value) || isOwnHandle(s.authorDisplayName, ytNames)) continue;
           fresh.push({ id: t.id, platform: 'youtube', postId: p.id, author: s.authorDisplayName ?? 'someone', authorId: s.authorChannelId?.value, text: String(s.textOriginal).slice(0, 500), ts: Date.parse(s.publishedAt) || now, likes: s.likeCount ?? 0, parent: t.snippet?.topLevelComment?.id ?? t.id });
         }
       } catch (e) { errors.push(`${p.id} youtube comments: ${(e as Error).message}`.slice(0, 160)); }
@@ -225,9 +266,9 @@ async function tick(now: number, opts: { forceStats?: boolean }): Promise<Engage
         const newest = Array.isArray(list) ? list[0] : null;
         if (!newest || newest.id === prev.lastMid) continue;
         const fromName = newest.from?.username ?? '';
-        if ((igName && fromName === igName) || !newest.message) { await put('dms', t.id, { lastMid: newest.id, lastAt: upd }); continue; }
+        if (isOwnHandle(fromName, handles) || !newest.message) { await put('dms', t.id, { lastMid: newest.id, lastAt: upd }); continue; }
         todo.push({ conv: t.id, mid: newest.id, from: fromName || 'someone', fromId: String(newest.from?.id ?? ''), text: String(newest.message).slice(0, 500),
-          history: list.slice(1, 5).reverse().map((m: any) => `${m.from?.username === igName ? 'us' : 'them'}: ${String(m.message ?? '').slice(0, 160)}`) });
+          history: list.slice(1, 5).reverse().map((m: any) => `${isOwnHandle(m.from?.username, handles) ? 'us' : 'them'}: ${String(m.message ?? '').slice(0, 160)}`) });
       }
       if (todo.length) {
         const g = await gemini(gkey, [

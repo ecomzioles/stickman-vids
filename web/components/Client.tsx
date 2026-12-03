@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ActionResult } from '@/app/actions';
 import { useAction } from './useAction';
 
@@ -22,14 +23,19 @@ export function ActionButton<A extends unknown[]>({ action, args, children, tone
 
 export function Player({ src, poster, title, emptyText }: { src?: string; poster?: string; title: string; emptyText?: string }) {
   const [err, setErr] = useState(false);
+  const reduceMotion = useReducedMotion();
   return (
-    <div className="player">
+    <motion.div
+      className="player"
+      whileHover={reduceMotion ? undefined : { scale: 1.012, y: -2 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+    >
       {src && !err ? (
         <video src={src} poster={poster} controls playsInline preload="metadata" aria-label={`Video: ${title}`} onError={() => setErr(true)} />
       ) : (
         <div className="player-empty">{err ? 'This video file could not be loaded.' : emptyText ?? 'No video yet'}</div>
       )}
-    </div>
+    </motion.div>
   );
 }
 

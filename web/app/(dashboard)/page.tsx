@@ -44,8 +44,8 @@ export default async function Overview() {
           <div><div className="ap-num tabular small-value">{ap.lastSlot ? when(ap.lastSlot, now) : '—'}</div><div className="muted small">queue runs until</div></div>
         </div>
         <p className="muted">{s.paused ? 'Nothing posts while paused.' : `Every video posts on its own at ${s.slots.join(', ')} UK. No approval needed. Hold any video you want to skip.`}</p>
-        {late.length > 0 && <p className="ap-warn">{late.length} video{late.length > 1 ? 's' : ''} missed {late.length > 1 ? 'their slots' : 'its slot'}. The next check posts {late.length > 1 ? 'them' : 'it'} automatically. <Link href="/studio">See missed posts</Link></p>}
-        <div className="actions"><Link className="btn btn-default" href="/calendar">Open calendar</Link><Link className="btn btn-default" href="/studio">Studio status</Link><Link className="btn btn-primary" href="/generate">Generate a video</Link><Link className="btn btn-quiet" href="/settings">Posting times</Link></div>
+        {late.length > 0 && <p className="ap-warn">{late.length} video{late.length > 1 ? 's' : ''} missed {late.length > 1 ? 'their slots' : 'its slot'}. The next check posts {late.length > 1 ? 'them' : 'it'} automatically. <Link href="/system">System</Link></p>}
+        <div className="actions"><Link className="btn btn-default" href="/calendar">Open calendar</Link><Link className="btn btn-default" href="/system">System</Link><Link className="btn btn-primary" href="/generate">Generate a video</Link><Link className="btn btn-quiet" href="/settings">Posting times</Link></div>
       </section>
 
       <div className="grid-2">

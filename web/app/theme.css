@@ -32,6 +32,10 @@ h1 { letter-spacing: -0.02em; }
 .row-link, .pl-item { transition: background .15s ease; }
 .tile { transition: border-color .2s ease; }
 .thumb { border-radius: 6px; }
+.player { position: relative; isolation: isolate; transition: border-color .25s ease, box-shadow .25s ease; }
+.player:hover { border-color: rgba(233, 162, 59, .55); box-shadow: 0 16px 38px -18px rgba(233, 162, 59, .22); }
+.player video { transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.player:hover video { transform: scale(1.015); }
 .bar, .meter span { transform-origin: left; animation: grow .7s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes grow { from { transform: scaleX(0); } }
 .toaster > * { box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8); animation: rise .25s ease-out both; }

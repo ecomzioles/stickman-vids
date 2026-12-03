@@ -11,7 +11,7 @@ type Item = { group: string; label: string; hint?: string; run: () => void | Pro
 const PAGES: [string, string][] = [
   ['/', 'Overview'], ['/factory', 'Daily videos'], ['/watch', 'Watch'], ['/upcoming', 'Upcoming'], ['/calendar', 'Calendar'],
   ['/posted', 'Posted'], ['/comments', 'Comments'], ['/votes', 'Viewer votes'], ['/insights', 'Insights'], ['/system', 'System health'],
-  ['/studio', 'Studio'], ['/ideas', 'Ideas'], ['/activity', 'Activity'], ['/connections', 'Website posting'], ['/settings', 'Settings'], ['/generate', 'Generate'],
+  ['/backlog', 'TikTok queue'], ['/ideas', 'Ideas'], ['/activity', 'Activity'], ['/connections', 'Website posting'], ['/settings', 'Settings'], ['/generate', 'Generate'],
 ];
 
 export function CommandPalette({ paused }: { paused: boolean }) {
@@ -32,7 +32,7 @@ export function CommandPalette({ paused }: { paused: boolean }) {
     { group: 'Do', label: paused ? 'Resume posting' : 'Pause all posting', run: act(paused ? 'Resuming' : 'Pausing', () => setPaused(!paused) as any) },
     { group: 'Do', label: 'Post anything due now', run: act('Checking', () => runPostingNow() as any) },
     { group: 'Do', label: 'Refresh stats', run: act('Refreshing stats', () => refreshStats() as any) },
-    { group: 'Do', label: 'Make videos now (GitHub)', run: () => { window.open('https://github.com/ecomzioles/stickman-vids/actions/workflows/factory.yml', '_blank', 'noopener'); } },
+    { group: 'Do', label: 'TikTok queue', run: () => router.push('/backlog') },
   ], [paused]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = items.filter((x) => (x.label + ' ' + (x.hint ?? '')).toLowerCase().includes(q.trim().toLowerCase()));

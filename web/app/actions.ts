@@ -168,11 +168,12 @@ export async function saveSlots(slots: unknown): Promise<ActionResult> {
 
 export async function setPlatform(platform: unknown, on: unknown): Promise<ActionResult> {
   return run(async () => {
-    if ((platform !== 'instagram' && platform !== 'youtube') || typeof on !== 'boolean') throw new ValidationError('Invalid value');
+    if ((platform !== 'instagram' && platform !== 'youtube' && platform !== 'tiktok') || typeof on !== 'boolean') throw new ValidationError('Invalid value');
     const { data } = await loadAll();
     const cur = ((data as unknown as Record<string, { id: string; data: { platforms?: Record<string, boolean> } }[]>).settings.find((d) => d.id === 'main')?.data.platforms) ?? {};
     await writeDoc('settings', 'main', { platforms: { ...cur, [platform]: on } });
-    return `${platform === 'instagram' ? 'Instagram' : 'YouTube'} ${on ? 'on' : 'off'}.`;
+    const label = platform === 'instagram' ? 'Instagram' : platform === 'youtube' ? 'YouTube' : 'TikTok';
+    return `${label} ${on ? 'on' : 'off'}.`;
   });
 }
 
@@ -211,26 +212,13 @@ export async function generateVideo(idea: unknown, look: unknown, characters?: u
     if (body.length < 10) throw new ValidationError('Write a bit more: at least a sentence about the story');
     if (typeof look !== 'string' || !LOOKS.includes(look)) throw new ValidationError('Pick a look');
     const cast = typeof characters === 'string' ? characters.trim().replace(/\s+/g, ' ').slice(0, 300) : '';
-    const { githubToken, startGenerate } = await import('@/lib/github');
-    const token = await githubToken();
-    if (!token) throw new ValidationError('Add your GitHub key first (the box at the top of this page). It takes a minute and is only needed once.');
     const { callRpc } = await import('@/lib/db');
     const hasGemini = await callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' }).catch(() => false);
-    if (!hasGemini) throw new ValidationError('Save your Gemini key on the Daily videos page first.');
-    const { data } = await loadAll();
-    const open = (data as unknown as Record<string, { data: { type?: string; status?: string; createdAt?: number } }[]>).requests
-      .filter((r) => r.data.type === 'generate' && (r.data.status === 'pending' || r.data.status === 'running') && Date.now() - (r.data.createdAt ?? 0) < 2 * 3600_000).length;
-    // each request runs on its own GitHub machine (Pro allows 40 at once); the cap only stops runaway double-clicks
-    if (open >= 30) throw new ValidationError('30 videos are already being made. Wait for a few to finish.');
+    if (!hasGemini) throw new ValidationError('Save your Gemini key on the Daily videos page first. The box reads it. No assistant is involved.');
     const id = newId('gen');
-    await writeDoc('requests', id, { type: 'generate', idea: body, characters: cast, look, status: 'running', stage: 'starting', createdAt: Date.now(), engine: 'github' }, false);
-    try {
-      await startGenerate(token, { prompt: body, characters: cast, look: look === 'auto' ? '' : look, request: id });
-    } catch (e) {
-      await writeDoc('requests', id, { status: 'failed', stage: 'failed', error: (e as Error).message.slice(0, 200) });
-      throw new ValidationError((e as Error).message);
-    }
-    return 'Started. The story is written in about 5 minutes, the video is ready about 30 minutes later, and Part 1 posts to Instagram by itself straight away. You can start as many as you like.';
+    await writeDoc('ideas', id, { text: body, status: 'new', source: 'generate', look, characters: cast, createdAt: Date.now() }, false);
+    await writeDoc('requests', id, { type: 'generate', idea: body, characters: cast, look, status: 'pending', stage: 'queued', createdAt: Date.now(), engine: 'box' }, false);
+    return 'Queued on the ledger. The box service writes, voices and renders it, then the site posts it. Turn Continuous production on if the box is idle.';
   });
 }
 
@@ -372,7 +360,47 @@ export async function setWebsitePosting(on: unknown): Promise<ActionResult> {
     const ap = (data.settings.find((d) => d.id === 'main')?.data as any)?.autopost ?? {};
     if (on === true && !(ap.instagram?.accountId || ap.youtube?.accountId || ap.tiktok?.accountId)) throw new ValidationError('Pick at least one account first');
     await writeDoc('settings', 'main', { autopost: { ...ap, enabled: on === true } });
-    return on === true ? 'Website posting is on. The site now posts every video itself.' : 'Website posting is off.';
+    return on === true
+      ? 'Website autopost is enabled. It runs only when the Supabase five-minute cron job is configured and reaching this site.'
+      : 'Website posting is off.';
+  });
+}
+
+export async function startAutopilot(): Promise<ActionResult> {
+  return run(async () => {
+    const { data } = await loadAll();
+    const main = (data.settings.find((d) => d.id === 'main')?.data as any) ?? {};
+    if (main.paused) throw new ValidationError('Posting is paused. Resume it in Settings before starting autopilot.');
+
+    const { composioKey, listAccounts } = await import('@/lib/composio');
+    const key = await composioKey();
+    if (!key) throw new ValidationError('Save a Composio API key and connect a posting account first.');
+    const hasGemini = await (await import('@/lib/db')).callRpc<boolean>('night_secret_has', { p_key: 'gemini_api_key' });
+    if (!hasGemini) throw new ValidationError('Save a Gemini API key on Daily videos before starting content production.');
+
+    const ap = main.autopost ?? {};
+    const platforms = main.platforms ?? {};
+    const destinations = [
+      { toolkit: 'instagram', account: ap.instagram, enabled: platforms.instagram !== false && !!ap.instagram?.igUserId },
+      { toolkit: 'youtube', account: ap.youtube, enabled: platforms.youtube !== false },
+      { toolkit: 'tiktok', account: ap.tiktok, enabled: platforms.tiktok !== false },
+    ].filter((x) => x.enabled && x.account?.accountId);
+    if (!destinations.length) throw new ValidationError('Connect and choose at least one posting account on this page first.');
+
+    const connected = await listAccounts(key, destinations.map((x) => x.toolkit));
+    const hasActiveDestination = destinations.some(({ toolkit, account }) =>
+      connected.some((candidate) => candidate.toolkit === toolkit && candidate.id === account.accountId && /active/i.test(candidate.status)),
+    );
+    if (!hasActiveDestination) throw new ValidationError('Your selected posting account is not active. Reconnect it on this page and try again.');
+
+    const factory = main.factory ?? {};
+    const continuous = { enabled: true, bufferDays: 5, updatedAt: Date.now() };
+    await writeDoc('settings', 'main', {
+      factory: { ...factory, enabled: true, continuous },
+      continuous,
+      autopost: { ...ap, enabled: true },
+    });
+    return 'Autopilot switches are enabled for a five-day queue and scheduled posting. The factory box service and Supabase posting cron must also be running; check System for their live heartbeats.';
   });
 }
 
@@ -403,7 +431,7 @@ export async function forgetGeminiKey(): Promise<ActionResult> {
   return run(async () => {
     const { callRpc } = await import('@/lib/db');
     await callRpc('night_secret_set', { p_key: 'gemini_api_key', p_value: '' });
-    return 'Gemini key removed. The nightly job will stop making videos.';
+    return 'Gemini key removed. Continuous production cannot write new stories until you save a key.';
   });
 }
 
@@ -415,6 +443,20 @@ export async function setFactory(on: unknown, perDay: unknown): Promise<ActionRe
     if (![2, 4, 6].includes(n)) throw new ValidationError('Pick 2, 4 or 6 videos a day (an even number: every story has two parts)');
     await writeDoc('settings', 'main', { factory: { ...f, enabled: on === true, perDay: n } });
     return on === true ? `Daily videos on: up to ${n} new videos every night.` : 'Daily videos off.';
+  });
+}
+
+export async function setContinuous(on: unknown, bufferDays: unknown): Promise<ActionResult> {
+  return run(async () => {
+    const n = Number(bufferDays);
+    if (![1, 2, 3, 5].includes(n)) throw new ValidationError('Buffer is 1, 2, 3 or 5 days of slots');
+    const { data } = await loadAll();
+    const f = (data.settings.find((d) => d.id === 'main')?.data as any)?.factory ?? {};
+    const continuous = { enabled: on === true, bufferDays: n, updatedAt: Date.now() };
+    await writeDoc('settings', 'main', { factory: { ...f, continuous }, continuous });
+    return on === true
+      ? `Continuous production on. The box keeps ${n} day${n === 1 ? '' : 's'} of videos queued.`
+      : 'Continuous production off. The box stops after the episode it is on.';
   });
 }
 
